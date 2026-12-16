@@ -42,21 +42,22 @@ class Unseen(Exception):
     pass
 
 
-def locate(rgb, target):
-    """Project color regions onto calibrated horizontal planes, in meters.
-
-    No segmentation IDs, depth, object coordinates or tray centers are supplied.
-    The masks use channel differences so that shadows retain their class.
-    """
-    h, w, _ = rgb.shape
+def color_masks(rgb):
+    """Weak labels for training and the single-frame baseline only."""
     r, g, b = rgb.astype(np.int16).transpose(2, 0, 1)
-    masks = {
+    return {
         "blue": (b - g > 60) & (b - r > 100),
         "red": (r - g > 95) & (g - b < 60),
         "green": (g - b > 36) & (g - r > 80),
         "left": (b - g > 6) & (b - g < 55) & (g - r > 55),
         "right": (r - b > 95) & (g - b > 64) & (r > g),
     }
+
+
+def locate(rgb, target):
+    """Project color regions onto calibrated horizontal planes, in meters."""
+    h, w, _ = rgb.shape
+    masks = color_masks(rgb)
     tray = target in ("left", "right")
     row, col = np.nonzero(masks[target])
     scale = 2 * np.tan(np.deg2rad(FOV / 2)) / h
@@ -121,6 +122,11 @@ class VisualMotion:
     def transition(self, phase):
         self.phase, self.elapsed = phase, 0
 
+    def feedback(self, enc):
+        if self.phase == "observe" and self.rgb is not None:
+            self.xy = locate(self.rgb, self.target)
+            self.transition("align")
+
     def step(self, enc):
         """Return (terminal status, Cartesian reference, finger reference)."""
         self.ticks += 1
@@ -132,16 +138,14 @@ class VisualMotion:
             self.initial = np.r_[enc.tip[:2], HOVER]
             if (0.032 < enc.width < 0.052) == pick:
                 return "CHECK_GRIPPER", None, None
+        try:
+            self.feedback(enc)
+        except Unseen as error:
+            return str(error), None, None
+        finally:
+            self.rgb = None
         if self.phase == "observe":
-            if self.rgb is None:
-                return None, None, None
-            try:
-                self.xy = locate(self.rgb, self.target)
-            except Unseen as error:
-                return str(error), None, None
-            finally:
-                self.rgb = None
-            self.transition("align")
+            return None, None, None
         speed, jaw = 0.25, OPEN if pick else None
         if self.phase in ("clear", "look"):
             goal = self.initial if self.phase == "clear" else LOOK

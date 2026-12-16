@@ -24,7 +24,18 @@ Open [the local dashboard](http://127.0.0.1:8000). Select **Pick → Blue → Ex
 
 The dashboard, video export and RGB experiments need a working OpenGL context. State-based training and evaluation also work without a display. Local runs require no cloud credentials.
 
-### Control the robot from images
+### Continuous visual feedback
+
+```sh
+uv run taku demo --servo --seed 42
+uv run taku serve --servo --controller openai --model gpt-6.3-astra --port 8002
+```
+
+Open [mission control](http://127.0.0.1:8002) and select **Policy RGB**. The local controller reads a new 128 × 128 image and seven joint encoders every 40 ms of simulated time. A trained convolutional network estimates the next horizontal correction. The robot tracks the target during approach and holds its last reliable estimate during contact. Each update emits one command. The high-level planner only runs between skills.
+
+For a local session without an API key use `uv run taku serve --servo`. For desktop control add `--controller skydive`. [How training, reaction time and the single-frame comparison work](docs/servo.md).
+
+### Single-frame vision baseline
 
 Run a local six-skill sort first. Then start a separate interactive session with Astra.
 

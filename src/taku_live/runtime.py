@@ -14,6 +14,8 @@ from pydantic import BaseModel, ConfigDict, Field
 from .policy import Motion, load_policy
 from .scene import BINS, COLORS
 from .sensors import Camera, drive_visual, gripper_width
+from .servo import SIZE as FRAME_SIZE
+from .servo import ServoMotion, ServoNet, servo_view
 from .sim import World
 from .vision import SIZE, VisualMotion, load_visual
 
@@ -42,13 +44,16 @@ class Active:
 
 
 class Runtime:
-    def __init__(self, seed=42, checkpoints=BUNDLED, world=None, recorder=None, vision=False):
+    def __init__(
+        self, seed=42, checkpoints=BUNDLED, world=None, recorder=None, vision=False, servo=False
+    ):
         self.lock = RLock()
         self.world = world if world is not None else World(seed)
-        self.vision = vision
+        self.vision = vision or servo
+        self.encoder = None
         self.camera = None
-        self.mode = "rgb-proprioception" if vision else "sim-state-assisted"
-        if vision:
+        self.mode = "rgb-proprioception" if self.vision else "sim-state-assisted"
+        if self.vision:
             if checkpoints == BUNDLED:
                 checkpoints = BUNDLED / "vision"
             self.params = {
@@ -58,6 +63,11 @@ class Runtime:
                 for s in SKILLS
             }
             self.backend = "rgb-mlp" if checkpoints else "rgb-prior"
+            if servo:
+                if not checkpoints:
+                    raise ValueError("Servo mode needs the trained encoder and skill weights")
+                self.encoder = ServoNet(Path(checkpoints) / "servo.json")
+                self.backend = "rgb-servo"
         else:
             self.params = {
                 s: load_policy(Path(checkpoints) / f"{s}.json" if checkpoints else None, s)
@@ -130,7 +140,11 @@ class Runtime:
             if reason:
                 response = self.emit("REJECTED", reason, req)
             else:
-                if self.vision:
+                if self.encoder:
+                    policy = ServoMotion(
+                        req.skill, req.target, self.params[req.skill], self.encoder
+                    )
+                elif self.vision:
                     policy = VisualMotion(req.skill, req.target, self.params[req.skill])
                 else:
                     policy = Motion(self.world, req.skill, req.target, self.params[req.skill])
@@ -146,6 +160,12 @@ class Runtime:
 
     def finish(self, status, reason=None, **extra):
         a = self.active
+        if self.encoder:
+            extra.update(
+                frames=a.policy.frames,
+                updates=a.policy.updates,
+                inference_ms=round(a.policy.inference_ms, 2),
+            )
         self.world.hold()
         self.active = None
         self.revision += 1
@@ -170,11 +190,20 @@ class Runtime:
             self.emit("INTERFERENCE", "EXTERNAL_IMPULSE", object=obj, velocity_x=0.65 * sign)
 
     def capture_if_needed(self, renderer=None):
-        """Render once at the unobstructed viewing pose, on the GL owner thread."""
+        """Render on the GL owner thread. Servo mode consumes each frame only once."""
         with self.lock:
             if not self.vision or not self.active:
                 return
             actor = self.active.policy
+            if self.encoder:
+                if actor.rgb is not None or (renderer is None and self.active.ticks % 4):
+                    return
+                if renderer is None:
+                    if self.camera is None:
+                        self.camera = Camera(self.world.m, FRAME_SIZE)
+                    renderer = self.camera.renderer
+                actor.rgb = servo_view(renderer, self.world.d)
+                return
             if actor.phase != "observe" or actor.rgb is not None:
                 return
             if renderer is None:
@@ -236,6 +265,16 @@ class Runtime:
                         "skill": a.request.skill,
                         "target": a.request.target,
                         "phase": a.policy.phase,
+                        **(
+                            {
+                                "frames": a.policy.frames,
+                                "updates": a.policy.updates,
+                                "tracking": a.policy.tracking,
+                                "inference_ms": round(a.policy.inference_ms, 2),
+                            }
+                            if self.encoder
+                            else {}
+                        ),
                     }
                     if a
                     else None

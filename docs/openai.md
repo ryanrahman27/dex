@@ -1,5 +1,7 @@
 # Natural-language control with the OpenAI API
 
+For continuous visual feedback, run `uv run taku serve --controller openai --model gpt-6.3-astra --servo`. This uses the same image-based planner contract as `--vision` and runs the learned camera controller locally at 25 Hz of simulation time. Local control frames do not create API calls. See [the servo guide](servo.md).
+
 Use this controller to give Taku a goal in a Windows, macOS or Linux browser. The Python server calls the [Responses API](https://developers.openai.com/api/docs/guides/function-calling) and dispatches one validated skill at a time. The desktop controller remains available from the same page.
 
 ## First run

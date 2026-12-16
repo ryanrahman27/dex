@@ -1,0 +1,1050 @@
+{
+  "backend": "rgb-servo",
+  "engine": "4.0.1",
+  "caller": "scripted",
+  "mode": "rgb-proprioception",
+  "sorting": [
+    {
+      "seed": 20000,
+      "reverse": false,
+      "duration_s": 23.7,
+      "success": true,
+      "calls": [
+        [
+          "pick",
+          "blue",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "left",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "pick",
+          "green",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "left",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "pick",
+          "red",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "right",
+          "SUCCEEDED",
+          null
+        ]
+      ],
+      "locations": {
+        "blue": "left",
+        "green": "left",
+        "red": "right"
+      }
+    },
+    {
+      "seed": 20000,
+      "reverse": true,
+      "duration_s": 21.98,
+      "success": true,
+      "calls": [
+        [
+          "pick",
+          "blue",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "right",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "pick",
+          "green",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "right",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "pick",
+          "red",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "left",
+          "SUCCEEDED",
+          null
+        ]
+      ],
+      "locations": {
+        "blue": "right",
+        "green": "right",
+        "red": "left"
+      }
+    },
+    {
+      "seed": 20001,
+      "reverse": false,
+      "duration_s": 23.66,
+      "success": true,
+      "calls": [
+        [
+          "pick",
+          "blue",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "left",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "pick",
+          "green",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "left",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "pick",
+          "red",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "right",
+          "SUCCEEDED",
+          null
+        ]
+      ],
+      "locations": {
+        "blue": "left",
+        "green": "left",
+        "red": "right"
+      }
+    },
+    {
+      "seed": 20001,
+      "reverse": true,
+      "duration_s": 21.94,
+      "success": true,
+      "calls": [
+        [
+          "pick",
+          "blue",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "right",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "pick",
+          "green",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "right",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "pick",
+          "red",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "left",
+          "SUCCEEDED",
+          null
+        ]
+      ],
+      "locations": {
+        "blue": "right",
+        "green": "right",
+        "red": "left"
+      }
+    },
+    {
+      "seed": 20002,
+      "reverse": false,
+      "duration_s": 23.78,
+      "success": true,
+      "calls": [
+        [
+          "pick",
+          "blue",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "left",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "pick",
+          "green",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "left",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "pick",
+          "red",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "right",
+          "SUCCEEDED",
+          null
+        ]
+      ],
+      "locations": {
+        "blue": "left",
+        "green": "left",
+        "red": "right"
+      }
+    },
+    {
+      "seed": 20002,
+      "reverse": true,
+      "duration_s": 22.06,
+      "success": true,
+      "calls": [
+        [
+          "pick",
+          "blue",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "right",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "pick",
+          "green",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "right",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "pick",
+          "red",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "left",
+          "SUCCEEDED",
+          null
+        ]
+      ],
+      "locations": {
+        "blue": "right",
+        "green": "right",
+        "red": "left"
+      }
+    },
+    {
+      "seed": 20003,
+      "reverse": false,
+      "duration_s": 24.54,
+      "success": true,
+      "calls": [
+        [
+          "pick",
+          "blue",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "left",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "pick",
+          "green",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "left",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "pick",
+          "red",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "right",
+          "SUCCEEDED",
+          null
+        ]
+      ],
+      "locations": {
+        "blue": "left",
+        "green": "left",
+        "red": "right"
+      }
+    },
+    {
+      "seed": 20003,
+      "reverse": true,
+      "duration_s": 22.82,
+      "success": true,
+      "calls": [
+        [
+          "pick",
+          "blue",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "right",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "pick",
+          "green",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "right",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "pick",
+          "red",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "left",
+          "SUCCEEDED",
+          null
+        ]
+      ],
+      "locations": {
+        "blue": "right",
+        "green": "right",
+        "red": "left"
+      }
+    },
+    {
+      "seed": 20004,
+      "reverse": false,
+      "duration_s": 24.66,
+      "success": true,
+      "calls": [
+        [
+          "pick",
+          "blue",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "left",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "pick",
+          "green",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "left",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "pick",
+          "red",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "right",
+          "SUCCEEDED",
+          null
+        ]
+      ],
+      "locations": {
+        "blue": "left",
+        "green": "left",
+        "red": "right"
+      }
+    },
+    {
+      "seed": 20004,
+      "reverse": true,
+      "duration_s": 22.94,
+      "success": true,
+      "calls": [
+        [
+          "pick",
+          "blue",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "right",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "pick",
+          "green",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "right",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "pick",
+          "red",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "left",
+          "SUCCEEDED",
+          null
+        ]
+      ],
+      "locations": {
+        "blue": "right",
+        "green": "right",
+        "red": "left"
+      }
+    },
+    {
+      "seed": 20005,
+      "reverse": false,
+      "duration_s": 23.66,
+      "success": true,
+      "calls": [
+        [
+          "pick",
+          "blue",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "left",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "pick",
+          "green",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "left",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "pick",
+          "red",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "right",
+          "SUCCEEDED",
+          null
+        ]
+      ],
+      "locations": {
+        "blue": "left",
+        "green": "left",
+        "red": "right"
+      }
+    },
+    {
+      "seed": 20005,
+      "reverse": true,
+      "duration_s": 21.94,
+      "success": true,
+      "calls": [
+        [
+          "pick",
+          "blue",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "right",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "pick",
+          "green",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "right",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "pick",
+          "red",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "left",
+          "SUCCEEDED",
+          null
+        ]
+      ],
+      "locations": {
+        "blue": "right",
+        "green": "right",
+        "red": "left"
+      }
+    },
+    {
+      "seed": 20006,
+      "reverse": false,
+      "duration_s": 23.7,
+      "success": true,
+      "calls": [
+        [
+          "pick",
+          "blue",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "left",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "pick",
+          "green",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "left",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "pick",
+          "red",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "right",
+          "SUCCEEDED",
+          null
+        ]
+      ],
+      "locations": {
+        "blue": "left",
+        "green": "left",
+        "red": "right"
+      }
+    },
+    {
+      "seed": 20006,
+      "reverse": true,
+      "duration_s": 21.98,
+      "success": true,
+      "calls": [
+        [
+          "pick",
+          "blue",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "right",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "pick",
+          "green",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "right",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "pick",
+          "red",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "left",
+          "SUCCEEDED",
+          null
+        ]
+      ],
+      "locations": {
+        "blue": "right",
+        "green": "right",
+        "red": "left"
+      }
+    },
+    {
+      "seed": 20007,
+      "reverse": false,
+      "duration_s": 23.86,
+      "success": true,
+      "calls": [
+        [
+          "pick",
+          "blue",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "left",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "pick",
+          "green",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "left",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "pick",
+          "red",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "right",
+          "SUCCEEDED",
+          null
+        ]
+      ],
+      "locations": {
+        "blue": "left",
+        "green": "left",
+        "red": "right"
+      }
+    },
+    {
+      "seed": 20007,
+      "reverse": true,
+      "duration_s": 22.1,
+      "success": true,
+      "calls": [
+        [
+          "pick",
+          "blue",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "right",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "pick",
+          "green",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "right",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "pick",
+          "red",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "left",
+          "SUCCEEDED",
+          null
+        ]
+      ],
+      "locations": {
+        "blue": "right",
+        "green": "right",
+        "red": "left"
+      }
+    },
+    {
+      "seed": 20008,
+      "reverse": false,
+      "duration_s": 23.82,
+      "success": true,
+      "calls": [
+        [
+          "pick",
+          "blue",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "left",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "pick",
+          "green",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "left",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "pick",
+          "red",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "right",
+          "SUCCEEDED",
+          null
+        ]
+      ],
+      "locations": {
+        "blue": "left",
+        "green": "left",
+        "red": "right"
+      }
+    },
+    {
+      "seed": 20008,
+      "reverse": true,
+      "duration_s": 22.06,
+      "success": true,
+      "calls": [
+        [
+          "pick",
+          "blue",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "right",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "pick",
+          "green",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "right",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "pick",
+          "red",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "left",
+          "SUCCEEDED",
+          null
+        ]
+      ],
+      "locations": {
+        "blue": "right",
+        "green": "right",
+        "red": "left"
+      }
+    },
+    {
+      "seed": 20009,
+      "reverse": false,
+      "duration_s": 24.5,
+      "success": true,
+      "calls": [
+        [
+          "pick",
+          "blue",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "left",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "pick",
+          "green",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "left",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "pick",
+          "red",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "right",
+          "SUCCEEDED",
+          null
+        ]
+      ],
+      "locations": {
+        "blue": "left",
+        "green": "left",
+        "red": "right"
+      }
+    },
+    {
+      "seed": 20009,
+      "reverse": true,
+      "duration_s": 22.82,
+      "success": true,
+      "calls": [
+        [
+          "pick",
+          "blue",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "right",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "pick",
+          "green",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "right",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "pick",
+          "red",
+          "SUCCEEDED",
+          null
+        ],
+        [
+          "place",
+          "left",
+          "SUCCEEDED",
+          null
+        ]
+      ],
+      "locations": {
+        "blue": "right",
+        "green": "right",
+        "red": "left"
+      }
+    }
+  ],
+  "recovery": [
+    {
+      "seed": 20000,
+      "detected": "PICKED_AFTER_DISTURBANCE",
+      "place": "SUCCEEDED",
+      "success": true
+    },
+    {
+      "seed": 20001,
+      "detected": "PICKED_AFTER_DISTURBANCE",
+      "place": "SUCCEEDED",
+      "success": true
+    },
+    {
+      "seed": 20002,
+      "detected": "PICKED_AFTER_DISTURBANCE",
+      "place": "SUCCEEDED",
+      "success": true
+    },
+    {
+      "seed": 20003,
+      "detected": "PICKED_AFTER_DISTURBANCE",
+      "place": "SUCCEEDED",
+      "success": true
+    },
+    {
+      "seed": 20004,
+      "detected": "PICKED_AFTER_DISTURBANCE",
+      "place": "SUCCEEDED",
+      "success": true
+    },
+    {
+      "seed": 20005,
+      "detected": "PICKED_AFTER_DISTURBANCE",
+      "place": "SUCCEEDED",
+      "success": true
+    },
+    {
+      "seed": 20006,
+      "detected": "PICKED_AFTER_DISTURBANCE",
+      "place": "SUCCEEDED",
+      "success": true
+    },
+    {
+      "seed": 20007,
+      "detected": "PICKED_AFTER_DISTURBANCE",
+      "place": "SUCCEEDED",
+      "success": true
+    },
+    {
+      "seed": 20008,
+      "detected": "PICKED_AFTER_DISTURBANCE",
+      "place": "SUCCEEDED",
+      "success": true
+    },
+    {
+      "seed": 20009,
+      "detected": "PICKED_AFTER_DISTURBANCE",
+      "place": "SUCCEEDED",
+      "success": true
+    }
+  ]
+}

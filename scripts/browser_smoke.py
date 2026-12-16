@@ -27,7 +27,7 @@ class TestPlanner:
         return Decision("pick", "green", goals)
 
 
-def exercise(stop, errors, channel, folder, vision):
+def exercise(stop, errors, channel, folder, vision, servo):
     url = "http://127.0.0.1:8713"
     try:
         for _ in range(25):
@@ -59,7 +59,8 @@ def exercise(stop, errors, channel, folder, vision):
             button("Blue").click()
             button("Execute skill").click()
             expect(page.locator("#status")).to_have_text("Succeeded")
-            expect(page.locator("#grasp")).to_have_text("Overhead" if vision else "Blue")
+            label = "Policy RGB" if servo else "Overhead"
+            expect(page.locator("#grasp")).to_have_text(label if vision else "Blue")
             button("Wrist").click()
             expect(page.locator("#feed")).to_have_js_property("naturalWidth", 960)
             page.screenshot(path=folder / "wrist.png")
@@ -84,19 +85,22 @@ def exercise(stop, errors, channel, folder, vision):
             page.screenshot(path=folder / "mission-mobile.png", full_page=True)
             assert page.evaluate("document.body.scrollWidth <= window.innerWidth")
             page.set_viewport_size({"width": 1440, "height": 960})
-            button("Overhead" if vision else "Overview").click()
-            expect(page.locator("#feed")).to_have_js_property("naturalWidth", 960)
+            button("Policy RGB" if servo else "Overhead" if vision else "Overview").click()
+            expect(page.locator("#feed")).to_have_js_property("naturalWidth", 128 if servo else 960)
             button("Start mission").click()
             expect(page.locator("#agentStatus")).to_have_text("Executing")
+            if servo:
+                expect(page.locator("#tracking")).to_have_text("Tracking")
+                assert int(page.locator("#reads").inner_text()) > 0
             page.screenshot(path=folder / "mission.png")
             expect(page.locator("#agentStatus")).to_have_text(
                 "Reported done" if vision else "Completed", timeout=12000
             )
-            expect(page.locator("#grasp")).to_have_text("Overhead" if vision else "Green")
+            expect(page.locator("#grasp")).to_have_text(label if vision else "Green")
             selector.select_option("skydive")
             expect(page.locator("#desktopHint")).to_be_visible()
             expect(page.locator("#mission")).to_be_hidden()
-            expect(page.locator("#grasp")).to_have_text("Overhead" if vision else "Green")
+            expect(page.locator("#grasp")).to_have_text(label if vision else "Green")
             button("Left bin · Teal").click()
             button("Execute skill").click()
             expect(page.locator("#status")).to_have_text("Running")
@@ -115,15 +119,22 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--channel", default="chrome")
     parser.add_argument("--vision", action="store_true")
+    parser.add_argument("--servo", action="store_true")
     args = parser.parse_args()
-    folder = Path("runs/browser-vision" if args.vision else "runs/browser-smoke")
+    folder = Path(
+        "runs/browser-servo"
+        if args.servo
+        else "runs/browser-vision"
+        if args.vision
+        else "runs/browser-smoke"
+    )
     folder.mkdir(exist_ok=True, parents=True)
     stop = threading.Event()
     errors = []
-    rt = Runtime(vision=args.vision)
+    rt = Runtime(vision=args.vision, servo=args.servo)
     control = Orchestrator(rt, planner=TestPlanner())
     worker = threading.Thread(
-        target=exercise, args=(stop, errors, args.channel, folder, args.vision)
+        target=exercise, args=(stop, errors, args.channel, folder, rt.vision, args.servo)
     )
     worker.start()
     try:

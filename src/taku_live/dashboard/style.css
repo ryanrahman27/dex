@@ -98,6 +98,12 @@ details p{margin:10px 0}
 .goalRow b{margin-left:auto}
 #modelInfo{font-size:12px}
 #visualHint{padding:14px 18px;margin:0}
+#servoMetrics{display:grid;grid-template-columns:1.25fr 1fr 1fr;border-bottom:1px solid var(--border);padding:12px 0}
+#servoMetrics div{display:grid;gap:5px;padding:0 18px}
+#servoMetrics span{font-size:12px;color:var(--muted)}
+#servoMetrics b{font-size:15px;font-variant-numeric:tabular-nums}
+#tracking{color:var(--accent)}
+@media(max-width:620px){#servoMetrics div{padding:0 8px}#servoMetrics span{font-size:11px}}
 #views{flex-wrap:wrap}
 #start{background:var(--accent);color:var(--bg);font-weight:650}
 #stop{background:#302323;border-color:#6c4642;color:#ffb1a8}

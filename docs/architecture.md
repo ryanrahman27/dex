@@ -1,5 +1,7 @@
 # How the workcell runs
 
+The [continuous RGB backend](servo.md) renders a fresh low-resolution image on each policy tick. A separate process generates dashboard previews, so expensive scene rendering does not queue robot commands.
+
 This diagram describes the original state-assisted path. [Vision mode](vision.md) replaces the scene observations with RGB, removes contact and location labels from dispatch and planning, and grades saved completion claims offline.
 
 The split between deciding and acting is the core experiment. A person, desktop agent or API planner chooses *what to move next*. The runtime owns exactly one active skill. The learned policy adjusts motion from measured state. Only the controller writes actuator commands.

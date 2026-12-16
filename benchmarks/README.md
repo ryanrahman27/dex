@@ -2,7 +2,22 @@
 
 These are local MuJoCo 4.0.1 rollouts. A scripted caller invokes the same runtime used by the browser. The evaluator reads the final physical state. These results measure skills and exclude model decisions, latency and billing.
 
-## RGB and joint encoders
+## Continuous visual feedback
+
+The learned servo completed [20/20 sorts and 10/10 early disturbance trials](servo-reference.json) on 20000–20009. Mean sort time was 23.13 simulated seconds. An initial run had one failed release after the approaching gripper biased the tray estimate. We stopped updating the tray center within 65 mm of the destination and reran that set. A [fresh check on 22000–22002](servo-fresh.json) passed all six sorts and three early disturbances.
+
+The separate reaction experiment moves the block **after** the reach begins. Every seed has a matched undisturbed run for each controller. All undisturbed runs succeeded. A pass requires a reported successful grasp and a verified physical lift.
+
+| Perturbation | Single-frame passes | Continuous passes | Continuous target update | Continuous command change |
+| --- | ---: | ---: | ---: | ---: |
+| [Forward, +X](reaction-x.json) | 10/10 | 10/10 | 30 ms | 30–70 ms |
+| [Sideways, +Y](reaction-y.json) | 3/10 | 10/10 | 30 ms | 30–70 ms |
+
+The single-frame controller lifted the block in seven lateral cases. Four of those failed its gripper-width check. Its original target never changed. The continuous controller changed the commanded reference by at least 1 mm after 30 ms in 14 of 20 cases, and after 70 ms in the other six. These times refer to simulation ticks. Camera angle, approach motion and frame rate all differ between the two controllers.
+
+On Ubuntu under WSL, median camera-to-physics computation was 25.0 ms in the forward run and 25.7 ms in the lateral run. The corresponding 95th percentiles were 44.8 and 35.3 ms. In total, 56 of 1,227 measured updates exceeded 40 ms. Other local tests were running during part of the forward run. These timings are illustrative and exclude the first frame. See [measurement details and reproduction commands](../docs/servo.md#measure-a-reaction).
+
+## Single-frame RGB and joint encoders
 
 | Backend | Six-action sorts | Mean simulated duration | Early disturbances |
 | --- | ---: | ---: | ---: |

@@ -1,5 +1,7 @@
 # Vision-based planning and manipulation
 
+This page covers the single-frame baseline. For fresh camera input at every policy tick, use [continuous visual servoing](servo.md). Both modes give the planner the same image-based interface.
+
 Use `--vision` for both layers. This changes the behavior of the earlier image option. It used to append a picture to measured state. It now selects an RGB planner interface and two visual policies together. Omit the flag to reproduce the [state-assisted baseline](training.md).
 
 ![Manual dashboard in RGB mode with block-location labels hidden](media/vision-dashboard.png)

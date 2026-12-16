@@ -1,5 +1,7 @@
 # Operating Taku with Skydive
 
+Use `uv run taku serve --servo --controller skydive` for [continuous visual control](servo.md). The **Policy RGB** tab shows the local controller's camera. Switching controllers preserves this backend.
+
 For a camera-based experiment run `uv run taku serve --vision --controller skydive` or switch from an API session already launched with `--vision`. The dashboard shows **RGB · MLP** and the same targets throughout the task. Inspect the table and wrist views after each skill. The visual dashboard hides the block-location labels and grasp identity described in the baseline instructions below. [Read the vision protocol](vision.md).
 
 The agent sees the dashboard on the desktop and can click the same controls a human uses. This mode requires no API key. Check [OpenAI's setup and eligibility guide](https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac) and [the launch description](https://openai.com/index/meet-skydive/) for current availability. At publication the documented client requires macOS 26 or newer and an eligible account.

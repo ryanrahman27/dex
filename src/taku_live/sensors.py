@@ -10,8 +10,8 @@ from .vision import Encoders
 class Camera:
     """Create, render and close this context on the same thread."""
 
-    def __init__(self, model):
-        self.renderer = mj.Renderer(model, height=448, width=448)
+    def __init__(self, model, size=448):
+        self.renderer = mj.Renderer(model, height=size, width=size)
 
     def capture(self, data):
         self.renderer.update_scene(data, camera="overhead")

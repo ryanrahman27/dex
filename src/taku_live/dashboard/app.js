@@ -102,16 +102,23 @@ function paint(data) {
   $('context').textContent=visual?'Right arm · RGB + proprioception':'Right arm · Sim-state assisted';
   $('objects').hidden=visual;
   $('visualHint').hidden=!visual;
-  $('source').textContent=visual?'Simulation only · Skills use a calibrated overhead image and joint encoders.':'Simulation only · Object locations and contact states come from MuJoCo.';
+  const servo=data.backend==='rgb-servo';
+  $('servoMetrics').hidden=$('servoView').hidden=!servo;
+  $('source').textContent=servo?'Simulation only · 128 × 128 RGB and joint encoders · One command per 40 ms of simulation.':visual?'Simulation only · Skills use a calibrated overhead image and joint encoders.':'Simulation only · Object locations and contact states come from MuJoCo.';
   $('seed').textContent='SEED '+data.seed;
-  $('backend').textContent=({'rgb-mlp':'RGB · MLP','rgb-prior':'RGB · PRIOR',cem:'LEARNED · CEM'})[data.backend]||'CLASSICAL';
+  $('backend').textContent=({'rgb-servo':'RGB · CNN','rgb-mlp':'RGB · MLP','rgb-prior':'RGB · PRIOR',cem:'LEARNED · CEM'})[data.backend]||'CLASSICAL';
   $('graspLabel').textContent=visual?'Skill camera':'Gripper';
-  $('grasp').textContent=visual?'Overhead':names[data.held]||'Empty';
+  $('grasp').textContent=servo?'Policy RGB':visual?'Overhead':names[data.held]||'Empty';
   const skillEvent=data.events.findLast(e=>e.skill || e.status==='READY')||{status:'READY'};
   const status=a?'RUNNING':skillEvent.status;
   $('status').textContent=title(status);
   $('status').className=status;
   const current=a||skillEvent;
+  if (servo) {
+    $('tracking').textContent=title(a?.tracking||'ready');
+    $('reads').textContent=String(current.frames||0);
+    $('latency').textContent=current.inference_ms?current.inference_ms.toFixed(1)+' ms':'–';
+  }
   $('step').textContent=[title(current.skill),names[current.target],title(a?.phase||skillEvent.reason),
     current.execution_id?.slice(0,8)].filter(Boolean).join(' · ')||'Ready for a skill';
   for (const [key,value] of Object.entries(data.locations||{})) $('loc-'+key).textContent=locations[value];

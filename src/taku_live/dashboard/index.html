@@ -43,9 +43,15 @@
         <button data-cam="table" aria-pressed="false">Table</button>
         <button data-cam="wrist" aria-pressed="false">Wrist</button>
         <button data-cam="overhead" aria-pressed="false">Overhead</button>
+        <button data-cam="servo" id="servoView" aria-pressed="false" hidden>Policy RGB</button>
         <span class="mono" id="seed"></span>
       </div>
       <div class="objects" id="objects"></div>
+      <div id="servoMetrics" hidden>
+        <div><span>Visual control</span><b id="tracking">Ready</b></div>
+        <div><span>Frames read</span><b id="reads">0</b></div>
+        <div><span>Encoder time</span><b id="latency">–</b></div>
+      </div>
       <p id="visualHint" class="hint" hidden>Use the camera to check each move. A skill result describes the gripper motion. It cannot confirm the block’s identity or destination.</p>
     </section>
     <section class="commands panel">

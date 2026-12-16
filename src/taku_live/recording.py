@@ -9,6 +9,7 @@ import mujoco as mj
 import numpy as np
 
 from .scene import CAMERAS, compile_scene
+from .servo import SIZE, servo_view
 
 
 class Recorder:
@@ -41,6 +42,10 @@ class Recorder:
                 for n in CAMERAS
             },
         }
+        if rt.encoder:
+            meta["servo_weights"] = {
+                key: value.tolist() for key, value in rt.encoder.params.items()
+            }
         (self.folder / "episode.json").write_text(json.dumps(meta, indent=2) + "\n")
         self.sample(rt)
 
@@ -76,6 +81,14 @@ class Recorder:
             "reference": w.reference.tolist(),
             "ctrl": w.d.ctrl.tolist(),
         }
+        if rt.encoder and a:
+            state["servo"] = {
+                "frames": a.policy.frames,
+                "updates": a.policy.updates,
+                "tracking": a.policy.tracking,
+                "inference_ms": a.policy.inference_ms,
+                "target_xy": a.policy.xy.tolist() if a.policy.xy is not None else None,
+            }
         self.frames.write(json.dumps(state, separators=(",", ":")) + "\n")
 
     def close(self):
@@ -91,6 +104,8 @@ def replay(folder, camera="overview", width=960, height=540):
     if metadata["engine"] != mj.mj_versionString() or metadata["scene"] != "sort_table":
         raise ValueError("Replay scene or engine version mismatch")
     output = folder / f"{camera}.mp4"
+    if camera == "servo":
+        width = height = SIZE
     writer = imageio_ffmpeg.write_frames(
         str(output),
         (width, height),
@@ -111,8 +126,12 @@ def replay(folder, camera="overview", width=960, height=540):
                 data.qpos[:] = frame["qpos"]
                 data.time = frame["sim_time"]
                 mj.mj_forward(model, data)
-                renderer.update_scene(data, camera=camera)
-                writer.send(np.ascontiguousarray(renderer.render()))
+                if camera == "servo":
+                    image = servo_view(renderer, data)
+                else:
+                    renderer.update_scene(data, camera=camera)
+                    image = renderer.render()
+                writer.send(np.ascontiguousarray(image))
         finally:
             writer.close()
     return output

@@ -1,5 +1,7 @@
 # Training the two skills
 
+To train the convolutional encoder jointly with a horizontal motion head for `--servo`, see [the servo training guide](servo.md#retrain-the-encoder).
+
 For the **RGB + proprioception** networks, see [visual training and evaluation](vision.md). The commands and 14-parameter checkpoints below describe the original simulator-assisted baseline.
 
 This is a small example of **direct policy search** in simulation. A finite-state controller provides the sequence of motion phases. A learned feedback function changes how the robot moves through them. Each skill gets its own parameters, optimized from episodic reward with the cross-entropy method (CEM). No expert actions, image labels, hardware data or pretrained robot weights are needed.

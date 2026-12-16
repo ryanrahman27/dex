@@ -1,6 +1,10 @@
 """Loopback service. Physics, OpenGL rendering, and HTTP have separate owners."""
 
+import atexit
+from concurrent.futures import ProcessPoolExecutor
+from contextlib import ExitStack
 from io import BytesIO
+from multiprocessing import get_context
 from pathlib import Path
 from threading import Event, Thread
 from time import monotonic, sleep
@@ -15,10 +19,73 @@ from PIL import Image
 from .orchestration import Command, Goal, Orchestrator, Switch
 from .planner import PlanningError
 from .runtime import SKILLS, Rejected, Request, Runtime
-from .scene import CAMERAS
+from .scene import CAMERAS, compile_scene
+from .servo import servo_view
 from .sim import DT
 
 PUBLIC = Path(__file__).with_name("dashboard")
+
+
+def jpeg(rgb):
+    output = BytesIO()
+    Image.fromarray(rgb).save(output, "JPEG", quality=86)
+    return output.getvalue()
+
+
+def preview_setup():
+    """The preview process owns its own GL context and never drives physics."""
+    global _preview
+    model = compile_scene()
+    renderer = mj.Renderer(model, height=540, width=960)
+    _preview = (model, mj.MjData(model), renderer)
+    atexit.register(renderer.close)
+
+
+def preview(views, qpos, stamp):
+    model, data, renderer = _preview
+    data.qpos[:] = qpos
+    data.time = stamp
+    mj.mj_forward(model, data)
+    result = {}
+    for camera in views:
+        if camera == "servo":
+            image = servo_view(renderer, data)
+        else:
+            renderer.update_scene(data, camera=camera)
+            image = renderer.render()
+        result[camera] = (jpeg(image), stamp)
+    return result
+
+
+def servo_loop(rt, frames, server_thread, stop, pool):
+    """Capture immediately before each policy tick. Queue at most one preview."""
+    deadline = next_preview = monotonic()
+    pending = None
+    while not stop.is_set() and server_thread.is_alive():
+        rt.capture_if_needed()
+        if rt.active and frames.views.get("servo", 0) > monotonic():
+            # Display the exact sensor frame when tracking, even on slower hardware.
+            with rt.lock:
+                if rt.active and rt.active.policy.rgb is not None:
+                    frames.latest["servo"] = (jpeg(rt.active.policy.rgb), rt.world.d.time)
+        rt.tick()
+        if pending is not None and pending.done():
+            for name, frame in pending.result().items():
+                if name not in frames.latest or frame[1] >= frames.latest[name][1]:
+                    frames.latest[name] = frame
+            pending = None
+        now = monotonic()
+        if pending is None and now >= next_preview:
+            views = [
+                name
+                for name, until in tuple(frames.views.items())
+                if until > now and (name != "servo" or not rt.active)
+            ]
+            if views:
+                pending = pool.submit(preview, views, *rt.snapshot())
+            next_preview = now + 0.05
+        deadline = max(deadline + DT, monotonic() - 0.05)
+        stop.wait(max(0, deadline - monotonic()))
 
 
 class Frames:
@@ -45,9 +112,7 @@ class Frames:
             data.time = stamp
             mj.mj_forward(rt.world.m, data)
             renderer.update_scene(data, camera=camera)
-            output = BytesIO()
-            Image.fromarray(renderer.render()).save(output, "JPEG", quality=86)
-            self.latest[camera] = (output.getvalue(), stamp)
+            self.latest[camera] = (jpeg(renderer.render()), stamp)
 
 
 def app_for(rt, frames, port=8000, developer=False, control=None):
@@ -160,19 +225,32 @@ def serve(rt: Runtime, port=8000, developer=False, stop_event=None, control=None
             stop.set()
 
     # Keep the OpenGL context on the main thread for macOS.
-    data = mj.MjData(rt.world.m)
-    with mj.Renderer(rt.world.m, height=540, width=960) as renderer:
-        workers = [Thread(target=server.run, daemon=True), Thread(target=physics, daemon=True)]
+    with ExitStack() as stack:
+        workers = [Thread(target=server.run, daemon=True)]
+        if rt.encoder:
+            pool = stack.enter_context(
+                ProcessPoolExecutor(
+                    max_workers=1, mp_context=get_context("spawn"), initializer=preview_setup
+                )
+            )
+            stack.callback(rt.close)
+        else:
+            data = mj.MjData(rt.world.m)
+            renderer = stack.enter_context(mj.Renderer(rt.world.m, height=540, width=960))
+            workers.append(Thread(target=physics, daemon=True))
         if control.planner:
             workers.append(Thread(target=control.run, args=(stop, frames.fresh_table), daemon=True))
         for worker in workers:
             worker.start()
         try:
-            while not stop.is_set() and workers[0].is_alive():
-                start = monotonic()
-                rt.capture_if_needed(renderer)
-                frames.render(rt, renderer, data)
-                stop.wait(max(0, 1 / 20 - (monotonic() - start)))
+            if rt.encoder:
+                servo_loop(rt, frames, workers[0], stop, pool)
+            else:
+                while not stop.is_set() and workers[0].is_alive():
+                    start = monotonic()
+                    rt.capture_if_needed(renderer)
+                    frames.render(rt, renderer, data)
+                    stop.wait(max(0, 1 / 20 - (monotonic() - start)))
         except KeyboardInterrupt:
             pass
         finally:

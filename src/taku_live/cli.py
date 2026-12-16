@@ -30,7 +30,10 @@ def parser():
         )
         backend = sub.add_mutually_exclusive_group()
         backend.add_argument("--classical", action="store_true")
-        backend.add_argument("--checkpoints", type=Path, default=BUNDLED)
+        backend.add_argument(
+            "--servo", action="store_true", help="Continuous learned RGB control, implies --vision"
+        )
+        sub.add_argument("--checkpoints", type=Path)
         sub.add_argument("--seed", type=int, default=20000 if name == "evaluate" else 42)
         sub.add_argument("--out", type=Path)
         if name == "demo":
@@ -118,11 +121,13 @@ def main():
                 args.workers,
             )
         return
-    checkpoints = None if args.classical else args.checkpoints
+    if args.classical and args.checkpoints:
+        raise SystemExit("--classical cannot load checkpoints")
+    checkpoints = None if args.classical else (args.checkpoints or BUNDLED)
     if args.command == "evaluate":
         if args.count < 1:
             raise SystemExit("Choose a positive trial count")
-        report = evaluate(args.seed, args.count, checkpoints, vision=args.vision)
+        report = evaluate(args.seed, args.count, checkpoints, vision=args.vision, servo=args.servo)
         output = args.out or Path("runs/evaluation.json")
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(json.dumps(report, indent=2) + "\n")
@@ -142,7 +147,9 @@ def main():
     print("Recording to", folder, flush=True)
     rt = None
     try:
-        rt = Runtime(args.seed, checkpoints, recorder=recorder, vision=args.vision)
+        rt = Runtime(
+            args.seed, checkpoints, recorder=recorder, vision=args.vision, servo=args.servo
+        )
         if args.command == "serve":
             from .orchestration import Orchestrator
             from .server import serve

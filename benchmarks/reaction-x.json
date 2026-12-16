@@ -1,0 +1,461 @@
+{
+  "engine": "4.0.1",
+  "policy_hz": 25,
+  "axis": "x",
+  "impulse_m_s": 0.65,
+  "timing_columns_ms": [
+    "capture",
+    "encoder",
+    "capture_through_physics_tick"
+  ],
+  "rgb-mlp": [
+    {
+      "seed": 21000,
+      "control": {
+        "held": true,
+        "lifted": true,
+        "success": true,
+        "status": "SUCCEEDED",
+        "reason": null,
+        "frames": 1
+      },
+      "disturbed": {
+        "held": true,
+        "lifted": true,
+        "success": true,
+        "status": "SUCCEEDED",
+        "reason": null,
+        "frames": 1
+      },
+      "retarget_ms": null,
+      "command_change_ms": null
+    },
+    {
+      "seed": 21001,
+      "control": {
+        "held": true,
+        "lifted": true,
+        "success": true,
+        "status": "SUCCEEDED",
+        "reason": null,
+        "frames": 1
+      },
+      "disturbed": {
+        "held": true,
+        "lifted": true,
+        "success": true,
+        "status": "SUCCEEDED",
+        "reason": null,
+        "frames": 1
+      },
+      "retarget_ms": null,
+      "command_change_ms": null
+    },
+    {
+      "seed": 21002,
+      "control": {
+        "held": true,
+        "lifted": true,
+        "success": true,
+        "status": "SUCCEEDED",
+        "reason": null,
+        "frames": 1
+      },
+      "disturbed": {
+        "held": true,
+        "lifted": true,
+        "success": true,
+        "status": "SUCCEEDED",
+        "reason": null,
+        "frames": 1
+      },
+      "retarget_ms": null,
+      "command_change_ms": null
+    },
+    {
+      "seed": 21003,
+      "control": {
+        "held": true,
+        "lifted": true,
+        "success": true,
+        "status": "SUCCEEDED",
+        "reason": null,
+        "frames": 1
+      },
+      "disturbed": {
+        "held": true,
+        "lifted": true,
+        "success": true,
+        "status": "SUCCEEDED",
+        "reason": null,
+        "frames": 1
+      },
+      "retarget_ms": null,
+      "command_change_ms": null
+    },
+    {
+      "seed": 21004,
+      "control": {
+        "held": true,
+        "lifted": true,
+        "success": true,
+        "status": "SUCCEEDED",
+        "reason": null,
+        "frames": 1
+      },
+      "disturbed": {
+        "held": true,
+        "lifted": true,
+        "success": true,
+        "status": "SUCCEEDED",
+        "reason": null,
+        "frames": 1
+      },
+      "retarget_ms": null,
+      "command_change_ms": null
+    },
+    {
+      "seed": 21005,
+      "control": {
+        "held": true,
+        "lifted": true,
+        "success": true,
+        "status": "SUCCEEDED",
+        "reason": null,
+        "frames": 1
+      },
+      "disturbed": {
+        "held": true,
+        "lifted": true,
+        "success": true,
+        "status": "SUCCEEDED",
+        "reason": null,
+        "frames": 1
+      },
+      "retarget_ms": null,
+      "command_change_ms": null
+    },
+    {
+      "seed": 21006,
+      "control": {
+        "held": true,
+        "lifted": true,
+        "success": true,
+        "status": "SUCCEEDED",
+        "reason": null,
+        "frames": 1
+      },
+      "disturbed": {
+        "held": true,
+        "lifted": true,
+        "success": true,
+        "status": "SUCCEEDED",
+        "reason": null,
+        "frames": 1
+      },
+      "retarget_ms": null,
+      "command_change_ms": null
+    },
+    {
+      "seed": 21007,
+      "control": {
+        "held": true,
+        "lifted": true,
+        "success": true,
+        "status": "SUCCEEDED",
+        "reason": null,
+        "frames": 1
+      },
+      "disturbed": {
+        "held": true,
+        "lifted": true,
+        "success": true,
+        "status": "SUCCEEDED",
+        "reason": null,
+        "frames": 1
+      },
+      "retarget_ms": null,
+      "command_change_ms": null
+    },
+    {
+      "seed": 21008,
+      "control": {
+        "held": true,
+        "lifted": true,
+        "success": true,
+        "status": "SUCCEEDED",
+        "reason": null,
+        "frames": 1
+      },
+      "disturbed": {
+        "held": true,
+        "lifted": true,
+        "success": true,
+        "status": "SUCCEEDED",
+        "reason": null,
+        "frames": 1
+      },
+      "retarget_ms": null,
+      "command_change_ms": null
+    },
+    {
+      "seed": 21009,
+      "control": {
+        "held": true,
+        "lifted": true,
+        "success": true,
+        "status": "SUCCEEDED",
+        "reason": null,
+        "frames": 1
+      },
+      "disturbed": {
+        "held": true,
+        "lifted": true,
+        "success": true,
+        "status": "SUCCEEDED",
+        "reason": null,
+        "frames": 1
+      },
+      "retarget_ms": null,
+      "command_change_ms": null
+    }
+  ],
+  "rgb-servo": [
+    {
+      "seed": 21000,
+      "control": {
+        "held": true,
+        "lifted": true,
+        "success": true,
+        "status": "SUCCEEDED",
+        "reason": null,
+        "frames": 58
+      },
+      "disturbed": {
+        "held": true,
+        "lifted": true,
+        "success": true,
+        "status": "SUCCEEDED",
+        "reason": null,
+        "frames": 57
+      },
+      "retarget_ms": 30,
+      "command_change_ms": 30
+    },
+    {
+      "seed": 21001,
+      "control": {
+        "held": true,
+        "lifted": true,
+        "success": true,
+        "status": "SUCCEEDED",
+        "reason": null,
+        "frames": 67
+      },
+      "disturbed": {
+        "held": true,
+        "lifted": true,
+        "success": true,
+        "status": "SUCCEEDED",
+        "reason": null,
+        "frames": 67
+      },
+      "retarget_ms": 30,
+      "command_change_ms": 70
+    },
+    {
+      "seed": 21002,
+      "control": {
+        "held": true,
+        "lifted": true,
+        "success": true,
+        "status": "SUCCEEDED",
+        "reason": null,
+        "frames": 58
+      },
+      "disturbed": {
+        "held": true,
+        "lifted": true,
+        "success": true,
+        "status": "SUCCEEDED",
+        "reason": null,
+        "frames": 57
+      },
+      "retarget_ms": 30,
+      "command_change_ms": 30
+    },
+    {
+      "seed": 21003,
+      "control": {
+        "held": true,
+        "lifted": true,
+        "success": true,
+        "status": "SUCCEEDED",
+        "reason": null,
+        "frames": 64
+      },
+      "disturbed": {
+        "held": true,
+        "lifted": true,
+        "success": true,
+        "status": "SUCCEEDED",
+        "reason": null,
+        "frames": 64
+      },
+      "retarget_ms": 30,
+      "command_change_ms": 30
+    },
+    {
+      "seed": 21004,
+      "control": {
+        "held": true,
+        "lifted": true,
+        "success": true,
+        "status": "SUCCEEDED",
+        "reason": null,
+        "frames": 57
+      },
+      "disturbed": {
+        "held": true,
+        "lifted": true,
+        "success": true,
+        "status": "SUCCEEDED",
+        "reason": null,
+        "frames": 56
+      },
+      "retarget_ms": 30,
+      "command_change_ms": 30
+    },
+    {
+      "seed": 21005,
+      "control": {
+        "held": true,
+        "lifted": true,
+        "success": true,
+        "status": "SUCCEEDED",
+        "reason": null,
+        "frames": 68
+      },
+      "disturbed": {
+        "held": true,
+        "lifted": true,
+        "success": true,
+        "status": "SUCCEEDED",
+        "reason": null,
+        "frames": 67
+      },
+      "retarget_ms": 30,
+      "command_change_ms": 30
+    },
+    {
+      "seed": 21006,
+      "control": {
+        "held": true,
+        "lifted": true,
+        "success": true,
+        "status": "SUCCEEDED",
+        "reason": null,
+        "frames": 58
+      },
+      "disturbed": {
+        "held": true,
+        "lifted": true,
+        "success": true,
+        "status": "SUCCEEDED",
+        "reason": null,
+        "frames": 57
+      },
+      "retarget_ms": 30,
+      "command_change_ms": 30
+    },
+    {
+      "seed": 21007,
+      "control": {
+        "held": true,
+        "lifted": true,
+        "success": true,
+        "status": "SUCCEEDED",
+        "reason": null,
+        "frames": 58
+      },
+      "disturbed": {
+        "held": true,
+        "lifted": true,
+        "success": true,
+        "status": "SUCCEEDED",
+        "reason": null,
+        "frames": 57
+      },
+      "retarget_ms": 30,
+      "command_change_ms": 30
+    },
+    {
+      "seed": 21008,
+      "control": {
+        "held": true,
+        "lifted": true,
+        "success": true,
+        "status": "SUCCEEDED",
+        "reason": null,
+        "frames": 64
+      },
+      "disturbed": {
+        "held": true,
+        "lifted": true,
+        "success": true,
+        "status": "SUCCEEDED",
+        "reason": null,
+        "frames": 65
+      },
+      "retarget_ms": 30,
+      "command_change_ms": 30
+    },
+    {
+      "seed": 21009,
+      "control": {
+        "held": true,
+        "lifted": true,
+        "success": true,
+        "status": "SUCCEEDED",
+        "reason": null,
+        "frames": 68
+      },
+      "disturbed": {
+        "held": true,
+        "lifted": true,
+        "success": true,
+        "status": "SUCCEEDED",
+        "reason": null,
+        "frames": 67
+      },
+      "retarget_ms": 30,
+      "command_change_ms": 30
+    }
+  ],
+  "wall_ms": {
+    "n": 604,
+    "over_40ms": 49,
+    "percentiles": [
+      50,
+      95,
+      99
+    ],
+    "values": [
+      [
+        17.516,
+        5.295,
+        24.999
+      ],
+      [
+        32.185,
+        14.646,
+        44.768
+      ],
+      [
+        42.792,
+        19.265,
+        57.275
+      ]
+    ]
+  }
+}
