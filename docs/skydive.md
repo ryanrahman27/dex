@@ -1,5 +1,7 @@
 # Operating Taku with Skydive
 
+For the [direct joint controller](direct.md), launch `uv run taku serve --direct --controller skydive`. Hand off between completed skills at the standard posture. Mid-motion restarts and picking objects back out of bins are outside this policy's training distribution.
+
 Use `uv run taku serve --servo --controller skydive` for [continuous visual control](servo.md). The **Policy RGB** tab shows the local controller's camera. Switching controllers preserves this backend.
 
 For a camera-based experiment run `uv run taku serve --vision --controller skydive` or switch from an API session already launched with `--vision`. The dashboard shows **RGB · MLP** and the same targets throughout the task. Inspect the table and wrist views after each skill. The visual dashboard hides the block-location labels and grasp identity described in the baseline instructions below. [Read the vision protocol](vision.md).

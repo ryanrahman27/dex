@@ -1,5 +1,7 @@
 # Training the two skills
 
+For the `--direct` actor, see [demonstration fitting and on-policy reinforcement learning](direct.md#training). That recipe trains the camera encoder and direct motor outputs together. The `taku train` command below trains the earlier controllers.
+
 To train the convolutional encoder jointly with a horizontal motion head for `--servo`, see [the servo training guide](servo.md#retrain-the-encoder).
 
 For the **RGB + proprioception** networks, see [visual training and evaluation](vision.md). The commands and 14-parameter checkpoints below describe the original simulator-assisted baseline.

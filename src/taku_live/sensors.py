@@ -3,6 +3,7 @@
 import mujoco as mj
 import numpy as np
 
+from .neural import sensor_vector
 from .scene import FINGERS
 from .vision import Encoders
 
@@ -24,6 +25,17 @@ class Camera:
 def gripper_width(w):
     a, b = (w.d.joint(n).qpos[0] for n in FINGERS)
     return float(b - a)
+
+
+def proprioception(w):
+    return sensor_vector(w.d.qpos[w.c.q], w.d.qvel[w.c.v], gripper_width(w))
+
+
+def drive_direct(w, actor):
+    status, command = actor.step(proprioception(w))
+    if command is not None:
+        w.desired = np.clip(command, *w.c.limits.T)
+    return status
 
 
 def read_encoders(w):

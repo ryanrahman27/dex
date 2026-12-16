@@ -89,6 +89,8 @@ class Recorder:
                 "inference_ms": a.policy.inference_ms,
                 "target_xy": a.policy.xy.tolist() if a.policy.xy is not None else None,
             }
+            if rt.direct:
+                state["servo"].update(gate=a.policy.gate, stop_score=a.policy.stop_score)
         self.frames.write(json.dumps(state, separators=(",", ":")) + "\n")
 
     def close(self):

@@ -1,5 +1,7 @@
 # How the workcell runs
 
+With [direct control](direct.md), the learned actor writes eight actuator targets and handles its own stop decision. The runtime clips and rate-limits commands. A skill has a single `policy` phase, so there is no Cartesian goal in its trace. The trace records the visual memory gate and stop score under `servo`. Physical state in this file is for replay and evaluation only.
+
 The [continuous RGB backend](servo.md) renders a fresh low-resolution image on each policy tick. A separate process generates dashboard previews, so expensive scene rendering does not queue robot commands.
 
 This diagram describes the original state-assisted path. [Vision mode](vision.md) replaces the scene observations with RGB, removes contact and location labels from dispatch and planning, and grades saved completion claims offline.

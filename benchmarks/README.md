@@ -2,6 +2,24 @@
 
 These are local MuJoCo 4.0.1 rollouts. A scripted caller invokes the same runtime used by the browser. The evaluator reads the final physical state. These results measure skills and exclude model decisions, latency and billing.
 
+## Direct joint control
+
+The [direct actor](../docs/direct.md) completed [20/20 reference sorts and 10/10 early disturbance trials](direct-reference.json) on 20000–20009. Each sort took 24.54 simulated seconds. The first grasp succeeded after each early push. Reproduce with `uv run taku evaluate --direct --seed 20000 --count 10 --out runs/direct-reference.json`.
+
+We also compared three controllers on a separate set of layouts, seeds 23000–23002. Each layout was tested twice with opposite tray assignments. The final column measures an additional pick and placement after a +X disturbance 80 ms into the reach.
+
+| Controller | Six-skill sorts | Mean simulated time | Early disturbance |
+| --- | ---: | ---: | ---: |
+| [Continuous visual servo with inverse kinematics](direct-servo-comparison.json) | 6/6 | 22.83 s | 3/3 |
+| [Direct actor after copying demonstrations](direct-prior-comparison.json) | 6/6 | 24.54 s | 3/3 |
+| [Direct actor after eight actor-critic updates](direct-final-comparison.json) | 6/6 | 24.54 s | 3/3 |
+
+The [training log](direct-training.json) shows gradients reaching the visual encoder and motor heads. The matched tests show no measurable gain in success or duration from fine-tuning. The earlier servo controller was faster. The sample covers a narrow set of starting conditions, and the direct policy follows the demonstration timing closely.
+
+**Does the new controller use fresh images?** On [ten paired trials](direct-disturbance.json), a +Y velocity of 0.65 m/s at 0.4 s moved blue about 21 mm. With live images the direct actor lifted the block **10/10** times. Repeating the last pre-push frame gave **7/10** while encoder feedback continued. This isolates the contribution of visual updates on early reaches. The test does not measure responses to late disturbances after the fingers obscure the block. Run `uv run python scripts/benchmark_direct.py` to repeat it.
+
+Watch the same seed 42 sort from the [overview camera](../docs/media/direct-seed42.mp4) and [policy viewpoint](../docs/media/direct-camera-seed42.mp4). Both videos replay the same recorded simulation states at 25 Hz. The low-resolution video re-renders those states and does not store the original input tensors.
+
 ## Continuous visual feedback
 
 The learned servo completed [20/20 sorts and 10/10 early disturbance trials](servo-reference.json) on 20000–20009. Mean sort time was 23.13 simulated seconds. An initial run had one failed release after the approaching gripper biased the tray estimate. We stopped updating the tray center within 65 mm of the destination and reran that set. A [fresh check on 22000–22002](servo-fresh.json) passed all six sorts and three early disturbances.

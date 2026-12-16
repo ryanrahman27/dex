@@ -11,9 +11,10 @@ import mujoco as mj
 import numpy as np
 from pydantic import BaseModel, ConfigDict, Field
 
+from .neural import DirectMotion, DirectNet
 from .policy import Motion, load_policy
 from .scene import BINS, COLORS
-from .sensors import Camera, drive_visual, gripper_width
+from .sensors import Camera, drive_direct, drive_visual, gripper_width
 from .servo import SIZE as FRAME_SIZE
 from .servo import ServoMotion, ServoNet, servo_view
 from .sim import World
@@ -39,21 +40,36 @@ class Rejected(Exception):
 class Active:
     id: str
     request: Request
-    policy: Motion | VisualMotion
+    policy: Motion | VisualMotion | DirectMotion
     ticks: int = 0
 
 
 class Runtime:
     def __init__(
-        self, seed=42, checkpoints=BUNDLED, world=None, recorder=None, vision=False, servo=False
+        self,
+        seed=42,
+        checkpoints=BUNDLED,
+        world=None,
+        recorder=None,
+        vision=False,
+        servo=False,
+        direct=False,
     ):
         self.lock = RLock()
         self.world = world if world is not None else World(seed)
-        self.vision = vision or servo
+        self.vision = vision or servo or direct
+        self.direct = direct
         self.encoder = None
         self.camera = None
         self.mode = "rgb-proprioception" if self.vision else "sim-state-assisted"
-        if self.vision:
+        if direct:
+            if not checkpoints or servo:
+                raise ValueError("Direct control needs one direct checkpoint")
+            folder = BUNDLED / "direct" if checkpoints == BUNDLED else Path(checkpoints)
+            self.encoder = DirectNet(folder / "direct.npz")
+            self.params = {}
+            self.backend = "rgb-direct"
+        elif self.vision:
             if checkpoints == BUNDLED:
                 checkpoints = BUNDLED / "vision"
             self.params = {
@@ -140,7 +156,9 @@ class Runtime:
             if reason:
                 response = self.emit("REJECTED", reason, req)
             else:
-                if self.encoder:
+                if self.direct:
+                    policy = DirectMotion(req.skill, req.target, self.encoder)
+                elif self.encoder:
                     policy = ServoMotion(
                         req.skill, req.target, self.params[req.skill], self.encoder
                     )
@@ -166,6 +184,8 @@ class Runtime:
                 updates=a.policy.updates,
                 inference_ms=round(a.policy.inference_ms, 2),
             )
+            if self.direct:
+                extra.update(stop_score=a.policy.stop_score, gate=a.policy.gate)
         self.world.hold()
         self.active = None
         self.revision += 1
@@ -224,11 +244,12 @@ class Runtime:
             a = self.active
             if a:
                 if a.ticks % 4 == 0:
-                    result = (
-                        drive_visual(self.world, a.policy)
-                        if self.vision
-                        else a.policy.update(self.world)
-                    )
+                    if self.direct:
+                        result = drive_direct(self.world, a.policy)
+                    elif self.vision:
+                        result = drive_visual(self.world, a.policy)
+                    else:
+                        result = a.policy.update(self.world)
                     if result:
                         self.finish(
                             "SUCCEEDED" if result == "SUCCESS" else "FAILED",
@@ -265,6 +286,11 @@ class Runtime:
                         "skill": a.request.skill,
                         "target": a.request.target,
                         "phase": a.policy.phase,
+                        **(
+                            {"gate": a.policy.gate, "stop_score": a.policy.stop_score}
+                            if self.direct
+                            else {}
+                        ),
                         **(
                             {
                                 "frames": a.policy.frames,

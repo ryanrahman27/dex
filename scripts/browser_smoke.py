@@ -27,7 +27,7 @@ class TestPlanner:
         return Decision("pick", "green", goals)
 
 
-def exercise(stop, errors, channel, folder, vision, servo):
+def exercise(stop, errors, channel, folder, vision, servo, direct):
     url = "http://127.0.0.1:8713"
     try:
         for _ in range(25):
@@ -90,7 +90,9 @@ def exercise(stop, errors, channel, folder, vision, servo):
             button("Start mission").click()
             expect(page.locator("#agentStatus")).to_have_text("Executing")
             if servo:
-                expect(page.locator("#tracking")).to_have_text("Tracking")
+                expect(page.locator("#tracking")).to_have_text(
+                    "Direct control" if direct else "Tracking"
+                )
                 assert int(page.locator("#reads").inner_text()) > 0
             page.screenshot(path=folder / "mission.png")
             expect(page.locator("#agentStatus")).to_have_text(
@@ -120,9 +122,12 @@ if __name__ == "__main__":
     parser.add_argument("--channel", default="chrome")
     parser.add_argument("--vision", action="store_true")
     parser.add_argument("--servo", action="store_true")
+    parser.add_argument("--direct", action="store_true")
     args = parser.parse_args()
     folder = Path(
-        "runs/browser-servo"
+        "runs/browser-direct"
+        if args.direct
+        else "runs/browser-servo"
         if args.servo
         else "runs/browser-vision"
         if args.vision
@@ -131,10 +136,11 @@ if __name__ == "__main__":
     folder.mkdir(exist_ok=True, parents=True)
     stop = threading.Event()
     errors = []
-    rt = Runtime(vision=args.vision, servo=args.servo)
+    rt = Runtime(vision=args.vision, servo=args.servo, direct=args.direct)
     control = Orchestrator(rt, planner=TestPlanner())
     worker = threading.Thread(
-        target=exercise, args=(stop, errors, args.channel, folder, rt.vision, args.servo)
+        target=exercise,
+        args=(stop, errors, args.channel, folder, rt.vision, bool(rt.encoder), args.direct),
     )
     worker.start()
     try:

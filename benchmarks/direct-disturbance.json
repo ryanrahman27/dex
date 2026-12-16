@@ -1,0 +1,172 @@
+{
+  "engine": "4.0.1",
+  "backend": "rgb-direct",
+  "target": "blue",
+  "velocity_y": 0.65,
+  "impulse_s": 0.4,
+  "frozen_from_s": 0.4,
+  "live": [
+    {
+      "seed": 24000,
+      "frames": 103,
+      "status": "SUCCEEDED",
+      "reason": null,
+      "motion_mm": 20.91,
+      "success": true
+    },
+    {
+      "seed": 24001,
+      "frames": 103,
+      "status": "SUCCEEDED",
+      "reason": null,
+      "motion_mm": 20.91,
+      "success": true
+    },
+    {
+      "seed": 24002,
+      "frames": 103,
+      "status": "SUCCEEDED",
+      "reason": null,
+      "motion_mm": 20.91,
+      "success": true
+    },
+    {
+      "seed": 24003,
+      "frames": 103,
+      "status": "SUCCEEDED",
+      "reason": null,
+      "motion_mm": 20.91,
+      "success": true
+    },
+    {
+      "seed": 24004,
+      "frames": 103,
+      "status": "SUCCEEDED",
+      "reason": null,
+      "motion_mm": 20.91,
+      "success": true
+    },
+    {
+      "seed": 24005,
+      "frames": 103,
+      "status": "SUCCEEDED",
+      "reason": null,
+      "motion_mm": 20.91,
+      "success": true
+    },
+    {
+      "seed": 24006,
+      "frames": 103,
+      "status": "SUCCEEDED",
+      "reason": null,
+      "motion_mm": 20.91,
+      "success": true
+    },
+    {
+      "seed": 24007,
+      "frames": 103,
+      "status": "SUCCEEDED",
+      "reason": null,
+      "motion_mm": 20.91,
+      "success": true
+    },
+    {
+      "seed": 24008,
+      "frames": 103,
+      "status": "SUCCEEDED",
+      "reason": null,
+      "motion_mm": 20.91,
+      "success": true
+    },
+    {
+      "seed": 24009,
+      "frames": 103,
+      "status": "SUCCEEDED",
+      "reason": null,
+      "motion_mm": 20.91,
+      "success": true
+    }
+  ],
+  "frozen": [
+    {
+      "seed": 24000,
+      "frames": 103,
+      "status": "SUCCEEDED",
+      "reason": null,
+      "motion_mm": 20.91,
+      "success": true
+    },
+    {
+      "seed": 24001,
+      "frames": 103,
+      "status": "SUCCEEDED",
+      "reason": null,
+      "motion_mm": 20.91,
+      "success": true
+    },
+    {
+      "seed": 24002,
+      "frames": 103,
+      "status": "FAILED",
+      "reason": "CHECK_GRIPPER",
+      "motion_mm": 20.91,
+      "success": false
+    },
+    {
+      "seed": 24003,
+      "frames": 103,
+      "status": "SUCCEEDED",
+      "reason": null,
+      "motion_mm": 20.91,
+      "success": true
+    },
+    {
+      "seed": 24004,
+      "frames": 103,
+      "status": "FAILED",
+      "reason": "CHECK_GRIPPER",
+      "motion_mm": 20.91,
+      "success": false
+    },
+    {
+      "seed": 24005,
+      "frames": 103,
+      "status": "SUCCEEDED",
+      "reason": null,
+      "motion_mm": 20.91,
+      "success": true
+    },
+    {
+      "seed": 24006,
+      "frames": 103,
+      "status": "SUCCEEDED",
+      "reason": null,
+      "motion_mm": 20.91,
+      "success": true
+    },
+    {
+      "seed": 24007,
+      "frames": 103,
+      "status": "FAILED",
+      "reason": "CHECK_GRIPPER",
+      "motion_mm": 20.91,
+      "success": false
+    },
+    {
+      "seed": 24008,
+      "frames": 103,
+      "status": "SUCCEEDED",
+      "reason": null,
+      "motion_mm": 20.91,
+      "success": true
+    },
+    {
+      "seed": 24009,
+      "frames": 103,
+      "status": "SUCCEEDED",
+      "reason": null,
+      "motion_mm": 20.91,
+      "success": true
+    }
+  ]
+}

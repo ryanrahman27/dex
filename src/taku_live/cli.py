@@ -31,6 +31,11 @@ def parser():
         backend = sub.add_mutually_exclusive_group()
         backend.add_argument("--classical", action="store_true")
         backend.add_argument(
+            "--direct",
+            action="store_true",
+            help="Learned RGB-to-joint controller with a learned stop output",
+        )
+        backend.add_argument(
             "--servo", action="store_true", help="Continuous learned RGB control, implies --vision"
         )
         sub.add_argument("--checkpoints", type=Path)
@@ -127,7 +132,14 @@ def main():
     if args.command == "evaluate":
         if args.count < 1:
             raise SystemExit("Choose a positive trial count")
-        report = evaluate(args.seed, args.count, checkpoints, vision=args.vision, servo=args.servo)
+        report = evaluate(
+            args.seed,
+            args.count,
+            checkpoints,
+            vision=args.vision,
+            servo=args.servo,
+            direct=args.direct,
+        )
         output = args.out or Path("runs/evaluation.json")
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(json.dumps(report, indent=2) + "\n")
@@ -148,7 +160,12 @@ def main():
     rt = None
     try:
         rt = Runtime(
-            args.seed, checkpoints, recorder=recorder, vision=args.vision, servo=args.servo
+            args.seed,
+            checkpoints,
+            recorder=recorder,
+            vision=args.vision,
+            servo=args.servo,
+            direct=args.direct,
         )
         if args.command == "serve":
             from .orchestration import Orchestrator

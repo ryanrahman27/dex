@@ -54,7 +54,7 @@ class ServoNet:
                 raise ValueError("Invalid servo weights")
             self.params[name] = x
 
-    def predict(self, rgb, tip):
+    def encode(self, rgb):
         if rgb.shape != (SIZE, SIZE, 3) or rgb.dtype != np.uint8:
             raise ValueError("Expected a 128 x 128 RGB frame")
         p = self.params
@@ -74,6 +74,10 @@ class ServoNet:
         u, v = uv.T
         features = np.stack([u, v, u * v, v * v, np.ones_like(u)], axis=1)
         xy = np.concatenate([features[:3] @ p["action"][0], features[3:] @ p["action"][1]])
+        return xy, mass, attention
+
+    def predict(self, rgb, tip):
+        xy, mass, _ = self.encode(rgb)
         return xy - tip[:2], mass
 
 
