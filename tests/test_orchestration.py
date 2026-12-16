@@ -298,3 +298,66 @@ def test_offline_modes_never_enable_api(rt):
     assert agent.state()["model"] is None
     agent.advance()
     assert not rt.active
+
+
+def test_visual_sdk_static_tools_and_no_state_disclosure(model, tmp_path):
+    from taku_live.evaluation import grade_claims
+    from taku_live.recording import Recorder
+    from taku_live.runtime import Runtime
+    from taku_live.sim import World
+
+    folder = tmp_path / "mission"
+    recorder = Recorder(folder)
+    rt = Runtime(world=World(42, model), vision=True, recorder=recorder)
+    payloads = []
+    actions = iter([("pick", "blue"), ("place", "left"), ("done", None)])
+
+    def handler(request):
+        payloads.append(json.loads(request.content))
+        name, target = next(actions)
+        params = {"target": target} if target else {}
+        return httpx2.Response(200, json=response(name, goals=BLUE, **params))
+
+    planner = sdk(handler)
+    planner.model = "gpt-6.3-astra"
+    agent = start(rt, planner)
+    try:
+        for i in range(3):
+            agent.advance(lambda stamp: b"camera")
+            while rt.active:
+                rt.capture_if_needed()
+                rt.tick()
+            body = payloads[i]
+            assert body["model"] == planner.model
+            assert body["tools"] == payloads[0]["tools"]
+            assert {tool["name"] for tool in body["tools"]} == {"pick", "place", "done", "blocked"}
+            content = body["input"][0]["content"]
+            assert content[1]["type"] == "input_image"
+            obs = json.loads(content[0]["text"])
+            assert set(obs) == {"goal", "locked_goals", "recent_results"}
+            assert len(obs["recent_results"]) == i
+            for outcome in obs["recent_results"]:
+                assert set(outcome) == {"skill", "target", "status", "reason"}
+        assert agent.status == "reported" and rt.world.location("blue") == "left"
+        # A later false completion claim gets the same live status. Only the grader knows.
+        false_goal = {**BLUE, "blue": "right"}
+        second = start(rt, fake_planner(Decision("done", goals=false_goal)))
+        second.advance(lambda stamp: b"camera")
+        assert second.status == "reported"
+    finally:
+        rt.close()
+        recorder.close()
+    grades = grade_claims(folder)
+    assert [g["success"] for g in grades] == [True, False]
+
+
+def test_blind_or_leaking_visual_request_stops_before_network(rt):
+    def forbidden(request):
+        pytest.fail("Unexpected network request")
+
+    planner = sdk(forbidden)
+    agent = start(rt, planner, vision=True)
+    agent.advance(lambda stamp: None)
+    assert agent.reason == "CAMERA_UNAVAILABLE" and agent.calls == 0
+    with pytest.raises(PlanningError, match="INVALID_OBSERVATION"):
+        planner.decide({**agent.observe(), "available": {}, "held": "red"}, b"image")

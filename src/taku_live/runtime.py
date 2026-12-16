@@ -8,11 +8,14 @@ from time import monotonic_ns
 from uuid import uuid4
 
 import mujoco as mj
+import numpy as np
 from pydantic import BaseModel, ConfigDict, Field
 
 from .policy import Motion, load_policy
 from .scene import BINS, COLORS
+from .sensors import Camera, drive_visual, gripper_width
 from .sim import World
+from .vision import SIZE, VisualMotion, load_visual
 
 BUNDLED = Path(__file__).with_name("checkpoints")
 SKILLS = {"pick": list(COLORS), "place": list(BINS)}
@@ -34,19 +37,33 @@ class Rejected(Exception):
 class Active:
     id: str
     request: Request
-    policy: Motion
+    policy: Motion | VisualMotion
     ticks: int = 0
 
 
 class Runtime:
-    def __init__(self, seed=42, checkpoints=BUNDLED, world=None, recorder=None):
+    def __init__(self, seed=42, checkpoints=BUNDLED, world=None, recorder=None, vision=False):
         self.lock = RLock()
         self.world = world if world is not None else World(seed)
-        self.params = {
-            s: load_policy(Path(checkpoints) / f"{s}.json" if checkpoints else None, s)
-            for s in SKILLS
-        }
-        self.backend = "cem" if checkpoints else "classical"
+        self.vision = vision
+        self.camera = None
+        self.mode = "rgb-proprioception" if vision else "sim-state-assisted"
+        if vision:
+            if checkpoints == BUNDLED:
+                checkpoints = BUNDLED / "vision"
+            self.params = {
+                s: load_visual(Path(checkpoints) / f"{s}.json", s)
+                if checkpoints
+                else np.zeros(SIZE)
+                for s in SKILLS
+            }
+            self.backend = "rgb-mlp" if checkpoints else "rgb-prior"
+        else:
+            self.params = {
+                s: load_policy(Path(checkpoints) / f"{s}.json" if checkpoints else None, s)
+                for s in SKILLS
+            }
+            self.backend = "cem" if checkpoints else "classical"
         self.revision = 0
         self.active = None
         self.history = deque(maxlen=100)
@@ -67,13 +84,15 @@ class Runtime:
             "execution_id": execution_id,
             "backend": self.backend,
             "revision": self.revision,
-            "held": w.held,
+            **({} if self.vision else {"held": w.held}),
             **(req.model_dump() if req else {}),
             **extra,
         }
         self.history.append(event)
         if self.recorder:
             self.recorder.event(event)
+            if status == "REPORTED":
+                self.recorder.claim(event, w.d)
         return event
 
     def validate(self, req):
@@ -84,6 +103,8 @@ class Runtime:
             return "BUSY"
         if req.skill not in SKILLS or req.target not in SKILLS[req.skill]:
             return "INVALID_TARGET"
+        if self.vision:
+            return None  # A state-dependent action mask would leak the answer.
         if req.skill == "pick":
             if w.held or w.location(req.target) not in ("table", *BINS):
                 return "PRECONDITION"
@@ -109,7 +130,10 @@ class Runtime:
             if reason:
                 response = self.emit("REJECTED", reason, req)
             else:
-                policy = Motion(self.world, req.skill, req.target, self.params[req.skill])
+                if self.vision:
+                    policy = VisualMotion(req.skill, req.target, self.params[req.skill])
+                else:
+                    policy = Motion(self.world, req.skill, req.target, self.params[req.skill])
                 self.active = Active(uuid4().hex, req, policy)
                 self.revision += 1
                 response = self.emit("RUNNING", None, req, self.active.id)
@@ -145,12 +169,37 @@ class Runtime:
             self.revision += 1
             self.emit("INTERFERENCE", "EXTERNAL_IMPULSE", object=obj, velocity_x=0.65 * sign)
 
+    def capture_if_needed(self, renderer=None):
+        """Render once at the unobstructed viewing pose, on the GL owner thread."""
+        with self.lock:
+            if not self.vision or not self.active:
+                return
+            actor = self.active.policy
+            if actor.phase != "observe" or actor.rgb is not None:
+                return
+            if renderer is None:
+                if self.camera is None:
+                    self.camera = Camera(self.world.m)
+                actor.rgb = self.camera.capture(self.world.d)
+            else:
+                renderer.update_scene(self.world.d, camera="overhead")
+                actor.rgb = renderer.render()
+
+    def close(self):
+        if self.camera:
+            self.camera.close()
+            self.camera = None
+
     def tick(self):
         with self.lock:
             a = self.active
             if a:
                 if a.ticks % 4 == 0:
-                    result = a.policy.update(self.world)
+                    result = (
+                        drive_visual(self.world, a.policy)
+                        if self.vision
+                        else a.policy.update(self.world)
+                    )
                     if result:
                         self.finish(
                             "SUCCEEDED" if result == "SUCCESS" else "FAILED",
@@ -169,12 +218,18 @@ class Runtime:
                 "seed": w.seed,
                 "sim_time": round(w.d.time, 3),
                 "backend": self.backend,
-                "mode": "sim-state-assisted",
+                "mode": self.mode,
                 "engine": mj.mj_versionString(),
                 "revision": self.revision,
-                "held": w.held,
-                "tip": w.tip.tolist(),
-                "locations": {n: w.location(n) for n in COLORS},
+                **(
+                    {"width_mm": round(gripper_width(w) * 1000, 1)}
+                    if self.vision
+                    else {
+                        "held": w.held,
+                        "tip": w.tip.tolist(),
+                        "locations": {n: w.location(n) for n in COLORS},
+                    }
+                ),
                 "active": (
                     {
                         "execution_id": a.id,
@@ -185,7 +240,9 @@ class Runtime:
                     if a
                     else None
                 ),
-                "available": {
+                "available": {k: list(v) for k, v in SKILLS.items()}
+                if self.vision
+                else {
                     s: [
                         t
                         for t in targets
@@ -214,6 +271,7 @@ class Runtime:
         while self.active:
             if hook:
                 hook(self)
+            self.capture_if_needed()
             self.tick()
         return self.history[-1]
 

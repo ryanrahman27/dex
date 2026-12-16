@@ -1,5 +1,7 @@
 # How the workcell runs
 
+This diagram describes the original state-assisted path. [Vision mode](vision.md) replaces the scene observations with RGB, removes contact and location labels from dispatch and planning, and grades saved completion claims offline.
+
 The split between deciding and acting is the core experiment. A person, desktop agent or API planner chooses *what to move next*. The runtime owns exactly one active skill. The learned policy adjusts motion from measured state. Only the controller writes actuator commands.
 
 ```mermaid
@@ -68,7 +70,7 @@ Run `uv run taku serve`. The server binds to 127.0.0.1 and checks the Host heade
 | POST | `/mission` | Start or replace a natural-language task on an API-enabled server |
 | POST | `/mission/stop` | Invalidate pending decisions and cancel an active API skill |
 | GET | `/skills` | Registered skills, target names, arm, timeout and backend |
-| GET | `/camera/overview`, `/camera/table`, `/camera/wrist` | JPEG with simulation time, or 204 during warmup |
+| GET | `/camera/overview`, `/camera/table`, `/camera/wrist`, `/camera/overhead` | JPEG with simulation time, or 204 during warmup |
 | POST | `/skills` | 202 with an execution ID after admission |
 | POST | `/cancel/{execution_id}` | Canceled event after switching to hold |
 | POST | `/perturb/{object}` | External disturbance, available only with `--developer` |

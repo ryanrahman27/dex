@@ -7,7 +7,7 @@ from uuid import uuid4
 from pydantic import BaseModel, ConfigDict, Field
 
 from .planner import Planner, PlanningError
-from .runtime import Rejected, Request, Runtime
+from .runtime import SKILLS, Rejected, Request, Runtime
 from .scene import BINS, COLORS, TABLE
 
 Mode = Literal["manual", "openai", "skydive"]
@@ -44,7 +44,7 @@ class Orchestrator:
         self.planner = planner
         self.mode = mode
         self.max_decisions = max_decisions
-        self.vision = vision
+        self.vision = rt.vision or vision
         self.generation = 0
         self.status = "idle"
         self.goal = ""
@@ -162,18 +162,18 @@ class Orchestrator:
         self.event(status.upper(), reason, goals=self.goals)
 
     def observe(self):
-        state = self.rt.state()
-        return {
+        observation = {
             "goal": self.goal,
             "locked_goals": self.goals,
-            "locations": state["locations"],
-            "held": state["held"],
-            "available": state["available"],
             "recent_results": self.outcomes[-6:],
         }
+        if not self.vision:
+            state = self.rt.state()
+            observation.update({k: state[k] for k in ("locations", "held", "available")})
+        return observation
 
     def satisfied(self, obs):
-        if not self.goals:
+        if self.vision or not self.goals:
             return False
         if not all(obs["locations"][n] == dest for n, dest in self.goals.items() if dest != "skip"):
             return False
@@ -202,12 +202,21 @@ class Orchestrator:
             return self.end("completed")
         action, target = decision.action, decision.target
         if action == "done":
+            if self.vision:
+                # A planner claim is distinct from an independently graded success.
+                return self.end("reported")
             return self.end("blocked", "GOAL_UNVERIFIED")
-        if target not in obs["available"].get(action, []):
+        allowed = SKILLS if self.vision else obs["available"]
+        if target not in allowed.get(action, []):
             return self.end("blocked", "UNAVAILABLE_ACTION")
-        if action == "pick" and goals[target] in ("skip", obs["locations"][target]):
+        if action == "pick" and (
+            goals[target] == "skip"
+            or (not self.vision and goals[target] == obs["locations"][target])
+        ):
             return self.end("blocked", "UNRELATED_PICK")
-        if action == "place" and goals.get(obs["held"]) != target:
+        if action == "place" and (
+            target not in goals.values() if self.vision else goals.get(obs["held"]) != target
+        ):
             return self.end("blocked", "WRONG_DESTINATION")
         if (
             sum(
@@ -259,7 +268,9 @@ class Orchestrator:
             generation, revision, stamp = self.generation, rt.revision, rt.world.d.time
             self.status = "planning"
         try:
-            image = frame(stamp) if self.vision else None
+            image = frame(stamp) if self.vision and frame else None
+            if self.vision and not image:
+                raise PlanningError("CAMERA_UNAVAILABLE")
             with rt.lock:
                 if generation != self.generation:
                     return

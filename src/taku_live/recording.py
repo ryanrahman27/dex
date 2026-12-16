@@ -24,7 +24,7 @@ class Recorder:
             "version": 1,
             "seed": w.seed,
             "scene": "sort_table",
-            "mode": "sim-state-assisted",
+            "mode": rt.mode,
             "engine": mj.mj_versionString(),
             "backend": rt.backend,
             "hz": 25,
@@ -48,6 +48,18 @@ class Recorder:
         self.events.write(json.dumps(event) + "\n")
         self.events.flush()
 
+    def claim(self, event, data):
+        """Save an exact decision-time snapshot for a separate offline evaluator."""
+        snapshot = {
+            "generation": event["generation"],
+            "sim_time": event["sim_time"],
+            "goals": event["goals"],
+            "qpos": data.qpos.tolist(),
+            "qvel": data.qvel.tolist(),
+        }
+        with (self.folder / "claims.jsonl").open("a", encoding="utf8") as output:
+            output.write(json.dumps(snapshot) + "\n")
+
     def sample(self, rt):
         w, a = rt.world, rt.active
         state = {
@@ -59,7 +71,7 @@ class Recorder:
             "held": w.held,
             "execution_id": a.id if a else None,
             "phase": a.policy.phase if a else None,
-            "goal_xyz": a.policy.command.tolist() if a else None,
+            "goal_xyz": a.policy.command.tolist() if a and a.policy.command is not None else None,
             "desired": w.desired.tolist(),
             "reference": w.reference.tolist(),
             "ctrl": w.d.ctrl.tolist(),

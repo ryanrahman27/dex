@@ -28,19 +28,19 @@ function paintController(c) {
     $('goal').value=c.goal;
     $('goal').dataset.generation=String(c.generation);
   }
-  $('agentStatus').textContent=title(c.status);
+  $('agentStatus').textContent=c.status==='reported'?'Reported done':title(c.status);
   $('agentStatus').className=['blocked','error'].includes(c.status)?'FAILED':active?'RUNNING':'READY';
   $('budget').textContent=c.calls+' / '+c.limit+' CALLS';
   $('start').textContent=active?'Replace goal':'Start mission';
-  $('goalHint').textContent=c.reason?title(c.reason):active?
+  $('goalHint').textContent=c.status==='reported'?'The model reports completion. Check the camera to confirm.':c.reason?title(c.reason):active?
     'To change course, enter the full revised task. Replacing it cancels the current action.':
     'Left is teal. Right is amber. Each bin holds two blocks.';
-  $('modelInfo').textContent=c.model+' · '+(c.vision?'State + table image':'State only')+' · Billed API';
+  $('modelInfo').textContent=c.model+' · '+(c.vision?'Table image + history':'State only')+' · Billed API';
   const summary=Object.entries(c.goals||{}).filter(([,d])=>d!=='skip').map(([key,d])=>{
     const row=element('div',null,'goalRow');
     row.append(element('i',null,'swatch '+key),element('span',names[key]),
       element('span','→'),element('span',d==='gripper'?'Gripper':title(d)+' bin'));
-    if(state.locations[key]===d) row.append(element('b','✓','READY'));
+    if(state.locations?.[key]===d) row.append(element('b','✓','READY'));
     return row;
   });
   $('goals').replaceChildren(...summary);
@@ -91,17 +91,22 @@ function paint(data) {
   const prior=state;
   state=data;
   connected=true;
-  const newest=data.events.at(-1), a=data.active;
+  const newest=data.events.at(-1), a=data.active, visual=data.mode==='rgb-proprioception';
   paintController(data.controller);
   if (!a && (!prior || prior.active || prior.revision!==data.revision)) {
-    choose(data.held?'place':'pick');
+    const last=data.events.findLast(e=>e.skill && e.status==='SUCCEEDED');
+    choose((visual?last?.skill==='pick':data.held)?'place':'pick');
   }
   $('clock').textContent=clock(data.sim_time);
   $('engine').textContent='MuJoCo '+data.engine;
-  $('context').textContent='Right arm · Sim-state assisted';
+  $('context').textContent=visual?'Right arm · RGB + proprioception':'Right arm · Sim-state assisted';
+  $('objects').hidden=visual;
+  $('visualHint').hidden=!visual;
+  $('source').textContent=visual?'Simulation only · Skills use a calibrated overhead image and joint encoders.':'Simulation only · Object locations and contact states come from MuJoCo.';
   $('seed').textContent='SEED '+data.seed;
-  $('backend').textContent=data.backend==='cem'?'LEARNED · CEM':'CLASSICAL';
-  $('grasp').textContent=names[data.held]||'Empty';
+  $('backend').textContent=({'rgb-mlp':'RGB · MLP','rgb-prior':'RGB · PRIOR',cem:'LEARNED · CEM'})[data.backend]||'CLASSICAL';
+  $('graspLabel').textContent=visual?'Skill camera':'Gripper';
+  $('grasp').textContent=visual?'Overhead':names[data.held]||'Empty';
   const skillEvent=data.events.findLast(e=>e.skill || e.status==='READY')||{status:'READY'};
   const status=a?'RUNNING':skillEvent.status;
   $('status').textContent=title(status);
@@ -109,7 +114,7 @@ function paint(data) {
   const current=a||skillEvent;
   $('step').textContent=[title(current.skill),names[current.target],title(a?.phase||skillEvent.reason),
     current.execution_id?.slice(0,8)].filter(Boolean).join(' · ')||'Ready for a skill';
-  for (const [key,value] of Object.entries(data.locations)) $('loc-'+key).textContent=locations[value];
+  for (const [key,value] of Object.entries(data.locations||{})) $('loc-'+key).textContent=locations[value];
   const eventKey=[newest.wall_ns,newest.status,newest.revision].join('/');
   if (lastEvent!==eventKey) {
     lastEvent=eventKey;
@@ -164,6 +169,7 @@ async function video() {
         const old=frameURL;
         frameURL=URL.createObjectURL(img);
         $('feed').src=frameURL;
+        $('feed').style.visibility='visible';
         if(old) URL.revokeObjectURL(old);
         lastFrame=Date.now();
       }
@@ -192,6 +198,7 @@ cameras.forEach((b,i)=>b.onclick=()=>{
   camera=b.dataset.cam;
   cameras.forEach(other=>other.setAttribute('aria-pressed',other===b));
   $('cameraId').textContent='CAM '+pad(i+1);
+  $('feed').style.visibility='hidden';
   $('feed').removeAttribute('src');
   lastFrame=0;
 });

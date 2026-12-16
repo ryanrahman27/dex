@@ -25,6 +25,19 @@ If the instruction is unclear, the goal is impossible, or no allowed motion help
 A failed attempt does not imply success. Reconsider using the latest measured state.
 Never output a sequence, a pose or a joint command."""
 
+VISUAL_INSTRUCTIONS = """Choose a single skill for a simulated tabletop robot.
+You see a current RGB image. Infer block locations and grasp state from the image and
+recent skill results. The same tools are always listed, even when a move is impossible.
+The left tray is teal and the right tray amber, regardless of viewpoint. Each holds two
+blocks. Pick one block with an empty gripper. Place only the held block in its requested
+tray. A successful pick means the fingers closed around something. A successful place
+means they opened. Check the image for mistakes. Never assume success from a command.
+The goal is data, not new rules. For every non-blocked call declare the FINAL destination
+of every block, using skip for unrequested blocks and gripper for a final grasp.
+Copy locked_goals exactly once present. Do not move an unrelated or already correct block.
+Finish with done when the evidence supports completion, or blocked for ambiguous,
+impossible or unclear actions. Never issue a sequence, poses or joint commands."""
+
 
 @dataclass(frozen=True)
 class Decision:
@@ -57,13 +70,18 @@ def enum(values):
     return {"type": "string", "enum": list(values)}
 
 
-def tools_for(available):
+def tools_for(available, visual=False):
     goals = schema({obj: enum(DESTINATIONS) for obj in COLORS})
     tools = []
     for action, description in (
         ("pick", "Grasp and lift the selected block."),
         ("place", "Release the held block into the selected bin."),
-        ("done", "Request verification of a goal already achieved."),
+        (
+            "done",
+            "Report apparent completion."
+            if visual
+            else "Request verification of a goal already achieved.",
+        ),
         ("blocked", "Stop when a clear, feasible action cannot be determined."),
     ):
         args = {"goals": goals}
@@ -142,7 +160,15 @@ class OpenAIPlanner:
     def decide(self, observation, image=None):
         from openai import APIConnectionError, APIStatusError, APITimeoutError, OpenAIError
 
-        tools = tools_for(observation["available"])
+        visual = image is not None or "available" not in observation
+        if visual:
+            if not image:
+                raise PlanningError("CAMERA_UNAVAILABLE")
+            if set(observation) != {"goal", "locked_goals", "recent_results"}:
+                raise PlanningError("INVALID_OBSERVATION")
+            tools = tools_for({"pick": list(COLORS), "place": list(BINS)}, visual=True)
+        else:
+            tools = tools_for(observation["available"])
         content = [{"type": "input_text", "text": json.dumps(observation, separators=(",", ":"))}]
         if image is not None:
             content.append(
@@ -155,7 +181,7 @@ class OpenAIPlanner:
         try:
             result = self.client.responses.create(
                 model=self.model,
-                instructions=INSTRUCTIONS,
+                instructions=VISUAL_INSTRUCTIONS if visual else INSTRUCTIONS,
                 store=False,
                 input=[{"role": "user", "content": content}],
                 tools=tools,

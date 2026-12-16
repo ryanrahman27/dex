@@ -17,12 +17,17 @@ class TestPlanner:
     model = "test planner"
 
     def decide(self, observation, image):
-        assert image.startswith(b"\xff\xd8")
         assert observation["goal"] == "Pick green and hold it."
-        return Decision("pick", "green", {"blue": "skip", "red": "skip", "green": "gripper"})
+        goals = {"blue": "skip", "red": "skip", "green": "gripper"}
+        if image:
+            assert image.startswith(b"\xff\xd8")
+            assert set(observation) == {"goal", "locked_goals", "recent_results"}
+            if observation["recent_results"]:
+                return Decision("done", goals=goals)
+        return Decision("pick", "green", goals)
 
 
-def exercise(stop, errors, channel, folder):
+def exercise(stop, errors, channel, folder, vision):
     url = "http://127.0.0.1:8713"
     try:
         for _ in range(25):
@@ -54,7 +59,7 @@ def exercise(stop, errors, channel, folder):
             button("Blue").click()
             button("Execute skill").click()
             expect(page.locator("#status")).to_have_text("Succeeded")
-            expect(page.locator("#grasp")).to_have_text("Blue")
+            expect(page.locator("#grasp")).to_have_text("Overhead" if vision else "Blue")
             button("Wrist").click()
             expect(page.locator("#feed")).to_have_js_property("naturalWidth", 960)
             page.screenshot(path=folder / "wrist.png")
@@ -62,7 +67,11 @@ def exercise(stop, errors, channel, folder):
             button("Execute skill").click()
             expect(page.locator("#status")).to_have_text("Running")
             expect(page.locator("#status")).to_have_text("Succeeded")
-            expect(page.locator("#loc-blue")).to_have_text("Right bin")
+            if vision:
+                expect(page.locator("#objects")).to_be_hidden()
+                expect(page.locator("#visualHint")).to_be_visible()
+            else:
+                expect(page.locator("#loc-blue")).to_have_text("Right bin")
             button("Table").click()
             page.set_viewport_size({"width": 390, "height": 844})
             expect(page.locator("#feed")).to_have_js_property("naturalWidth", 960)
@@ -75,20 +84,25 @@ def exercise(stop, errors, channel, folder):
             page.screenshot(path=folder / "mission-mobile.png", full_page=True)
             assert page.evaluate("document.body.scrollWidth <= window.innerWidth")
             page.set_viewport_size({"width": 1440, "height": 960})
-            button("Overview").click()
+            button("Overhead" if vision else "Overview").click()
+            expect(page.locator("#feed")).to_have_js_property("naturalWidth", 960)
             button("Start mission").click()
             expect(page.locator("#agentStatus")).to_have_text("Executing")
             page.screenshot(path=folder / "mission.png")
-            expect(page.locator("#agentStatus")).to_have_text("Completed", timeout=10000)
-            expect(page.locator("#grasp")).to_have_text("Green")
+            expect(page.locator("#agentStatus")).to_have_text(
+                "Reported done" if vision else "Completed", timeout=12000
+            )
+            expect(page.locator("#grasp")).to_have_text("Overhead" if vision else "Green")
             selector.select_option("skydive")
             expect(page.locator("#desktopHint")).to_be_visible()
             expect(page.locator("#mission")).to_be_hidden()
-            expect(page.locator("#grasp")).to_have_text("Green")
+            expect(page.locator("#grasp")).to_have_text("Overhead" if vision else "Green")
             button("Left bin · Teal").click()
             button("Execute skill").click()
-            expect(page.locator("#loc-green")).to_have_text("Left bin", timeout=10000)
+            expect(page.locator("#status")).to_have_text("Running")
             expect(page.locator("#status")).to_have_text("Succeeded")
+            if not vision:
+                expect(page.locator("#loc-green")).to_have_text("Left bin")
             page.screenshot(path=folder / "handoff.png")
             browser.close()
     except Exception as exc:  # noqa: BLE001 - report worker failures to the test runner
@@ -100,14 +114,17 @@ def exercise(stop, errors, channel, folder):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--channel", default="chrome")
+    parser.add_argument("--vision", action="store_true")
     args = parser.parse_args()
-    folder = Path("runs/browser-smoke")
+    folder = Path("runs/browser-vision" if args.vision else "runs/browser-smoke")
     folder.mkdir(exist_ok=True, parents=True)
     stop = threading.Event()
     errors = []
-    rt = Runtime()
-    control = Orchestrator(rt, planner=TestPlanner(), vision=True)
-    worker = threading.Thread(target=exercise, args=(stop, errors, args.channel, folder))
+    rt = Runtime(vision=args.vision)
+    control = Orchestrator(rt, planner=TestPlanner())
+    worker = threading.Thread(
+        target=exercise, args=(stop, errors, args.channel, folder, args.vision)
+    )
     worker.start()
     try:
         serve(rt, port=8713, stop_event=stop, control=control)

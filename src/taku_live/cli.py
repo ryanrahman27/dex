@@ -23,6 +23,11 @@ def parser():
     )
     for name in ("demo", "serve", "evaluate"):
         sub = commands.add_parser(name)
+        sub.add_argument(
+            "--vision",
+            action="store_true",
+            help="Use RGB + encoders for skills and image-only scene input for OpenAI",
+        )
         backend = sub.add_mutually_exclusive_group()
         backend.add_argument("--classical", action="store_true")
         backend.add_argument("--checkpoints", type=Path, default=BUNDLED)
@@ -42,11 +47,6 @@ def parser():
             )
             sub.add_argument("--model", default=DEFAULT_MODEL, help="OpenAI Responses model ID")
             sub.add_argument(
-                "--vision",
-                action="store_true",
-                help="Include one rendered table image per API decision",
-            )
-            sub.add_argument(
                 "--max-decisions", type=int, default=12, help="API call limit per goal (1–50)"
             )
         if name == "evaluate":
@@ -54,8 +54,11 @@ def parser():
     sub = commands.add_parser("replay")
     sub.add_argument("folder", type=Path)
     sub.add_argument("--camera", choices=CAMERAS, default="overview")
+    sub = commands.add_parser("grade", help="Check recorded visual completion claims offline")
+    sub.add_argument("folder", type=Path)
     sub = commands.add_parser("train")
-    sub.add_argument("--out", type=Path, default=Path("runs/trained"))
+    sub.add_argument("--vision", action="store_true", help="Train RGB + proprioception policies")
+    sub.add_argument("--out", type=Path)
     sub.add_argument("--skill", choices=("pick", "place", "both"), default="both")
     for name, value in {
         "seed": 73,
@@ -70,6 +73,16 @@ def parser():
 
 def main():
     args = parser().parse_args()
+    if args.command == "grade":
+        from .evaluation import grade_claims
+
+        results = grade_claims(args.folder)
+        if not results:
+            raise SystemExit("This session has no recorded visual completion claims.")
+        print(json.dumps(results, indent=2))
+        if not all(item["success"] for item in results):
+            raise SystemExit(1)
+        return
     if args.command == "replay":
         print(replay(args.folder, args.camera))
         return
@@ -89,11 +102,14 @@ def main():
     if args.seed < 0:
         raise SystemExit("Choose a nonnegative seed")
     if args.command == "train":
-        from .training import train
+        if args.vision:
+            from .visual_training import train_visual as train
+        else:
+            from .training import train
 
         for skill in ("pick", "place") if args.skill == "both" else [args.skill]:
             train(
-                args.out,
+                args.out or Path("runs/trained-vision" if args.vision else "runs/trained"),
                 skill,
                 args.seed,
                 args.generations,
@@ -106,7 +122,7 @@ def main():
     if args.command == "evaluate":
         if args.count < 1:
             raise SystemExit("Choose a positive trial count")
-        report = evaluate(args.seed, args.count, checkpoints)
+        report = evaluate(args.seed, args.count, checkpoints, vision=args.vision)
         output = args.out or Path("runs/evaluation.json")
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(json.dumps(report, indent=2) + "\n")
@@ -119,22 +135,22 @@ def main():
 
         if not 1 <= args.max_decisions <= 50:
             raise SystemExit("Choose --max-decisions from 1 through 50")
-        if args.vision and args.controller != "openai":
-            raise SystemExit("--vision requires --controller openai")
         planner = OpenAIPlanner.connect(args.model) if args.controller == "openai" else None
     stamp = datetime.now(UTC).strftime("%Y%m%d-%H%M%S")
     folder = args.out or Path("runs") / (stamp + "-" + uuid4().hex[:6])
     recorder = Recorder(folder)
     print("Recording to", folder, flush=True)
+    rt = None
     try:
-        rt = Runtime(args.seed, checkpoints, recorder=recorder)
+        rt = Runtime(args.seed, checkpoints, recorder=recorder, vision=args.vision)
         if args.command == "serve":
             from .orchestration import Orchestrator
             from .server import serve
 
             control = Orchestrator(rt, args.controller, planner, args.max_decisions, args.vision)
             print(
-                f"Controller: {args.controller}. Dashboard: http://127.0.0.1:{args.port}",
+                f"Controller: {args.controller}. Skills: {rt.backend}. "
+                f"Dashboard: http://127.0.0.1:{args.port}",
                 flush=True,
             )
             serve(rt, args.port, args.developer, control=control)
@@ -144,6 +160,8 @@ def main():
         for _ in range(50):
             rt.tick()
     finally:
+        if rt is not None:
+            rt.close()
         recorder.close()
     if args.video:
         print(replay(folder))

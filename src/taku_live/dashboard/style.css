@@ -97,6 +97,8 @@ details p{margin:10px 0}
 .goalRow span:nth-child(2){width:48px}
 .goalRow b{margin-left:auto}
 #modelInfo{font-size:12px}
+#visualHint{padding:14px 18px;margin:0}
+#views{flex-wrap:wrap}
 #start{background:var(--accent);color:var(--bg);font-weight:650}
 #stop{background:#302323;border-color:#6c4642;color:#ffb1a8}
 #stop:hover:enabled{background:#513330}

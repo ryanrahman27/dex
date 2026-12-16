@@ -42,14 +42,16 @@
         <button data-cam="overview" aria-pressed="true">Overview</button>
         <button data-cam="table" aria-pressed="false">Table</button>
         <button data-cam="wrist" aria-pressed="false">Wrist</button>
+        <button data-cam="overhead" aria-pressed="false">Overhead</button>
         <span class="mono" id="seed"></span>
       </div>
       <div class="objects" id="objects"></div>
+      <p id="visualHint" class="hint" hidden>Use the camera to check each move. A skill result describes the gripper motion. It cannot confirm the block’s identity or destination.</p>
     </section>
     <section class="commands panel">
       <div class="sectionTitle"><h2 id="controlTitle">Skill control</h2><span id="backend">–</span></div>
       <div class="state" aria-live="polite">
-        <div><span>Gripper</span><b id="grasp">–</b></div>
+        <div><span id="graspLabel">Gripper</span><b id="grasp">–</b></div>
         <div><span>Execution</span><b id="status">–</b></div>
       </div>
       <div class="step" id="step">Waiting for state</div>
@@ -87,7 +89,7 @@
     <p>Apply an external impulse to a block on the table. This is recorded as interference.</p>
     <div id="perturb"></div>
   </details>
-  <footer>Simulation only · Object locations and contact states come from MuJoCo.</footer>
+  <footer id="source">Simulation only · Object locations and contact states come from MuJoCo.</footer>
 </main>
 </body>
 </html>

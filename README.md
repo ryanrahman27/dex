@@ -22,9 +22,22 @@ uv run taku serve --seed 42
 
 Open [the local dashboard](http://127.0.0.1:8000). Select **Pick → Blue → Execute skill**. Wait for **Succeeded** and check the gripper. Select **Place → Left bin · Teal → Execute skill**. Try moving the same block to the other bin. **Cancel & hold** interrupts a skill without resetting the scene. Stop the server with Ctrl+C.
 
-The dashboard and video export need a working OpenGL context. Physics, training and evaluation run headlessly on a CPU. No cloud credentials, account or GPU are required for the local workflow.
+The dashboard, video export and RGB experiments need a working OpenGL context. State-based training and evaluation also work without a display. Local runs require no cloud credentials.
 
-### Give the robot a goal
+### Control the robot from images
+
+Run a local six-skill sort first. Then start a separate interactive session with Astra.
+
+```sh
+uv run taku demo --vision --seed 42
+uv run taku serve --vision --controller openai --model gpt-6.3-astra --port 8002
+```
+
+Open [the vision dashboard](http://127.0.0.1:8002). The planner gets a fresh table image, your instruction, its declared goals, a fixed skill menu and recent outcomes. The two skills use a calibrated overhead RGB image and arm encoders. Each has its own trained neural network. **Reported done** is the model’s assessment. Use `uv run taku grade runs/<session>` to score its claims offline.
+
+For local buttons run `uv run taku serve --vision`. For desktop control add `--controller skydive`. All three paths use the same visual policies. [See the observation boundary, checkpoints, training and limitations](docs/vision.md).
+
+### Use the simulator-assisted baseline
 
 Stop the manual server first. Run this command in an interactive terminal.
 
@@ -32,7 +45,7 @@ Stop the manual server first. Run this command in an interactive terminal.
 uv run taku serve --controller openai
 ```
 
-The server reads `OPENAI_API_KEY` or prompts for a hidden, session-only [API key](https://platform.openai.com/api-keys). Open [the dashboard](http://127.0.0.1:8000), enter “Put blue and green in the left bin and red in the right bin” and click **Start mission**. The model receives measured state, selects one available action and sees the outcome before choosing again. Add `--vision` to include a table image. API usage is billed separately and capped at 12 model calls per submitted goal by default.
+The server reads `OPENAI_API_KEY` or prompts for a hidden, session-only [API key](https://platform.openai.com/api-keys). Open [the dashboard](http://127.0.0.1:8000), enter “Put blue and green in the left bin and red in the right bin” and click **Start mission**. Without `--vision`, the model receives measured state and a filtered action menu. API usage is billed separately and capped at 12 model calls per submitted goal by default.
 
 Use **Replace goal** with a complete revised instruction or **Stop & hold** to interrupt. To hand off, select **Controller → Skydive** and give the remaining goal to the desktop app. The workcell and checkpoints stay loaded. The switch cannot launch or grant access to Skydive. [Read the setup and data flow guide](docs/openai.md).
 
@@ -53,7 +66,8 @@ Choose a new output directory for each recorded episode. Use `--video` with `dem
 
 - **Physical manipulation.** Seven dynamic arm joints, a coupled parallel gripper, free rigid blocks and two open trays. Blocks move under gravity and contact. There are no scripted attachments.
 - **Two learned policies.** Separate [pick and place checkpoints](src/taku_live/checkpoints) trained by episodic cross-entropy policy search. Each policy learns feedback weights and motion parameters within a hand-designed phase sequence. A classical baseline uses the same controller.
-- **Interruptible execution.** One owner at a time, revision checks, duplicate protection, explicit cancellation, timeouts and verified terminal events. Three camera angles, a live timeline and replayable state traces.
+- **Visual policies.** Two additional [neural checkpoints](src/taku_live/checkpoints/vision) completed 20/20 scripted sorts. Training reduced mean simulated duration from 26.75 to 24.65 seconds on the same camera-based controller.
+- **Interruptible execution.** One owner at a time, revision checks, duplicate protection, explicit cancellation and timeouts. Four camera angles, a live timeline and replayable state traces.
 - **Measured results.** The trained and classical backends each completed 20/20 scripted sorting trials and 10/10 scripted recovery trials on seeds 20000–20009. These are small, sim-state-assisted tests in one workcell. See [the full trial records and limitations](benchmarks/README.md).
 
 ## Where Skydive fits
@@ -62,10 +76,10 @@ The dashboard is the desktop interface. Give the goal and corrections directly t
 
 ## Scope and next experiments
 
-This release fixes the base, torso and left arm. Policies read simulator geometry and contacts. Each bin has two slots. The three blocks share one mass and shape. Contact or alignment failures can still occur outside the tested domain.
+This release fixes the base, torso and left arm. Each bin has two slots. The three blocks share one mass and shape. The visual backend assumes a calibrated camera, stable colors and known table height. The original baseline reads simulator geometry and contacts.
 
 1. Measure actual desktop orchestration, live correction latency and recovery with the same seeds.
-2. Expand training across block sizes, mass, friction and starting arm poses. Test a camera-conditioned policy with separate perception and grading inputs.
+2. Expand training across block sizes, mass, friction and starting arm poses. Test continuous visual tracking and a learned image encoder against the calibrated RGB baseline.
 3. Add a drawer and a button with physical success checks, then validate navigation and carrying between stations before combining them into a coffee task.
 
 See [contributing](CONTRIBUTING.md), [the local API](docs/architecture.md#local-api) and [third-party notices](THIRD_PARTY_NOTICES.md). Project code and bundled policy parameters are MIT licensed. Simulation only. This independent project has no hardware interface or affiliation with the upstream organizations.

@@ -170,6 +170,7 @@ def serve(rt: Runtime, port=8000, developer=False, stop_event=None, control=None
         try:
             while not stop.is_set() and workers[0].is_alive():
                 start = monotonic()
+                rt.capture_if_needed(renderer)
                 frames.render(rt, renderer, data)
                 stop.wait(max(0, 1 / 20 - (monotonic() - start)))
         except KeyboardInterrupt:

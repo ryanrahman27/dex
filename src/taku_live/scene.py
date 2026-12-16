@@ -24,7 +24,9 @@ ARM = tuple(
 )
 FINGERS = ("right_gripper_front_joint", "right_gripper_rear_joint")
 GRIP = "right_gripper_joint"
-CAMERAS = ("overview", "table", "wrist")
+CAMERAS = ("overview", "table", "wrist", "overhead")
+EYE = (0.25, -0.19, 2.65)
+FOV = 13.0
 
 
 def vec(x):
@@ -153,6 +155,7 @@ def compile_scene(folder=Path("assets/dyna_taku")):
         )
     camera(world, "overview", (1.19, -1.14, 1.54), (0.085, -0.125, 1.0), 44)
     camera(world, "table", (0.91, -0.23, 1.17), (0.245, -0.19, 0.714), 35)
+    camera(world, "overhead", EYE, (*EYE[:2], TABLE), FOV, (0, 1, 0))
     wrist = world.find(".//body[@name='right_wrist_roll_link']")
     camera(wrist, "wrist", (0.076, 0, -0.167), (-0.0285, 0, -0.235), 72, (-1, 0, 0))
     return mj.MjModel.from_xml_string(ET.tostring(root, encoding="unicode"))

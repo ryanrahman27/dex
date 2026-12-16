@@ -1,6 +1,17 @@
 # Sorting and recovery results
 
-These are local CPU rollouts of the MuJoCo 4.0.1 workcell. A scripted caller invokes the same runtime used by the browser. All trials use simulation state. No desktop agent or human selected skills in these runs.
+These are local MuJoCo 4.0.1 rollouts. A scripted caller invokes the same runtime used by the browser. The evaluator reads the final physical state. These results measure skills and exclude model decisions, latency and billing.
+
+## RGB and joint encoders
+
+| Backend | Six-action sorts | Mean simulated duration | Early disturbances |
+| --- | ---: | ---: | ---: |
+| [Trained neural corrections](rgb-mlp.json) | 20/20 | 24.65 s | 10/10 |
+| [Zero neural corrections](rgb-prior.json) | 20/20 | 26.75 s | 10/10 |
+
+Both use the same camera, viewing pose, color segmentation, hand-designed motion phases and inverse kinematics. Training lowered the mean by 2.10 seconds (7.8%). The success count did not change. The impulse happens before the camera exposure, so this measures reacquisition from a displaced start. It does not measure tracking after exposure. See [reproduction commands](../docs/vision.md).
+
+## Simulator-assisted baseline
 
 | Backend | Six-action sorts | Median simulated duration | Disturbance recovery |
 | --- | ---: | ---: | ---: |

@@ -34,17 +34,18 @@ To run only the desktop interface, use `uv run taku serve --controller skydive`.
 
 ## Model, observations and limits
 
-The default is [GPT-6.2 Sol](https://developers.openai.com/api/docs/models/gpt-6.2-sol) with low reasoning effort. Override `--model` with a Responses model supporting low effort, strict function tools and, if selected, image input. Account access varies. Example with a smaller call budget and an optional [image input](https://developers.openai.com/api/docs/guides/images-vision) per decision:
+The default is [GPT-6.2 Sol](https://developers.openai.com/api/docs/models/gpt-6.2-sol) with low reasoning effort. Override `--model` with a Responses model supporting low effort, strict function tools and, if selected, image input. Account access varies. To use [GPT-6.3 Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra) with visual planning and visual skills, run
 
 ```sh
-uv run taku serve --controller openai --vision --max-decisions 8
+uv run taku serve --controller openai --vision --model gpt-6.3-astra --max-decisions 8
 ```
 
-- The model receives the current goal, declared destinations, measured block locations, held block, available skill targets, and up to six recent results from this mission. The API receives no raw joint arrays, filesystem access, desktop capture or microphone stream.
-- With `--vision`, each decision also includes one newly rendered table JPEG at low detail. The browser camera selection is independent. Geometry and contact state still assist the model. No video is streamed.
+- Both modes send the current goal, declared destinations and up to six recent results. The API receives no raw joint arrays, filesystem access, desktop capture or microphone stream.
+- Without `--vision`, the model also sees measured block locations, held block and available skill targets. The runtime checks measured completion.
+- With `--vision`, scene information comes from a fresh table JPEG at low detail. All targets are always offered. The browser camera selection is independent. No video is streamed. Allow a final `done` call after the last skill. **Reported done** is an unverified claim. Use [offline grading](vision.md#check-a-mission-afterward) to check it.
 - A new or replacement goal allows 12 decisions by default. Set `--max-decisions` from 1 to 50. SDK retries are disabled. Each decision has a 1,024 output-token cap and a 25-second SDK timeout. This limits requests per goal, not total account spend. Quotas and errors stop the mission. A slow in-flight request can delay planning for a replacement goal.
 - Requests set `store=false`. The live loopback state endpoint shows the current goal to connected local clients. The simulation trace records mode, interpreted goals, skill outcomes and decision latency. It omits free-form mission text, raw model replies and credentials. Keep the server private. Local processes can access it.
-- The model interprets natural language. The simulator verifies the declared conditions. A wrong interpretation can still complete. Review the displayed goals and stop if needed.
+- The model interprets natural language. A wrong interpretation can still pass a physical grade. Review the displayed goals and stop if needed.
 
 ## Local mission API
 
@@ -58,7 +59,7 @@ An API-enabled server accepts these loopback writes with the `X-Taku: dashboard`
 
 The controller generation changes on handoff, replacement and stop. The scene revision protects individual skill requests. The worker snapshots measured state under the simulation lock, releases it for image capture and network I/O, then checks generation, revision and the observation again before dispatch. Stale decisions are discarded. The controller rejects competing direct skill submissions in OpenAI mode. Repeated actions that failed twice are blocked.
 
-Each request is independent. The server offers strict `pick` and `place` functions only when available, plus `done` and `blocked`. The first actionable response declares destinations for all three colors. Unrequested blocks use `skip`. The runtime locks this mapping, rejects unrelated picks, wrong destinations and impossible capacity, and checks measured completion. No API tool can write a pose, request a reset or issue a sequence.
+Each request is independent. The server offers strict `pick`, `place`, `done` and `blocked` functions. Only the state-assisted baseline filters tools by scene. The first actionable response declares destinations for all three colors. Unrequested blocks use `skip`. The runtime locks this mapping, rejects unrelated picks, destinations outside the declared plan and impossible capacity. In vision mode the model must infer which block is held. No API tool can write a pose, request a reset or issue a sequence.
 
 ## Troubleshooting and validation
 
