@@ -7,8 +7,19 @@ from urllib.request import urlopen
 
 from playwright.sync_api import expect, sync_playwright
 
+from taku_live.orchestration import Orchestrator
+from taku_live.planner import Decision
 from taku_live.runtime import Runtime
 from taku_live.server import serve
+
+
+class TestPlanner:
+    model = "test planner"
+
+    def decide(self, observation, image):
+        assert image.startswith(b"\xff\xd8")
+        assert observation["goal"] == "Pick green and hold it."
+        return Decision("pick", "green", {"blue": "skip", "red": "skip", "green": "gripper"})
 
 
 def exercise(stop, errors, channel, folder):
@@ -57,6 +68,28 @@ def exercise(stop, errors, channel, folder):
             expect(page.locator("#feed")).to_have_js_property("naturalWidth", 960)
             assert page.evaluate("document.body.scrollWidth <= window.innerWidth")
             page.screenshot(path=folder / "mobile.png", full_page=True)
+            selector = page.get_by_label("Controller", exact=True)
+            selector.select_option("openai")
+            goal = page.get_by_label("Task for Taku")
+            goal.fill("Pick green and hold it.")
+            page.screenshot(path=folder / "mission-mobile.png", full_page=True)
+            assert page.evaluate("document.body.scrollWidth <= window.innerWidth")
+            page.set_viewport_size({"width": 1440, "height": 960})
+            button("Overview").click()
+            button("Start mission").click()
+            expect(page.locator("#agentStatus")).to_have_text("Executing")
+            page.screenshot(path=folder / "mission.png")
+            expect(page.locator("#agentStatus")).to_have_text("Completed", timeout=10000)
+            expect(page.locator("#grasp")).to_have_text("Green")
+            selector.select_option("skydive")
+            expect(page.locator("#desktopHint")).to_be_visible()
+            expect(page.locator("#mission")).to_be_hidden()
+            expect(page.locator("#grasp")).to_have_text("Green")
+            button("Left bin · Teal").click()
+            button("Execute skill").click()
+            expect(page.locator("#loc-green")).to_have_text("Left bin", timeout=10000)
+            expect(page.locator("#status")).to_have_text("Succeeded")
+            page.screenshot(path=folder / "handoff.png")
             browser.close()
     except Exception as exc:  # noqa: BLE001 - report worker failures to the test runner
         errors.append(exc)
@@ -73,14 +106,16 @@ if __name__ == "__main__":
     stop = threading.Event()
     errors = []
     rt = Runtime()
+    control = Orchestrator(rt, planner=TestPlanner(), vision=True)
     worker = threading.Thread(target=exercise, args=(stop, errors, args.channel, folder))
     worker.start()
     try:
-        serve(rt, port=8713, stop_event=stop)
+        serve(rt, port=8713, stop_event=stop, control=control)
     finally:
         stop.set()
         worker.join()
     if errors:
         raise errors[0]
     assert rt.world.location("blue") == "right"
-    print("Browser cancel, pick, camera switching, placement and mobile layout passed.")
+    assert rt.world.location("green") == "left"
+    print("Browser controls, mobile layout, simulated planner and desktop handoff passed.")

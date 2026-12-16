@@ -9,6 +9,7 @@ from uuid import uuid4
 import mujoco as mj
 
 from .evaluation import evaluate, sort
+from .planner import DEFAULT_MODEL
 from .recording import Recorder, replay
 from .runtime import BUNDLED, Runtime
 from .scene import CAMERAS, compile_scene
@@ -33,6 +34,21 @@ def parser():
         if name == "serve":
             sub.add_argument("--port", type=int, default=8000)
             sub.add_argument("--developer", action="store_true")
+            sub.add_argument(
+                "--controller",
+                choices=("manual", "openai", "skydive"),
+                default="manual",
+                help="Only openai enables paid API missions. Skydive uses the desktop controls.",
+            )
+            sub.add_argument("--model", default=DEFAULT_MODEL, help="OpenAI Responses model ID")
+            sub.add_argument(
+                "--vision",
+                action="store_true",
+                help="Include one rendered table image per API decision",
+            )
+            sub.add_argument(
+                "--max-decisions", type=int, default=12, help="API call limit per goal (1–50)"
+            )
         if name == "evaluate":
             sub.add_argument("--count", type=int, default=10)
     sub = commands.add_parser("replay")
@@ -98,6 +114,14 @@ def main():
             print(group, sum(t["success"] for t in report[group]), "/", len(report[group]))
         print(output)
         return
+    if args.command == "serve":
+        from .planner import OpenAIPlanner
+
+        if not 1 <= args.max_decisions <= 50:
+            raise SystemExit("Choose --max-decisions from 1 through 50")
+        if args.vision and args.controller != "openai":
+            raise SystemExit("--vision requires --controller openai")
+        planner = OpenAIPlanner.connect(args.model) if args.controller == "openai" else None
     stamp = datetime.now(UTC).strftime("%Y%m%d-%H%M%S")
     folder = args.out or Path("runs") / (stamp + "-" + uuid4().hex[:6])
     recorder = Recorder(folder)
@@ -105,9 +129,15 @@ def main():
     try:
         rt = Runtime(args.seed, checkpoints, recorder=recorder)
         if args.command == "serve":
+            from .orchestration import Orchestrator
             from .server import serve
 
-            serve(rt, args.port, args.developer)
+            control = Orchestrator(rt, args.controller, planner, args.max_decisions, args.vision)
+            print(
+                f"Controller: {args.controller}. Dashboard: http://127.0.0.1:{args.port}",
+                flush=True,
+            )
+            serve(rt, args.port, args.developer, control=control)
             return
         result = sort(rt, args.reverse)
         print(json.dumps(result, indent=2))

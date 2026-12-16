@@ -11,6 +11,7 @@ dependencies = [
   "uvicorn>=0.34,<1",
   "pillow>=11",
   "imageio-ffmpeg>=0.6",
+  "openai>=2,<4",
 ]
 
 [dependency-groups]

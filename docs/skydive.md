@@ -1,10 +1,16 @@
 # Operating Taku with Skydive
 
-The agent sees the dashboard on the desktop and can click the same controls a human uses. There is no embedded agent session, audio capture, cloud API key or robot-control SDK. Check [OpenAI's setup and eligibility guide](https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac) and [the launch description](https://openai.com/index/meet-skydive/) for current availability. At publication the documented client requires macOS 26 or newer and an eligible account.
+The agent sees the dashboard on the desktop and can click the same controls a human uses. This mode requires no API key. Check [OpenAI's setup and eligibility guide](https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac) and [the launch description](https://openai.com/index/meet-skydive/) for current availability. At publication the documented client requires macOS 26 or newer and an eligible account.
+
+## Switch from an API mission
+
+In the live dashboard choose **Controller → Skydive**. The server cancels any active skill, holds the current arm position and jaw command, discards late API actions and leaves the physical scene intact. Check the actual gripper and object indicators. Then start Skydive separately and tell it what remains. Example for a handoff during transport, “You are holding the green block. Place it in the teal bin, then move red to amber.”
+
+If Skydive becomes available on Windows with the same desktop controls, use this same switch. The menu selects the local control surface and does not detect account or operating-system support. To switch back in an API-enabled session, stop the desktop agent, select **OpenAI API**, and submit a fresh goal. No policy conversion or retraining is involved.
 
 ## Before the first mission
 
-1. On the Mac, follow the repository setup and run `uv run taku serve --seed 42`. Keep the terminal open. Use the default mode with developer tools hidden.
+1. On the Mac, follow the repository setup and run `uv run taku serve --controller skydive --seed 42`. Keep the terminal open. Leave developer tools hidden.
 2. Open [the workcell](http://127.0.0.1:8000) in a browser. Check **Connected**, advancing simulation time, a live frame, **Learned · CEM**, and **Empty**. Keep the skill panel visible. The service binds only to loopback.
 3. If physics runs on a separate machine with an existing trusted SSH connection, forward the loopback port from the Mac using `ssh -N -L 8000:127.0.0.1:8000 user@simulation-host`. Keep the local and remote port the same for the host check. Never expose the service directly to the network.
 4. In ChatGPT for Mac, start Skydive using the official setup flow. Review screen and input permissions. Keep unrelated or sensitive windows out of view. Give Skydive the instructions below.

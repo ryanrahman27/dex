@@ -12,7 +12,17 @@
 <header>
   <div class="brand"><img src="/static/mark.svg" width="36" height="36" alt="">Taku Live</div>
   <span class="crumb">/</span><span class="scene">Sorting bench</span>
-  <div class="headRight"><span id="engine">MuJoCo</span><span id="connection">Connecting</span></div>
+  <div class="headRight">
+    <span id="engine">MuJoCo</span>
+    <label class="controller"><span>Controller</span>
+      <select aria-label="Controller" id="controller" disabled>
+        <option value="manual">Manual</option>
+        <option value="openai">OpenAI API</option>
+        <option value="skydive">Skydive</option>
+      </select>
+    </label>
+    <span id="connection">Connecting</span>
+  </div>
 </header>
 <main>
   <div class="topline">
@@ -37,19 +47,32 @@
       <div class="objects" id="objects"></div>
     </section>
     <section class="commands panel">
-      <div class="sectionTitle"><h2>Skill control</h2><span id="backend">–</span></div>
+      <div class="sectionTitle"><h2 id="controlTitle">Skill control</h2><span id="backend">–</span></div>
       <div class="state" aria-live="polite">
         <div><span>Gripper</span><b id="grasp">–</b></div>
         <div><span>Execution</span><b id="status">–</b></div>
       </div>
       <div class="step" id="step">Waiting for state</div>
+      <form id="mission" hidden>
+        <div class="planStatus"><strong id="agentStatus" role="status"></strong><span class="mono" id="budget"></span></div>
+        <label for="goal">Task for Taku</label>
+        <textarea id="goal" rows="3" required maxlength="600" placeholder="Put blue and green in the left bin and red in the right bin."></textarea>
+        <div class="hint" id="goalHint"></div>
+        <div id="goals" aria-live="polite"></div>
+        <div class="hint" id="modelInfo"></div>
+        <div class="actions">
+          <button id="start" type="submit" disabled>Start mission</button>
+          <button id="stop" type="button" disabled>Stop &amp; hold</button>
+        </div>
+      </form>
+      <div class="hint" id="desktopHint" hidden>Start Skydive in ChatGPT and give it the goal. Use the controls below for one skill at a time.</div>
       <fieldset><legend>Skill</legend>
         <div class="pair" id="skills"><button data-skill="pick" aria-pressed="true">Pick</button><button data-skill="place" aria-pressed="false">Place</button></div>
       </fieldset>
       <fieldset><legend id="targetLabel">Target block</legend>
         <div id="targets"></div>
       </fieldset>
-      <div class="actions">
+      <div class="actions" id="manualActions">
         <button id="execute" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3v14l12-7z"/></svg><span>Execute skill</span></button>
         <button id="cancel" disabled>Cancel &amp; hold</button>
       </div>

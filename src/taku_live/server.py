@@ -3,7 +3,7 @@
 from io import BytesIO
 from pathlib import Path
 from threading import Event, Thread
-from time import monotonic
+from time import monotonic, sleep
 
 import mujoco as mj
 import uvicorn
@@ -12,6 +12,8 @@ from fastapi import Request as HttpRequest
 from fastapi.responses import FileResponse, JSONResponse, Response
 from PIL import Image
 
+from .orchestration import Command, Goal, Orchestrator, Switch
+from .planner import PlanningError
 from .runtime import SKILLS, Rejected, Request, Runtime
 from .scene import CAMERAS
 from .sim import DT
@@ -23,6 +25,16 @@ class Frames:
     def __init__(self):
         self.latest = {}
         self.views = {}
+
+    def fresh_table(self, stamp):
+        deadline = monotonic() + 3
+        self.views["table"] = deadline
+        while monotonic() < deadline:
+            latest = self.latest.get("table")
+            if latest and latest[1] >= stamp:
+                return latest[0]
+            sleep(0.02)
+        raise PlanningError("CAMERA_TIMEOUT")
 
     def render(self, rt, renderer, data):
         for camera, until in tuple(self.views.items()):
@@ -38,7 +50,8 @@ class Frames:
             self.latest[camera] = (output.getvalue(), stamp)
 
 
-def app_for(rt, frames, port=8000, developer=False):
+def app_for(rt, frames, port=8000, developer=False, control=None):
+    control = control or Orchestrator(rt)
     app = FastAPI(title="Taku Live", docs_url=None, redoc_url=None)
     hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
     if port == 80:
@@ -70,7 +83,20 @@ def app_for(rt, frames, port=8000, developer=False):
 
     @app.get("/state")
     def state():
-        return {**rt.state(), "developer": developer}
+        with rt.lock:
+            return {**rt.state(), "developer": developer, "controller": control.state()}
+
+    @app.post("/controller")
+    def switch(command: Switch):
+        return control.switch(command)
+
+    @app.post("/mission", status_code=202)
+    def start(command: Goal):
+        return control.start(command)
+
+    @app.post("/mission/stop")
+    def stop(command: Command):
+        return control.stop(command)
 
     @app.get("/skills")
     def skills():
@@ -78,11 +104,11 @@ def app_for(rt, frames, port=8000, developer=False):
 
     @app.post("/skills", status_code=202)
     def submit(req: Request):
-        return rt.submit(req)
+        return control.manual(req)
 
     @app.post("/cancel/{execution_id}")
     def cancel(execution_id: str):
-        return rt.cancel(execution_id)
+        return control.cancel(execution_id)
 
     @app.get("/camera/{camera}")
     async def image(camera: str):
@@ -112,9 +138,10 @@ def app_for(rt, frames, port=8000, developer=False):
     return app
 
 
-def serve(rt: Runtime, port=8000, developer=False, stop_event=None):
+def serve(rt: Runtime, port=8000, developer=False, stop_event=None, control=None):
     frames = Frames()
-    app = app_for(rt, frames, port, developer)
+    control = control or Orchestrator(rt)
+    app = app_for(rt, frames, port, developer, control)
     server = uvicorn.Server(
         uvicorn.Config(app, host="127.0.0.1", port=port, access_log=False, proxy_headers=False)
     )
@@ -136,6 +163,8 @@ def serve(rt: Runtime, port=8000, developer=False, stop_event=None):
     data = mj.MjData(rt.world.m)
     with mj.Renderer(rt.world.m, height=540, width=960) as renderer:
         workers = [Thread(target=server.run, daemon=True), Thread(target=physics, daemon=True)]
+        if control.planner:
+            workers.append(Thread(target=control.run, args=(stop, frames.fresh_table), daemon=True))
         for worker in workers:
             worker.start()
         try:
@@ -148,10 +177,9 @@ def serve(rt: Runtime, port=8000, developer=False, stop_event=None):
         finally:
             stop.set()
             server.should_exit = True
+            control.shutdown()
             for worker in workers:
                 worker.join(timeout=3)
-            if rt.active:
-                rt.cancel(rt.active.id)
         if errors:
             raise errors[0]
         if not server.started:

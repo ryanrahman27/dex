@@ -2,11 +2,11 @@
 
 **Give an agent a robot with two learned skills. Change the task while the robot is working.**
 
-Taku Live runs a simulated Dyna Taku in **MuJoCo 4.0.1**. A human or a desktop agent such as OpenAI Skydive can choose a block, issue a pick, inspect the result and decide where to place it. The robot handles control locally. There is no “sort everything” button.
+Taku Live runs a simulated Dyna Taku in **MuJoCo 4.0.1**. Give the OpenAI API a task in plain language, use the manual controls, or hand the same dashboard to Skydive on a supported desktop. Each controller chooses one skill at a time. The robot handles motion and contact checks locally.
 
 [![Taku Live sorting bench with live MuJoCo video and skill controls](docs/media/dashboard.png)](docs/media/sort-seed42.mp4)
 
-[Watch the 15-second simulation replay](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/sort-seed42.mp4) · [Skydive setup](docs/skydive.md) · [Architecture](docs/architecture.md) · [Train policies](docs/training.md) · [Results](benchmarks/README.md)
+[Watch the 15-second simulation replay](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/sort-seed42.mp4) · [OpenAI API](docs/openai.md) · [Skydive](docs/skydive.md) · [Architecture](docs/architecture.md) · [Train policies](docs/training.md) · [Results](benchmarks/README.md)
 
 ## Run it
 
@@ -23,6 +23,18 @@ uv run taku serve --seed 42
 Open [the local dashboard](http://127.0.0.1:8000). Select **Pick → Blue → Execute skill**. Wait for **Succeeded** and check the gripper. Select **Place → Left bin · Teal → Execute skill**. Try moving the same block to the other bin. **Cancel & hold** interrupts a skill without resetting the scene. Stop the server with Ctrl+C.
 
 The dashboard and video export need a working OpenGL context. Physics, training and evaluation run headlessly on a CPU. No cloud credentials, account or GPU are required for the local workflow.
+
+### Give the robot a goal
+
+Stop the manual server first. Run this command in an interactive terminal.
+
+```sh
+uv run taku serve --controller openai
+```
+
+The server reads `OPENAI_API_KEY` or prompts for a hidden, session-only [API key](https://platform.openai.com/api-keys). Open [the dashboard](http://127.0.0.1:8000), enter “Put blue and green in the left bin and red in the right bin” and click **Start mission**. The model receives measured state, selects one available action and sees the outcome before choosing again. Add `--vision` to include a table image. API usage is billed separately and capped at 12 model calls per submitted goal by default.
+
+Use **Replace goal** with a complete revised instruction or **Stop & hold** to interrupt. To hand off, select **Controller → Skydive** and give the remaining goal to the desktop app. The workcell and checkpoints stay loaded. The switch cannot launch or grant access to Skydive. [Read the setup and data flow guide](docs/openai.md).
 
 ### Run the same experiment without a browser
 
@@ -46,7 +58,7 @@ Choose a new output directory for each recorded episode. Use `--video` with `dem
 
 ## Where Skydive fits
 
-The dashboard is the desktop interface. Give the goal and corrections directly to Skydive on a supported Mac. It selects skills through the visible controls. [The setup guide](docs/skydive.md) includes a starting instruction, a live change of plan, and a scoring protocol. The dashboard was exercised in Chrome on Windows. **A live Skydive session has not been validated.** The linked replay uses the scripted caller.
+The dashboard is the desktop interface. Give the goal and corrections directly to Skydive on a supported device. [The setup guide](docs/skydive.md) includes a starting instruction, a live change of plan, and a scoring protocol. Automated tests exercise the real SDK against simulated responses and switch controllers in Chrome while the robot holds a block. Live OpenAI model decisions and a live Skydive session remain unvalidated. The linked replay uses the scripted caller.
 
 ## Scope and next experiments
 

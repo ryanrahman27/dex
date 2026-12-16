@@ -1,12 +1,15 @@
 # How the workcell runs
 
-The split between deciding and acting is the core experiment. A person or desktop agent chooses *what to move next*. The runtime owns exactly one active skill. The learned policy adjusts motion from measured state. Only the controller writes actuator commands.
+The split between deciding and acting is the core experiment. A person, desktop agent or API planner chooses *what to move next*. The runtime owns exactly one active skill. The learned policy adjusts motion from measured state. Only the controller writes actuator commands.
 
 ```mermaid
 flowchart LR
     User[Goal or correction] --> Agent[Desktop agent or human]
     Agent --> UI[Browser dashboard]
-    UI -->|one request| R[Skill runtime]
+    UI -->|one request or mission| O[Controller selection]
+    O -->|goal and observation| A[OpenAI Responses API]
+    A -->|one proposed action| O
+    O -->|validated skill| R[Skill runtime]
     S[Scripted evaluation] --> R
     R --> P[Pick or place policy]
     P --> IK[Bounded IK references]
@@ -15,6 +18,7 @@ flowchart LR
     M -->|physical validation| R
     M -->|camera snapshot| UI
     R -->|state and events| UI
+    R -->|measured results| O
     R --> Log[Episode trace]
     Log --> Replay[Video replay]
 ```
@@ -59,14 +63,17 @@ Run `uv run taku serve`. The server binds to 127.0.0.1 and checks the Host heade
 
 | Method | Path | Returns |
 | --- | --- | --- |
-| GET | `/state` | Revision, availability, active execution, measured locations, last 16 events |
+| GET | `/state` | Revision, availability, active execution, measured locations, controller and last 16 events |
+| POST | `/controller` | Select manual, openai or skydive with the current controller generation |
+| POST | `/mission` | Start or replace a natural-language task on an API-enabled server |
+| POST | `/mission/stop` | Invalidate pending decisions and cancel an active API skill |
 | GET | `/skills` | Registered skills, target names, arm, timeout and backend |
 | GET | `/camera/overview`, `/camera/table`, `/camera/wrist` | JPEG with simulation time, or 204 during warmup |
 | POST | `/skills` | 202 with an execution ID after admission |
 | POST | `/cancel/{execution_id}` | Canceled event after switching to hold |
 | POST | `/perturb/{object}` | External disturbance, available only with `--developer` |
 
-Write requests require the `X-Taku: dashboard` header. Read the revision immediately before issuing a command. For instance, on a new server the first request can use this JSON body.
+Write requests require the `X-Taku: dashboard` header. See [mission ownership and request examples](openai.md#local-mission-api). Direct skill dispatch is available in manual and desktop modes. Read the revision immediately before issuing a command. For instance, on a new manual server the first request can use this JSON body.
 
 ```json
 {

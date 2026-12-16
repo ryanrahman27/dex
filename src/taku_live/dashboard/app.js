@@ -7,6 +7,44 @@ const title = s => s ? s[0].toUpperCase() + s.slice(1).toLowerCase().replaceAll(
 const pad = x => String(x).padStart(2,'0');
 const clock = seconds => pad(Math.floor(seconds/60)) + ':' + pad(Math.floor(seconds%60)) + '.' + Math.floor(seconds*10%10);
 let state, skill='pick', target='blue', camera='overview', pending=false, connected=false, lastEvent=0;
+const inMission=c=>['observing','planning','executing'].includes(c?.status);
+const eventMessage=e=>{
+  if(e.status==='CONTROL') return 'Controller · '+(e.controller==='openai'?'OpenAI API':title(e.controller));
+  if(e.status==='DECIDED') return [title(e.action),names[e.target],e.latency_ms+' ms'].filter(Boolean).join(' · ');
+  return [title(e.skill),names[e.target||e.object],title(e.reason)].filter(Boolean).join(' · ')||
+    (e.controller==='openai'?'OpenAI mission':'Workcell initialized');
+};
+function paintController(c) {
+  const api=c.mode==='openai', active=inMission(c);
+  $('controller').value=c.mode;
+  $('controller').querySelector('[value="openai"]').disabled=!c.model;
+  $('controller').title=c.model?'Switching stops the current task and holds the robot.':'Enable API missions with uv run taku serve --controller openai';
+  $('controlTitle').textContent=api?'Mission control':'Skill control';
+  $('mission').hidden=!api;
+  $('desktopHint').hidden=c.mode!=='skydive';
+  document.querySelectorAll('.commands fieldset,#manualActions').forEach(el=>el.hidden=api);
+  if (!api) return;
+  if ($('goal').dataset.generation!==String(c.generation)) {
+    $('goal').value=c.goal;
+    $('goal').dataset.generation=String(c.generation);
+  }
+  $('agentStatus').textContent=title(c.status);
+  $('agentStatus').className=['blocked','error'].includes(c.status)?'FAILED':active?'RUNNING':'READY';
+  $('budget').textContent=c.calls+' / '+c.limit+' CALLS';
+  $('start').textContent=active?'Replace goal':'Start mission';
+  $('goalHint').textContent=c.reason?title(c.reason):active?
+    'To change course, enter the full revised task. Replacing it cancels the current action.':
+    'Left is teal. Right is amber. Each bin holds two blocks.';
+  $('modelInfo').textContent=c.model+' · '+(c.vision?'State + table image':'State only')+' · Billed API';
+  const summary=Object.entries(c.goals||{}).filter(([,d])=>d!=='skip').map(([key,d])=>{
+    const row=element('div',null,'goalRow');
+    row.append(element('i',null,'swatch '+key),element('span',names[key]),
+      element('span','→'),element('span',d==='gripper'?'Gripper':title(d)+' bin'));
+    if(state.locations[key]===d) row.append(element('b','✓','READY'));
+    return row;
+  });
+  $('goals').replaceChildren(...summary);
+}
 function element(tag, text, cls) {
   const el=document.createElement(tag);
   if (text) el.textContent=text;
@@ -25,7 +63,11 @@ function targets() {
 }
 function controls() {
   const busy=!!state?.active;
-  const locked=pending||busy||!connected;
+  const c=state?.controller,api=c?.mode==='openai';
+  const locked=pending||busy||!connected||api;
+  $('controller').disabled=pending||!connected;
+  $('start').disabled=pending||!connected||!api||!$('goal').value.trim();
+  $('stop').disabled=pending||!connected||!inMission(c);
   document.querySelectorAll('[data-skill]').forEach(b=>{
     b.disabled=locked;
     b.setAttribute('aria-pressed',skill===b.dataset.skill);
@@ -35,7 +77,7 @@ function controls() {
     b.setAttribute('aria-pressed',target===b.dataset.target);
   });
   $('execute').disabled=locked||!state?.available[skill].includes(target);
-  $('cancel').disabled=!busy||pending||!connected;
+  $('cancel').disabled=!busy||pending||!connected||api;
   $('connection').className=connected?'online':'offline';
   $('connection').textContent=connected?'Connected':'Disconnected';
 }
@@ -50,6 +92,7 @@ function paint(data) {
   state=data;
   connected=true;
   const newest=data.events.at(-1), a=data.active;
+  paintController(data.controller);
   if (!a && (!prior || prior.active || prior.revision!==data.revision)) {
     choose(data.held?'place':'pick');
   }
@@ -59,19 +102,21 @@ function paint(data) {
   $('seed').textContent='SEED '+data.seed;
   $('backend').textContent=data.backend==='cem'?'LEARNED · CEM':'CLASSICAL';
   $('grasp').textContent=names[data.held]||'Empty';
-  const status=a?'RUNNING':newest.status;
+  const skillEvent=data.events.findLast(e=>e.skill || e.status==='READY')||{status:'READY'};
+  const status=a?'RUNNING':skillEvent.status;
   $('status').textContent=title(status);
   $('status').className=status;
-  const current=a||newest;
-  $('step').textContent=[title(current.skill),names[current.target],title(a?.phase||newest.reason),
+  const current=a||skillEvent;
+  $('step').textContent=[title(current.skill),names[current.target],title(a?.phase||skillEvent.reason),
     current.execution_id?.slice(0,8)].filter(Boolean).join(' · ')||'Ready for a skill';
   for (const [key,value] of Object.entries(data.locations)) $('loc-'+key).textContent=locations[value];
-  if (lastEvent!==newest.wall_ns) {
-    lastEvent=newest.wall_ns;
+  const eventKey=[newest.wall_ns,newest.status,newest.revision].join('/');
+  if (lastEvent!==eventKey) {
+    lastEvent=eventKey;
     $('events').replaceChildren(...data.events.slice(-7).reverse().map(e=>{
       const row=element('div',null,'event');
       row.append(element('time',clock(e.sim_time)),element('b',title(e.status),e.status),
-        element('span',[title(e.skill),names[e.target||e.object],title(e.reason)].filter(Boolean).join(' · ')||'Workcell initialized'),
+        element('span',eventMessage(e)),
         element('code',e.execution_id?.slice(0,8)));
       return row;
     }));
@@ -153,6 +198,13 @@ cameras.forEach((b,i)=>b.onclick=()=>{
 $('execute').onclick=()=>post('/skills',{skill,target,request_id:crypto.randomUUID(),
   expected_scene_revision:state.revision});
 $('cancel').onclick=()=>state?.active && post('/cancel/'+state.active.execution_id);
+$('controller').onchange=event=>post('/controller',{mode:event.target.value,generation:state.controller.generation});
+$('goal').oninput=controls;
+$('mission').onsubmit=event=>{
+  event.preventDefault();
+  post('/mission',{generation:state.controller.generation,goal:$('goal').value.trim()});
+};
+$('stop').onclick=()=>post('/mission/stop',{generation:state.controller.generation});
 targets();
 controls();
 poll();
