@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Taku Live · Sorting bench</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="icon" href="/static/mark.svg">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="brand"><img src="/static/mark.svg" width="36" height="36" alt="">Taku Live</div>
+  <span class="crumb">/</span><span class="scene">Sorting bench</span>
+  <div class="headRight"><span id="engine">MuJoCo</span><span id="connection">Connecting</span></div>
+</header>
+<main>
+  <div class="topline">
+    <div><h1>Robot workspace</h1><p id="context">Right arm · Simulation state</p></div>
+    <div class="clock"><span class="dot"></span> SIM TIME <b id="clock">00:00.0</b></div>
+  </div>
+  <div class="layout">
+    <section class="visual panel" aria-label="Live camera">
+      <div class="camera">
+        <img id="feed" alt="Taku simulation camera">
+        <div class="tag" id="videoStatus">LOADING</div>
+        <span id="cameraId">CAM 01</span>
+        <div class="focus"></div>
+        <div id="videoError" hidden>Camera offline</div>
+      </div>
+      <div id="views" role="group" aria-label="Camera angle">
+        <button data-cam="overview" aria-pressed="true">Overview</button>
+        <button data-cam="table" aria-pressed="false">Table</button>
+        <button data-cam="wrist" aria-pressed="false">Wrist</button>
+        <span class="mono" id="seed"></span>
+      </div>
+      <div class="objects" id="objects"></div>
+    </section>
+    <section class="commands panel">
+      <div class="sectionTitle"><h2>Skill control</h2><span id="backend">–</span></div>
+      <div class="state" aria-live="polite">
+        <div><span>Gripper</span><b id="grasp">–</b></div>
+        <div><span>Execution</span><b id="status">–</b></div>
+      </div>
+      <div class="step" id="step">Waiting for state</div>
+      <fieldset><legend>Skill</legend>
+        <div class="pair" id="skills"><button data-skill="pick" aria-pressed="true">Pick</button><button data-skill="place" aria-pressed="false">Place</button></div>
+      </fieldset>
+      <fieldset><legend id="targetLabel">Target block</legend>
+        <div id="targets"></div>
+      </fieldset>
+      <div class="actions">
+        <button id="execute" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3v14l12-7z"/></svg><span>Execute skill</span></button>
+        <button id="cancel" disabled>Cancel &amp; hold</button>
+      </div>
+      <p id="notice" role="alert"></p>
+    </section>
+  </div>
+  <section class="panel log">
+    <div class="sectionTitle"><h2>Event timeline</h2><span class="mono">NEWEST FIRST</span></div>
+    <div id="events"></div>
+  </section>
+  <details hidden id="developer"><summary>Developer tools</summary>
+    <p>Apply an external impulse to a block on the table. This is recorded as interference.</p>
+    <div id="perturb"></div>
+  </details>
+  <footer>Simulation only · Object locations and contact states come from MuJoCo.</footer>
+</main>
+</body>
+</html>

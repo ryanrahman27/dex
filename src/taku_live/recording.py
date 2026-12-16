@@ -1,0 +1,106 @@
+"""Trace actual 25 Hz state, skill decisions and actuator controls without desktop capture."""
+
+import json
+from pathlib import Path
+from time import monotonic_ns
+
+import imageio_ffmpeg
+import mujoco as mj
+import numpy as np
+
+from .scene import CAMERAS, compile_scene
+
+
+class Recorder:
+    def __init__(self, folder):
+        self.folder = Path(folder)
+        self.folder.mkdir(parents=True, exist_ok=False)
+        self.events = (self.folder / "events.jsonl").open("w", encoding="utf8")
+        self.frames = (self.folder / "frames.jsonl").open("w", encoding="utf8")
+
+    def start(self, rt):
+        w = rt.world
+        meta = {
+            "version": 1,
+            "seed": w.seed,
+            "scene": "sort_table",
+            "mode": "sim-state-assisted",
+            "engine": mj.mj_versionString(),
+            "backend": rt.backend,
+            "hz": 25,
+            "parameters": {k: v.tolist() for k, v in rt.params.items()},
+            "actuators": [w.m.actuator(i).name for i in range(w.m.nu)],
+            "joints": [w.m.joint(i).name for i in range(w.m.njnt)],
+            "cameras": {
+                n: {
+                    "fovy": float(w.m.cam_fovy[w.m.camera(n).id]),
+                    "body": w.m.body(w.m.cam_bodyid[w.m.camera(n).id]).name,
+                    "position": w.m.cam_pos[w.m.camera(n).id].tolist(),
+                    "quat": w.m.cam_quat[w.m.camera(n).id].tolist(),
+                }
+                for n in CAMERAS
+            },
+        }
+        (self.folder / "episode.json").write_text(json.dumps(meta, indent=2) + "\n")
+        self.sample(rt)
+
+    def event(self, event):
+        self.events.write(json.dumps(event) + "\n")
+        self.events.flush()
+
+    def sample(self, rt):
+        w, a = rt.world, rt.active
+        state = {
+            "sim_time": w.d.time,
+            "wall_ns": monotonic_ns(),
+            "qpos": w.d.qpos.tolist(),
+            "qvel": w.d.qvel.tolist(),
+            "tip": w.tip.tolist(),
+            "held": w.held,
+            "execution_id": a.id if a else None,
+            "phase": a.policy.phase if a else None,
+            "goal_xyz": a.policy.command.tolist() if a else None,
+            "desired": w.desired.tolist(),
+            "reference": w.reference.tolist(),
+            "ctrl": w.d.ctrl.tolist(),
+        }
+        self.frames.write(json.dumps(state, separators=(",", ":")) + "\n")
+
+    def close(self):
+        self.frames.close()
+        self.events.close()
+
+
+def replay(folder, camera="overview", width=960, height=540):
+    folder = Path(folder)
+    metadata = json.loads((folder / "episode.json").read_text())
+    model = compile_scene()
+    data = mj.MjData(model)
+    if metadata["engine"] != mj.mj_versionString() or metadata["scene"] != "sort_table":
+        raise ValueError("Replay scene or engine version mismatch")
+    output = folder / f"{camera}.mp4"
+    writer = imageio_ffmpeg.write_frames(
+        str(output),
+        (width, height),
+        fps=metadata["hz"],
+        codec="libx264",
+        macro_block_size=1,
+        quality=7,
+        ffmpeg_log_level="error",
+    )
+    with (
+        mj.Renderer(model, height=height, width=width) as renderer,
+        (folder / "frames.jsonl").open() as trace,
+    ):
+        writer.send(None)
+        try:
+            for line in trace:
+                frame = json.loads(line)
+                data.qpos[:] = frame["qpos"]
+                data.time = frame["sim_time"]
+                mj.mj_forward(model, data)
+                renderer.update_scene(data, camera=camera)
+                writer.send(np.ascontiguousarray(renderer.render()))
+        finally:
+            writer.close()
+    return output
