@@ -42,6 +42,8 @@ class Recorder:
                 for n in CAMERAS
             },
         }
+        if rt.adaptive:
+            meta["adaptive_weights"] = {key: value.tolist() for key, value in rt.adaptive.p.items()}
         if rt.encoder:
             meta["servo_weights"] = {
                 key: value.tolist() for key, value in rt.encoder.params.items()
@@ -91,6 +93,8 @@ class Recorder:
             }
             if rt.direct:
                 state["servo"].update(gate=a.policy.gate, stop_score=a.policy.stop_score)
+                if rt.adaptive and a.request.skill == "pick":
+                    state["servo"].update(retry_frame=a.policy.retry_frame)
         self.frames.write(json.dumps(state, separators=(",", ":")) + "\n")
 
     def close(self):

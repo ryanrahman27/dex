@@ -11,6 +11,8 @@ import mujoco as mj
 import numpy as np
 from pydantic import BaseModel, ConfigDict, Field
 
+from .adaptive import AdaptiveNet, AdaptivePick
+from .eyes import capture
 from .neural import DirectMotion, DirectNet
 from .policy import Motion, load_policy
 from .scene import BINS, COLORS
@@ -40,7 +42,7 @@ class Rejected(Exception):
 class Active:
     id: str
     request: Request
-    policy: Motion | VisualMotion | DirectMotion
+    policy: Motion | VisualMotion | DirectMotion | AdaptivePick
     ticks: int = 0
 
 
@@ -54,15 +56,25 @@ class Runtime:
         vision=False,
         servo=False,
         direct=False,
+        adaptive=False,
     ):
         self.lock = RLock()
         self.world = world if world is not None else World(seed)
-        self.vision = vision or servo or direct
-        self.direct = direct
+        self.vision = vision or servo or direct or adaptive
+        self.direct = direct or adaptive
+        self.adaptive = None
         self.encoder = None
         self.camera = None
         self.mode = "rgb-proprioception" if self.vision else "sim-state-assisted"
-        if direct:
+        if adaptive:
+            if not checkpoints or direct or servo:
+                raise ValueError("Select one adaptive pick checkpoint")
+            folder = BUNDLED / "adaptive" if checkpoints == BUNDLED else Path(checkpoints)
+            self.adaptive = AdaptiveNet(folder / "pick.npz")
+            self.encoder = DirectNet(BUNDLED / "direct" / "direct.npz")
+            self.params = {}
+            self.backend = "rgb-adaptive"
+        elif direct:
             if not checkpoints or servo:
                 raise ValueError("Direct control needs one direct checkpoint")
             folder = BUNDLED / "direct" if checkpoints == BUNDLED else Path(checkpoints)
@@ -156,7 +168,11 @@ class Runtime:
             if reason:
                 response = self.emit("REJECTED", reason, req)
             else:
-                if self.direct:
+                if self.adaptive and req.skill == "pick":
+                    policy = AdaptivePick(
+                        self.adaptive, np.fromstring(COLORS[req.target], sep=" "), retry=True
+                    )
+                elif self.direct:
                     policy = DirectMotion(req.skill, req.target, self.encoder)
                 elif self.encoder:
                     policy = ServoMotion(
@@ -186,6 +202,8 @@ class Runtime:
             )
             if self.direct:
                 extra.update(stop_score=a.policy.stop_score, gate=a.policy.gate)
+                if isinstance(a.policy, AdaptivePick):
+                    extra["retry_frame"] = a.policy.retry_frame
         self.world.hold()
         self.active = None
         self.revision += 1
@@ -222,7 +240,10 @@ class Runtime:
                     if self.camera is None:
                         self.camera = Camera(self.world.m, FRAME_SIZE)
                     renderer = self.camera.renderer
-                actor.rgb = servo_view(renderer, self.world.d)
+                if isinstance(actor, AdaptivePick):
+                    actor.rgb, actor.wrist = capture(renderer, self.world.d)
+                else:
+                    actor.rgb = servo_view(renderer, self.world.d)
                 return
             if actor.phase != "observe" or actor.rgb is not None:
                 return

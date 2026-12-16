@@ -101,8 +101,16 @@ def recovery(rt):
     }
 
 
-def evaluate(start=10000, count=5, checkpoints=BUNDLED, vision=False, servo=False, direct=False):
-    rt = Runtime(start, checkpoints, vision=vision, servo=servo, direct=direct)
+def evaluate(
+    start=10000,
+    count=5,
+    checkpoints=BUNDLED,
+    vision=False,
+    servo=False,
+    direct=False,
+    adaptive=False,
+):
+    rt = Runtime(start, checkpoints, vision=vision, servo=servo, direct=direct, adaptive=adaptive)
     try:
         return evaluate_runtime(rt, start, count)
     finally:

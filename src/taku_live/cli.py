@@ -31,6 +31,11 @@ def parser():
         backend = sub.add_mutually_exclusive_group()
         backend.add_argument("--classical", action="store_true")
         backend.add_argument(
+            "--adaptive",
+            action="store_true",
+            help="Dual-camera, goal-conditioned picking with the direct placement policy",
+        )
+        backend.add_argument(
             "--direct",
             action="store_true",
             help="Learned RGB-to-joint controller with a learned stop output",
@@ -139,6 +144,7 @@ def main():
             vision=args.vision,
             servo=args.servo,
             direct=args.direct,
+            adaptive=args.adaptive,
         )
         output = args.out or Path("runs/evaluation.json")
         output.parent.mkdir(parents=True, exist_ok=True)
@@ -166,6 +172,7 @@ def main():
             vision=args.vision,
             servo=args.servo,
             direct=args.direct,
+            adaptive=args.adaptive,
         )
         if args.command == "serve":
             from .orchestration import Orchestrator

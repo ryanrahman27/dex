@@ -27,7 +27,7 @@ class TestPlanner:
         return Decision("pick", "green", goals)
 
 
-def exercise(stop, errors, channel, folder, vision, servo, direct):
+def exercise(stop, errors, channel, folder, vision, servo, direct, adaptive):
     url = "http://127.0.0.1:8713"
     try:
         for _ in range(25):
@@ -90,9 +90,13 @@ def exercise(stop, errors, channel, folder, vision, servo, direct):
             button("Start mission").click()
             expect(page.locator("#agentStatus")).to_have_text("Executing")
             if servo:
-                expect(page.locator("#tracking")).to_have_text(
-                    "Direct control" if direct else "Tracking"
-                )
+                if adaptive:
+                    expect(page.locator("#backend")).to_have_text("DUAL RGB")
+                    expect(page.locator("#tracking")).to_have_text("Wrist")
+                else:
+                    expect(page.locator("#tracking")).to_have_text(
+                        "Direct control" if direct else "Tracking"
+                    )
                 assert int(page.locator("#reads").inner_text()) > 0
             page.screenshot(path=folder / "mission.png")
             expect(page.locator("#agentStatus")).to_have_text(
@@ -123,9 +127,12 @@ if __name__ == "__main__":
     parser.add_argument("--vision", action="store_true")
     parser.add_argument("--servo", action="store_true")
     parser.add_argument("--direct", action="store_true")
+    parser.add_argument("--adaptive", action="store_true")
     args = parser.parse_args()
     folder = Path(
-        "runs/browser-direct"
+        "runs/browser-adaptive"
+        if args.adaptive
+        else "runs/browser-direct"
         if args.direct
         else "runs/browser-servo"
         if args.servo
@@ -136,11 +143,20 @@ if __name__ == "__main__":
     folder.mkdir(exist_ok=True, parents=True)
     stop = threading.Event()
     errors = []
-    rt = Runtime(vision=args.vision, servo=args.servo, direct=args.direct)
+    rt = Runtime(vision=args.vision, servo=args.servo, direct=args.direct, adaptive=args.adaptive)
     control = Orchestrator(rt, planner=TestPlanner())
     worker = threading.Thread(
         target=exercise,
-        args=(stop, errors, args.channel, folder, rt.vision, bool(rt.encoder), args.direct),
+        args=(
+            stop,
+            errors,
+            args.channel,
+            folder,
+            rt.vision,
+            bool(rt.encoder),
+            args.direct,
+            args.adaptive,
+        ),
     )
     worker.start()
     try:

@@ -1,0 +1,58 @@
+[
+  {
+    "seed": 32000,
+    "profile": "mixed",
+    "case": "normal",
+    "target": "red",
+    "frames": 78,
+    "event_frame": null,
+    "status": "SUCCESS",
+    "wrist_updates": 21,
+    "held": "red",
+    "lift_mm": 79.73,
+    "error_mm": 1.94,
+    "success": true
+  },
+  {
+    "seed": 32001,
+    "profile": "round",
+    "case": "palette",
+    "target": "blue",
+    "frames": 61,
+    "event_frame": null,
+    "status": "SUCCESS",
+    "wrist_updates": 21,
+    "held": "blue",
+    "lift_mm": 79.68,
+    "error_mm": 5.45,
+    "success": true
+  },
+  {
+    "seed": 32003,
+    "profile": "blocks",
+    "case": "restart",
+    "target": "green",
+    "frames": 67,
+    "event_frame": 19,
+    "status": "SUCCESS",
+    "wrist_updates": 21,
+    "held": "green",
+    "lift_mm": 79.72,
+    "error_mm": 1.97,
+    "success": true
+  },
+  {
+    "seed": 32001,
+    "profile": "mixed",
+    "case": "late",
+    "target": "blue",
+    "frames": 66,
+    "event_frame": 17,
+    "status": "SUCCESS",
+    "wrist_updates": 28,
+    "held": "blue",
+    "lift_mm": 79.44,
+    "error_mm": 4.32,
+    "success": true
+  }
+]

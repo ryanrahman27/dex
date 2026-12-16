@@ -6,7 +6,7 @@ Taku Live runs a simulated Dyna Taku in **MuJoCo 4.0.1**. Give the OpenAI API a 
 
 [![Taku Live sorting bench with live MuJoCo video and skill controls](docs/media/dashboard.png)](docs/media/sort-seed42.mp4)
 
-[Watch the 15-second simulation replay](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/sort-seed42.mp4) · [OpenAI API](docs/openai.md) · [Skydive](docs/skydive.md) · [Architecture](docs/architecture.md) · [Train policies](docs/training.md) · [Results](benchmarks/README.md)
+[Watch the adaptive pick film](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/adaptive-pick.mp4) · [OpenAI API](docs/openai.md) · [Skydive](docs/skydive.md) · [Architecture](docs/architecture.md) · [Train policies](docs/training.md) · [Results](benchmarks/README.md)
 
 ## Run it
 
@@ -23,6 +23,17 @@ uv run taku serve --seed 42
 Open [the local dashboard](http://127.0.0.1:8000). Select **Pick → Blue → Execute skill**. Wait for **Succeeded** and check the gripper. Select **Place → Left bin · Teal → Execute skill**. Try moving the same block to the other bin. **Cancel & hold** interrupts a skill without resetting the scene. Stop the server with Ctrl+C.
 
 The dashboard, video export and RGB experiments need a working OpenGL context. State-based training and evaluation also work without a display. Local runs require no cloud credentials.
+
+### Adaptive picking from two cameras
+
+```sh
+uv run taku demo --adaptive --seed 42
+uv run taku serve --adaptive --port 8006
+```
+
+On the [local dashboard](http://127.0.0.1:8006), look for **DUAL RGB**. Pick a color, then place it in a tray. The new pick actor reads simultaneous external and wrist images, the requested appearance and arm encoders. It can correct a reach during descent and retry once after an empty grasp. The existing direct policy handles placement. Use `--controller openai --model gpt-6.3-astra` for API planning or `--controller skydive` for desktop control.
+
+The [randomized workcells](docs/adaptive.md) vary object shape, dimensions, mass, friction, appearance, camera position and the starting arm pose. They run separately from the standard sorting dashboard. The new policy passed [125 of 128 combined stress trials](benchmarks/README.md#adaptive-picking), including two second attempts. The target must be visually distinctive. Placement still assumes fixed trays.
 
 ### Direct joint control from live RGB
 
@@ -69,7 +80,7 @@ Stop the manual server first. Run this command in an interactive terminal.
 uv run taku serve --controller openai
 ```
 
-The server reads `OPENAI_API_KEY` or prompts for a hidden, session-only [API key](https://platform.openai.com/api-keys). Open [the dashboard](http://127.0.0.1:8000), enter “Put blue and green in the left bin and red in the right bin” and click **Start mission**. This baseline sends measured state and a filtered action menu. Any of `--vision`, `--servo` or `--direct` switches to image-based planning. API usage is billed separately and capped at 12 model calls per submitted goal by default.
+The server reads `OPENAI_API_KEY` or prompts for a hidden, session-only [API key](https://platform.openai.com/api-keys). Open [the dashboard](http://127.0.0.1:8000), enter “Put blue and green in the left bin and red in the right bin” and click **Start mission**. This baseline sends measured state and a filtered action menu. The visual backends (`--vision`, `--servo`, `--direct` and `--adaptive`) switch to image-based planning. API usage is billed separately and capped at 12 model calls per submitted goal by default.
 
 Use **Replace goal** with a complete revised instruction or **Stop & hold** to interrupt. To hand off, select **Controller → Skydive** and give the remaining goal to the desktop app. The workcell and checkpoints stay loaded. The switch cannot launch or grant access to Skydive. [Read the setup and data flow guide](docs/openai.md).
 
@@ -103,7 +114,7 @@ The dashboard is the desktop interface. Give the goal and corrections directly t
 This release fixes the base, torso and left arm. Each bin has two slots. The three blocks share one mass and shape. The visual backend assumes a calibrated camera, stable colors and known table height. The original baseline reads simulator geometry and contacts.
 
 1. Measure actual desktop orchestration, live correction latency and recovery with the same seeds.
-2. Expand training across block sizes, mass, friction and starting arm poses. Test late disturbances, variable-duration grasps and recovery from interrupted skills.
+2. Generalize placement to movable trays, train on repeated colors and occlusions, and test recovery from a dropped object during transport.
 3. Add a drawer and a button with physical success checks, then validate navigation and carrying between stations before combining them into a coffee task.
 
 See [contributing](CONTRIBUTING.md), [the local API](docs/architecture.md#local-api) and [third-party notices](THIRD_PARTY_NOTICES.md). Project code and bundled policy parameters are MIT licensed. Simulation only. This independent project has no hardware interface or affiliation with the upstream organizations.

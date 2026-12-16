@@ -1,5 +1,7 @@
 # How the workcell runs
 
+The [adaptive pick actor](adaptive.md) reads two RGB views and proprioception. Its learned recurrent selector has no elapsed-time input. In this configuration, placement continues to use the direct policy. The orchestrator can issue the same pick and place requests across both backends.
+
 With [direct control](direct.md), the learned actor writes eight actuator targets and handles its own stop decision. The runtime clips and rate-limits commands. A skill has a single `policy` phase, so there is no Cartesian goal in its trace. The trace records the visual memory gate and stop score under `servo`. Physical state in this file is for replay and evaluation only.
 
 The [continuous RGB backend](servo.md) renders a fresh low-resolution image on each policy tick. A separate process generates dashboard previews, so expensive scene rendering does not queue robot commands.

@@ -1,0 +1,57 @@
+{
+  "seed": 812,
+  "device": "cuda",
+  "torch": "2.7.1+cu128",
+  "engine": "4.0.1",
+  "collection": {
+    "engine": "4.0.1",
+    "workers": 3,
+    "elapsed_s": 27.579,
+    "shards": [
+      {
+        "profile": "blocks",
+        "seed": 12000,
+        "count": 650,
+        "file": "blocks-12000.npz"
+      },
+      {
+        "profile": "round",
+        "seed": 12650,
+        "count": 650,
+        "file": "round-12650.npz"
+      },
+      {
+        "profile": "mixed",
+        "seed": 13300,
+        "count": 650,
+        "file": "mixed-13300.npz"
+      }
+    ]
+  },
+  "matcher": [
+    2.765059232711792,
+    11.641257286071777,
+    -4.4599609375
+  ],
+  "external": {
+    "validation": 162,
+    "median_p90_mm": [
+      4.065,
+      8.924
+    ]
+  },
+  "wrist": {
+    "validation": 119,
+    "median_p90_mm": [
+      1.664,
+      3.717
+    ]
+  },
+  "joint_decoder_p50_p95_mm": [
+    0.567,
+    1.467
+  ],
+  "router_validation_accuracy": 0.988599956035614,
+  "elapsed_s": 7.613,
+  "peak_tensor_mib": 776.6
+}

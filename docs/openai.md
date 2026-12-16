@@ -1,5 +1,7 @@
 # Natural-language control with the OpenAI API
 
+Run `uv run taku serve --adaptive --controller openai --model gpt-6.3-astra --port 8002` for [two-camera picking](adaptive.md) and direct placement. The planner receives the table view between skills. The high-rate images used for control stay on the local machine.
+
 To let the planner chain [direct joint policies](direct.md), run `uv run taku serve --direct --controller openai --model gpt-6.3-astra --port 8002`. This mode supplies a table image, the instruction and decision history to the planner between skills. The local actor sees the higher-rate policy camera and robot encoders. Use a model available to your API project.
 
 For continuous visual feedback, run `uv run taku serve --controller openai --model gpt-6.3-astra --servo`. This uses the same image-based planner contract as `--vision` and runs the learned camera controller locally at 25 Hz of simulation time. Local control frames do not create API calls. See [the servo guide](servo.md).

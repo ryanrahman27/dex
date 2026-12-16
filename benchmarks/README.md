@@ -2,6 +2,36 @@
 
 These are local MuJoCo 4.0.1 rollouts. A scripted caller invokes the same runtime used by the browser. The evaluator reads the final physical state. These results measure skills and exclude model decisions, latency and billing.
 
+## Adaptive picking
+
+[Training and reproduction guide](../docs/adaptive.md) · [Four selected rollouts](../docs/media/adaptive-pick.mp4) · [Physical grader](../src/taku_live/pick_trials.py)
+
+Every pass requires a successful skill report and the requested body held between both fingers at least 60 mm above its starting center after 300 ms of settling. Sixteen paired cases use eight seeds, 51000–51007, across two held-out geometry profiles. The same layouts recur across conditions. Physics, colors and starting arm pose vary. The harness permutes colors across body names, so the target field identifies the physical body for grading. The original actor receives the corresponding color label. The adaptive actor receives a reference swatch.
+
+| Controller | Unperturbed lifts | Push during descent | Mean error at closing after push |
+| --- | ---: | ---: | ---: |
+| [Original direct controller](pick-baseline.json) | 12/16 | 10/16 | 13.71 mm |
+| [Adaptive before policy search](pick-imitation.json) | 16/16 | 16/16 | 4.91 mm |
+| [Adaptive after policy search](pick-heldout.json) | 16/16 | 16/16 | 4.52 mm |
+| [Adaptive with wrist image blacked out](pick-heldout.json) | — | 16/16 | 7.50 mm |
+
+The late test applies a 0.65 m/s lateral velocity toward the table center when the tool first descends below 0.716 m. Error is planar distance from the tool center to the target at the first close command. The earlier controller also has a narrower grip-width acceptance range, so the comparison measures each complete system. With the wrist image removed, alignment worsened while the pass count stayed the same. Reward-based refinement improved mean alignment on these cases, with no observed change to lift success.
+
+The adaptive actor also passed 16/16 each for a push at frame seven, a memory reset during descent and a new color palette. The [96 trials](pick-heldout.json) share 16 layout/profile pairs. They used one attempt per case.
+
+### Combined stress and recovery
+
+| Trial group | Ordinary picks | Combined stress |
+| --- | ---: | ---: |
+| [One attempt, seeds 61000–61031](pick-stress.json) | 64/64 | 63/64 |
+| [One retry allowed, seeds 61000–61063](pick-retry.json) | — | 125/128 |
+
+Combined stress uses the unfamiliar palette, an extra 8 mm shift on each external camera axis, and a stronger 0.78 m/s push at a lower tool height of 0.699 m. On the original 64 cases, one empty close on the slender profile at seed 61010 prompted a bounded retry rule. It recovered that case. On 64 additional cases it recovered another miss at 61055, with **61/64** successes on this fresh half. The extended evaluation includes the original cases. Do not sum the two rows.
+
+The three failures were all on the wide profile. Seeds 61032 and 61040 hit the visual workspace guard. At 61052, the fingers held the requested object and lifted it 89 mm, but the local width check rejected the grasp. It remains a failed trial. The retry rule is intentionally limited to clearly empty grasps.
+
+The [standard dashboard sort](pick-sorting.json) reached 6/6 complete sorts with a mean simulated duration of 20.29 s and 3/3 early disturbance tasks on seeds 23000–23002. This combines adaptive picking with the original direct placement policy. The placement geometry stays fixed.
+
 ## Direct joint control
 
 The [direct actor](../docs/direct.md) completed [20/20 reference sorts and 10/10 early disturbance trials](direct-reference.json) on 20000–20009. Each sort took 24.54 simulated seconds. The first grasp succeeded after each early push. Reproduce with `uv run taku evaluate --direct --seed 20000 --count 10 --out runs/direct-reference.json`.
