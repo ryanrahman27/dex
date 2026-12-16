@@ -32,6 +32,21 @@ def parser():
     studio.add_argument("--serve", action="store_true")
     studio.add_argument("--port", type=int, default=8012)
     studio.add_argument("--video", type=Path, help="Save the measured rollout as a movie")
+    from .instrument_scene import PROFILES as INSTRUMENT_PROFILES
+
+    bench = commands.add_parser(
+        "instrument", help="Tune rotary and linear controls and mate a cabled plug"
+    )
+    bench.add_argument("--sequence", default="dial 82, fader 24, plug in, dial 36")
+    bench.add_argument("--profile", choices=INSTRUMENT_PROFILES, default="oxide")
+    bench.add_argument("--seed", type=int, default=42)
+    bench.add_argument("--stress", action="store_true")
+    bench.add_argument("--controller", choices=("local", "openai"), default="local")
+    bench.add_argument("--model", default=ASTRA)
+    bench.add_argument("--prompt")
+    bench.add_argument("--serve", action="store_true")
+    bench.add_argument("--port", type=int, default=8015)
+    bench.add_argument("--video", type=Path)
     from .hanoi_scene import PROFILES
 
     hanoi = commands.add_parser("hanoi", help="Rebuild a tower across three stations")
@@ -123,6 +138,11 @@ def parser():
 
 def main():
     args = parser().parse_args()
+    if args.command == "instrument":
+        from .instrument_app import run
+
+        run(args)
+        return
     if args.command == "workshop":
         from .workshop_app import run
 

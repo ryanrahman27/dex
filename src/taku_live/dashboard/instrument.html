@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contact lab · Taku Live</title>
+<link rel="stylesheet" href="/workshop.css"><script defer src="/instrument.js"></script>
+</head>
+<body>
+<header><div><i></i><i></i><i></i><b>TAKU</b> LIVE</div><span class="mono">04 &nbsp; / &nbsp; CONTACT LAB</span><span id="mode">Connecting</span></header>
+<main><section>
+<div class="title"><h1>Instrument bench</h1><span class="mono" id="clock">MUJOCO 4</span></div>
+<div class="movie"><img id="scene" src="/view" alt="Arm controlling the rotary dial, fader and cabled plug"><div id="chip">BENCH CAM</div></div>
+<div class="legend"><strong role="status" id="status">Ready</strong><span id="phase"></span><output id="count">0 verified</output></div>
+<progress max="1" value="0" aria-label="Completed operations"></progress>
+<div class="telemetry">
+<div class="inset"><img id="eye" src="/view?eye=true" alt="Last RGB frame seen by the policy"><span>POLICY RGB</span></div>
+<div class="right">
+<div class="line mono"><span>PRIMITIVES</span><span id="attempt"></span></div>
+<div id="calls">Run a sequence to inspect the low-level actions.</div>
+<p id="details"></p></div></div>
+</section>
+<aside>
+<div class="line"><h2>Patch sequence</h2><span class="mono">T / 04</span></div>
+<form id="form">
+<fieldset id="fields">
+<div class="presets"><button type="button">Sweep</button><button type="button">Patch</button><button type="button">Cycle</button><button type="button">Recover</button></div>
+<label id="language" hidden>Instruction <small id="cost">One paid request</small>
+<textarea id="prompt" maxlength="640" rows="3" placeholder="Plug in, tune the dial to 76 and slide the fader to 22."></textarea>
+<small>Instructions override the local sequence.</small></label>
+<label>Local sequence<textarea id="sequence" maxlength="320" rows="3" spellcheck="false"></textarea></label>
+<div class="key"><span>Red plug</span><span>Yellow dial</span><span>Green fader</span></div>
+<p>Use 0–100 for the dial and fader. Use plug in or plug out for the cable. Separate up to 12 steps with commas.</p>
+<div class="pair"><label>Fixture<select id="profile"></select></label>
+<label>Scene seed<input id="seed" type="number" min="0" max="2147483647" required></label></div>
+<div class="pair"><label>Conditions<select id="stress"><option value="false">Normal</option><option value="true">Disturbed</option></select></label>
+<label>Target speed<select id="speed"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label></div>
+</fieldset>
+<div id="controls"><button id="run" disabled type="submit">Run sequence &nbsp; ↗</button><button id="stop" type="button" disabled>Stop</button></div>
+<div id="error" role="alert"></div>
+</form>
+<p>Disturbed runs add sensor dropouts and delay. The socket shifts during approach and the controls get a nudge on release.</p>
+<div id="ledger"></div>
+</aside>
+</main>
+<footer>TAKU LIVE &nbsp; · &nbsp; SIMULATION ONLY <span>25 HZ CONTROL &nbsp; / &nbsp; 1 KHZ PHYSICS</span></footer>
+</body></html>

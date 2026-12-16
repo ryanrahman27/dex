@@ -1,0 +1,516 @@
+{
+  "description": "Before the close-range fader and skewed connector recovery changes. These seeds were used for development.",
+  "batches": [
+    {
+      "protocol": {
+        "seed": 490000,
+        "count": 64,
+        "workers": 4,
+        "retries": 2,
+        "cycle": false,
+        "stress": false,
+        "dev": false,
+        "sha256": "e031edf1ff887c3658ed8a5ea9df696941a3485c7f19f6679c418e5305d8aa74"
+      },
+      "summary": {
+        "runs": 64,
+        "success": 64,
+        "without_retry": 41,
+        "failures": {},
+        "dial": {
+          "attempted": 64,
+          "passed": 64,
+          "first_pass": 55,
+          "retried": 13,
+          "p50_p95_max": [
+            0.56,
+            1.133,
+            1.344
+          ]
+        },
+        "fader": {
+          "attempted": 64,
+          "passed": 64,
+          "first_pass": 64,
+          "retried": 6,
+          "p50_p95_max": [
+            0.568,
+            1.334,
+            1.728
+          ]
+        },
+        "plug": {
+          "attempted": 64,
+          "passed": 64,
+          "first_pass": 58,
+          "retried": 6
+        }
+      },
+      "misses": []
+    },
+    {
+      "protocol": {
+        "seed": 510000,
+        "count": 64,
+        "workers": 4,
+        "retries": 2,
+        "cycle": false,
+        "stress": true,
+        "dev": false,
+        "sha256": "e031edf1ff887c3658ed8a5ea9df696941a3485c7f19f6679c418e5305d8aa74"
+      },
+      "summary": {
+        "runs": 64,
+        "success": 63,
+        "without_retry": 0,
+        "failures": {
+          "UNCONFIRMED": 1
+        },
+        "dial": {
+          "attempted": 64,
+          "passed": 64,
+          "first_pass": 27,
+          "retried": 52,
+          "p50_p95_max": [
+            0.446,
+            0.915,
+            0.999
+          ]
+        },
+        "fader": {
+          "attempted": 64,
+          "passed": 64,
+          "first_pass": 5,
+          "retried": 61,
+          "p50_p95_max": [
+            0.726,
+            1.292,
+            1.938
+          ]
+        },
+        "plug": {
+          "attempted": 63,
+          "passed": 63,
+          "first_pass": 54,
+          "retried": 10
+        }
+      },
+      "misses": [
+        {
+          "seed": 510028,
+          "profile": "oxide",
+          "stress": true,
+          "steps": [
+            {
+              "name": "dial",
+              "target": 51,
+              "attempts": [
+                {
+                  "status": "DONE",
+                  "primitives": [
+                    "reach",
+                    "lower",
+                    "pinch",
+                    "arc",
+                    "open",
+                    "withdraw",
+                    "park"
+                  ],
+                  "frames": 137,
+                  "updates": 1,
+                  "pinch": true,
+                  "tracked": 0,
+                  "shift_mm": 0,
+                  "score": {
+                    "actual": 51.917,
+                    "error": 0.917,
+                    "passed": true
+                  }
+                }
+              ],
+              "before": 18.74,
+              "seen": 51.64,
+              "actual": 51.917,
+              "error": 0.917,
+              "passed": true
+            },
+            {
+              "name": "fader",
+              "target": 1,
+              "attempts": [
+                {
+                  "status": "DONE",
+                  "primitives": [
+                    "reach",
+                    "lower",
+                    "pinch",
+                    "translate",
+                    "open",
+                    "withdraw",
+                    "park"
+                  ],
+                  "frames": 123,
+                  "updates": 1,
+                  "pinch": true,
+                  "tracked": 0,
+                  "shift_mm": 0,
+                  "score": {
+                    "actual": 9.03,
+                    "error": 8.03,
+                    "passed": false
+                  }
+                },
+                {
+                  "status": "DONE",
+                  "primitives": [
+                    "reach",
+                    "lower",
+                    "pinch",
+                    "translate",
+                    "open",
+                    "withdraw",
+                    "park"
+                  ],
+                  "frames": 105,
+                  "updates": 1,
+                  "pinch": true,
+                  "tracked": 0,
+                  "shift_mm": 0,
+                  "score": {
+                    "actual": 0.018,
+                    "error": 0.982,
+                    "passed": true
+                  }
+                },
+                {
+                  "status": "DONE",
+                  "primitives": [
+                    "reach",
+                    "lower",
+                    "pinch",
+                    "translate",
+                    "open",
+                    "withdraw",
+                    "park"
+                  ],
+                  "frames": 102,
+                  "updates": 1,
+                  "pinch": true,
+                  "tracked": 0,
+                  "shift_mm": 0,
+                  "score": {
+                    "actual": 2.938,
+                    "error": 1.938,
+                    "passed": true
+                  }
+                }
+              ],
+              "before": 54.58,
+              "seen": 3.25,
+              "actual": 2.938,
+              "error": 1.938,
+              "passed": true
+            }
+          ],
+          "success": false,
+          "plan": [
+            [
+              "dial",
+              51
+            ],
+            [
+              "fader",
+              1
+            ],
+            [
+              "plug",
+              100
+            ]
+          ],
+          "failure": "UNCONFIRMED"
+        }
+      ]
+    },
+    {
+      "protocol": {
+        "seed": 530000,
+        "count": 24,
+        "workers": 4,
+        "retries": 2,
+        "cycle": true,
+        "stress": true,
+        "dev": false,
+        "sha256": "e031edf1ff887c3658ed8a5ea9df696941a3485c7f19f6679c418e5305d8aa74"
+      },
+      "summary": {
+        "runs": 24,
+        "success": 23,
+        "without_retry": 0,
+        "failures": {
+          "UNCONFIRMED": 1
+        },
+        "dial": {
+          "attempted": 47,
+          "passed": 47,
+          "first_pass": 21,
+          "retried": 31,
+          "p50_p95_max": [
+            0.4,
+            1.148,
+            1.169
+          ]
+        },
+        "fader": {
+          "attempted": 24,
+          "passed": 24,
+          "first_pass": 2,
+          "retried": 23,
+          "p50_p95_max": [
+            0.575,
+            1.131,
+            1.194
+          ]
+        },
+        "plug": {
+          "attempted": 70,
+          "passed": 69,
+          "first_pass": 67,
+          "retried": 3
+        }
+      },
+      "misses": [
+        {
+          "seed": 530015,
+          "profile": "carbon",
+          "stress": true,
+          "steps": [
+            {
+              "name": "fader",
+              "target": 25,
+              "attempts": [
+                {
+                  "status": "DONE",
+                  "primitives": [
+                    "reach",
+                    "lower",
+                    "pinch",
+                    "translate",
+                    "open",
+                    "withdraw",
+                    "park"
+                  ],
+                  "frames": 110,
+                  "updates": 1,
+                  "pinch": true,
+                  "tracked": 0,
+                  "shift_mm": 0,
+                  "score": {
+                    "actual": 27.253,
+                    "error": 2.253,
+                    "passed": false
+                  }
+                },
+                {
+                  "status": "DONE",
+                  "primitives": [
+                    "reach",
+                    "lower",
+                    "pinch",
+                    "translate",
+                    "open",
+                    "withdraw",
+                    "park"
+                  ],
+                  "frames": 107,
+                  "updates": 1,
+                  "pinch": true,
+                  "tracked": 0,
+                  "shift_mm": 0,
+                  "score": {
+                    "actual": 24.136,
+                    "error": 0.864,
+                    "passed": true
+                  }
+                }
+              ],
+              "before": 35.71,
+              "seen": 24.11,
+              "actual": 24.136,
+              "error": 0.864,
+              "passed": true
+            },
+            {
+              "name": "dial",
+              "target": 54,
+              "attempts": [
+                {
+                  "status": "DONE",
+                  "primitives": [
+                    "reach",
+                    "lower",
+                    "pinch",
+                    "arc",
+                    "open",
+                    "withdraw",
+                    "park"
+                  ],
+                  "frames": 139,
+                  "updates": 1,
+                  "pinch": true,
+                  "tracked": 0,
+                  "shift_mm": 0,
+                  "score": {
+                    "actual": 58.183,
+                    "error": 4.183,
+                    "passed": false
+                  }
+                },
+                {
+                  "status": "DONE",
+                  "primitives": [
+                    "reach",
+                    "lower",
+                    "pinch",
+                    "arc",
+                    "open",
+                    "withdraw",
+                    "park"
+                  ],
+                  "frames": 121,
+                  "updates": 2,
+                  "pinch": true,
+                  "tracked": 0,
+                  "shift_mm": 0,
+                  "score": {
+                    "actual": 54.505,
+                    "error": 0.505,
+                    "passed": true
+                  }
+                }
+              ],
+              "before": 94.22,
+              "seen": 54.5,
+              "actual": 54.505,
+              "error": 0.505,
+              "passed": true
+            },
+            {
+              "name": "plug",
+              "target": 100,
+              "attempts": [
+                {
+                  "status": "DONE",
+                  "primitives": [
+                    "reach",
+                    "lower",
+                    "pinch",
+                    "translate",
+                    "advance",
+                    "open",
+                    "withdraw",
+                    "park"
+                  ],
+                  "frames": 206,
+                  "updates": 3,
+                  "pinch": true,
+                  "tracked": 2,
+                  "shift_mm": -7,
+                  "score": {
+                    "depth_mm": 13.202,
+                    "cross_mm": -3.189,
+                    "yaw_deg": -7.25,
+                    "passed": false
+                  }
+                },
+                {
+                  "status": "DONE",
+                  "primitives": [
+                    "reach",
+                    "lower",
+                    "pinch",
+                    "back_out",
+                    "translate",
+                    "advance",
+                    "open",
+                    "withdraw",
+                    "park"
+                  ],
+                  "frames": 205,
+                  "updates": 2,
+                  "pinch": true,
+                  "tracked": 0,
+                  "shift_mm": 0,
+                  "score": {
+                    "depth_mm": 13.428,
+                    "cross_mm": -3.15,
+                    "yaw_deg": -8.65,
+                    "passed": false
+                  }
+                },
+                {
+                  "status": "DONE",
+                  "primitives": [
+                    "reach",
+                    "lower",
+                    "pinch",
+                    "back_out",
+                    "translate",
+                    "advance",
+                    "open",
+                    "withdraw",
+                    "park"
+                  ],
+                  "frames": 206,
+                  "updates": 3,
+                  "pinch": true,
+                  "tracked": 0,
+                  "shift_mm": 0,
+                  "score": {
+                    "depth_mm": 12.808,
+                    "cross_mm": -3.205,
+                    "yaw_deg": -4.72,
+                    "passed": false
+                  }
+                }
+              ],
+              "before": 0,
+              "seen": 50,
+              "depth_mm": 12.808,
+              "cross_mm": -3.205,
+              "yaw_deg": -4.72,
+              "passed": false
+            }
+          ],
+          "success": false,
+          "plan": [
+            [
+              "fader",
+              25
+            ],
+            [
+              "dial",
+              54
+            ],
+            [
+              "plug",
+              100
+            ],
+            [
+              "plug",
+              0
+            ],
+            [
+              "dial",
+              7
+            ],
+            [
+              "plug",
+              100
+            ]
+          ],
+          "failure": "UNCONFIRMED"
+        }
+      ]
+    }
+  ]
+}

@@ -2,6 +2,22 @@
 
 These are local MuJoCo 4.0.1 rollouts. The standard sorting runs use the browser runtime. Randomized trials invoke the same policy classes and actuator adapter in a separate fixture harness. An independent grader reads physical state. These results measure skills and exclude language-model decisions, API latency and billing.
 
+## Instrument bench
+
+The final checkpoint completed **159 of 160 missions** across two transfer fixtures. Each requested setpoint is checked after release and again at the end if still applicable. The test includes corrective movements. The plug is a rigid connector with a flexible trailing cable. The fixtures have colored references and known geometry.
+
+| Local sequence | Completed | Completed without retries | Dial error p95 | Fader error p95 |
+| --- | ---: | ---: | ---: | ---: |
+| [Three controls](instrument/nominal.json) | 64/64 | 40/64 | 1.08 | 1.27 |
+| [Three controls with disturbances](instrument/stress.json) | 64/64 | 0/64 | 0.98 | 1.32 |
+| [Six steps with disturbances](instrument/cycle.json) | 31/32 | 0/32 | 1.22 | 1.20 |
+
+Errors are absolute differences on a 0–100 scale after corrections, over reached steps. Disturbances deliberately move the controls during release and shift the socket 7 mm during approach. The controller must observe again to correct the result. Across the three sets, **164 of 191 insertions** passed their first physical check and **190 of 191** passed by the end. Median successful depth was 27.92 mm. There were 31 successful extractions. The controller adjusted the approach from the moving socket's image in 126 of 127 disturbed insertions on the first attempt.
+
+Carbon seed 590021 stopped at the first operation. The blade jammed about 13 mm into the socket. On the last attempt the skew grew to nearly 15 degrees and insertion depth fell to 2.23 mm. This is an unresolved failure. Later operations were never attempted. The 160 missions use new seeds from the same simulator, so the results do not establish open-world or real-robot reliability.
+
+[Protocol and limitations](../docs/instrument.md) · [Vision and motor fitting](instrument/training.json) · [Reward optimization](instrument/refinement.json) · [Earlier failures](instrument/development.json) · [Four diagnostic reruns](instrument/recovery.json) · [Film telemetry](instrument/film.json)
+
 ## Switch assembly workshop
 
 The [release run](workshop/release.json) passed 120/120 missions and 1,200 physical skill checks across five tasks and two held-out part profiles. The longest mission removed three misplaced switches, parked them, reseated them in a different order and pressed the test button. Across 240 socket insertions the median landing error was 1.50 mm and 95% landed within 3.46 mm. These were locally scheduled missions. See the [protocol](../docs/workshop.md), [vision training](workshop/training.json), [reward search](workshop/refinement.json) and [development failures](workshop/validation.json).

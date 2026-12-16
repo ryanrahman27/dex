@@ -20,9 +20,10 @@ def preview_stream(bench, publish):
         camera = worker.submit(mj.Renderer, bench.m, height=450, width=800).result()
         pending = None
 
-        def render(qpos, pads, stamp):
+        def render(qpos, pads, rotations, stamp):
             view.d.qpos[:] = qpos
             view.d.mocap_pos[:] = pads
+            view.d.mocap_quat[:] = rotations
             view.d.time = stamp
             mj.mj_forward(view.m, view.d)
             publish(view, camera)
@@ -34,7 +35,9 @@ def preview_stream(bench, publish):
                     return
                 pending.result()
             d = bench.d
-            pending = worker.submit(render, d.qpos.copy(), d.mocap_pos.copy(), d.time)
+            pending = worker.submit(
+                render, d.qpos.copy(), d.mocap_pos.copy(), d.mocap_quat.copy(), d.time
+            )
             if wait:
                 pending.result()
 

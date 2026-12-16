@@ -154,27 +154,27 @@ class Desk:
             update(busy=False, status=status, phase="")
 
 
-def app_for(desk, port):
+def app_for(desk, port, *, page="workshop", profiles=PROFILES, request_type=Request):
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     secure_loopback(app, port)
 
     @app.get("/")
     def index():
-        return FileResponse(PUBLIC / "workshop.html")
+        return FileResponse(PUBLIC / (page + ".html"))
 
     @app.get("/workshop.css")
     def css():
         return FileResponse(PUBLIC / "workshop.css", media_type="text/css")
 
-    @app.get("/workshop.js")
+    @app.get("/" + page + ".js")
     def script():
-        return FileResponse(PUBLIC / "workshop.js", media_type="text/javascript")
+        return FileResponse(PUBLIC / (page + ".js"), media_type="text/javascript")
 
     @app.get("/config")
     def config():
         return {
             "model": desk.planner.model if desk.planner else None,
-            "profiles": list(PROFILES),
+            "profiles": list(profiles),
             "defaults": desk.defaults.model_dump(),
         }
 
@@ -188,7 +188,7 @@ def app_for(desk, port):
         return Response(desk.eye if eye else desk.image, media_type="image/jpeg")
 
     @app.post("/start")
-    def start(req: Request):
+    def start(req: request_type):
         try:
             desk.start(req)
         except ValueError as exc:

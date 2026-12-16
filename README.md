@@ -1,6 +1,6 @@
 # Taku Live
 
-**Give an agent a robot with reusable skills. Assemble a console, rebuild a tower or sort moving trays.**
+**Give an agent a robot with reusable skills. Tune an instrument, connect a cable, assemble a console or sort moving trays.**
 
 Taku Live runs a simulated Dyna Taku in **MuJoCo 4.0.1**. Give the OpenAI API a task in plain language, use local controls, or hand the dashboard to Skydive on a supported desktop. The robot handles motion and contact checks locally.
 
@@ -23,6 +23,20 @@ uv run taku serve --seed 42
 Open [the local dashboard](http://127.0.0.1:8000). Select **Pick → Blue → Execute skill**. Wait for **Succeeded** and check the gripper. Select **Place → Left bin · Teal → Execute skill**. Try moving the same block to the other bin. **Cancel & hold** interrupts a skill without resetting the scene. Stop the server with Ctrl+C.
 
 The dashboard, video export and RGB experiments need a working OpenGL context. State-based training and evaluation also work without a display. Local runs require no cloud credentials.
+
+### Contact lab
+
+[![Taku driving the instrument bench](docs/media/instrument.png)](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/instrument.mp4)
+
+[Watch a measured rollout](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/instrument.mp4) · [Primitive API and training](docs/instrument.md) · [Evaluation](benchmarks/README.md#instrument-bench)
+
+```sh
+uv run --locked taku instrument --serve --port 8015
+```
+
+Open [Contact Lab](http://127.0.0.1:8015) and try **Cycle**. The robot grips a rotating crank, tunes a fader on an angled track and inserts a plug with a flexible lead. **Recover** adds physical disturbances and missing image data. Use `dial 75, plug in, fader 17, plug out, dial 35, plug in` to set your own sequence. Each step builds on the last.
+
+For language orders, run `uv run --locked taku instrument --serve --port 8016 --controller openai --model gpt-6.3-astra`. Each nonempty instruction makes one paid request. The language planner selects setpoints. A local controller composes the motion primitives and checks the camera after release.
 
 ### Assembly workshop
 
