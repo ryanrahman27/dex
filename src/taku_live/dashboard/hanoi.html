@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hanoi · Taku Live</title>
+<link href="/hanoi.css" rel="stylesheet">
+<script src="/hanoi.js" defer></script>
+</head>
+<body>
+<header><div><b>TAKU</b> LIVE <span>/</span> 02 &nbsp; Hanoi</div><div class="micro" id="mode">Connecting</div></header>
+<main>
+<section>
+<div class="line"><h1>Three stations</h1><div id="time"></div></div>
+<div id="screen"><img id="view" src="/view" alt="Live simulated arm at stations C, B, A from left to right"></div>
+<div class="line"><strong id="status" role="status">Ready</strong><output id="score">0 verified</output></div>
+<progress value="0" max="1" aria-label="Physically verified skills"></progress>
+<div class="line"><div class="micro">Observed board &nbsp; / &nbsp; RGB goals</div><b id="routeLabel"></b></div>
+<div id="moves"></div>
+</section>
+<aside>
+<div class="eye"><img id="eye" alt="Most recent policy image" src="/view?eye=true"><div><div class="micro">Policy RGB</div><p>160 × 160 overhead<br>A at top, C at bottom</p><small>Last camera sample</small></div></div>
+<form id="setup">
+<fieldset id="fields">
+<div class="columns"><label>Start<input maxlength="3" id="start" value="A" required></label>
+<label>Seed<input type="number" id="seed" min="0" max="2147483647" required></label></div>
+<div class="columns"><label>Pieces<select id="profile"></select></label><label>Target speed<select id="speed"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option></select></label></div>
+<label>Checkpoints<input id="route" maxlength="32" value="C" autocomplete="off"></label>
+<div class="presets"><button type="button" data-path="C">Rebuild</button><button type="button" data-path="C A">Return</button><button type="button" data-path="C B A">Tour</button><button type="button" data-path="CBA ACB C">Reorder</button></div>
+<p>A single letter moves the tower. Three letters place <em>red</em>, <em>green</em> and <em>blue</em> in order. Separate up to four goals with spaces.</p>
+<label id="prompt" hidden>Natural language · one paid request<textarea maxlength="600" rows="3" id="goal" placeholder="Move the tower to C, then bring it home."></textarea><small>A prompt overrides the checkpoints.</small></label>
+</fieldset>
+<div class="actions"><button type="submit" id="go" disabled>Start new scene</button><button id="stop" type="button" disabled>Stop</button></div>
+<div id="error" role="alert"></div>
+</form>
+</aside>
+</main>
+<footer>MUJOCO 4 &nbsp; / &nbsp; SIMULATION ONLY &nbsp; · &nbsp; 25 HZ CONTROL</footer>
+</body></html>

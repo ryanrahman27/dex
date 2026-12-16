@@ -117,9 +117,7 @@ class Frames:
             self.latest[camera] = (jpeg(renderer.render()), stamp)
 
 
-def app_for(rt, frames, port=8000, developer=False, control=None):
-    control = control or Orchestrator(rt)
-    app = FastAPI(title="Taku Live", docs_url=None, redoc_url=None)
+def secure_loopback(app, port):
     hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
     if port == 80:
         hosts.update(["127.0.0.1", "localhost"])
@@ -139,6 +137,12 @@ def app_for(rt, frames, port=8000, developer=False, control=None):
         )
         response.headers["X-Content-Type-Options"] = "nosniff"
         return response
+
+
+def app_for(rt, frames, port=8000, developer=False, control=None):
+    control = control or Orchestrator(rt)
+    app = FastAPI(title="Taku Live", docs_url=None, redoc_url=None)
+    secure_loopback(app, port)
 
     @app.exception_handler(Rejected)
     async def rejected(request, error):

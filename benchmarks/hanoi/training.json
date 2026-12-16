@@ -1,0 +1,29 @@
+{
+  "seed": 180,
+  "engine": "4.0.1",
+  "joint_examples": 7121,
+  "feedback_examples_per_phase": 30000,
+  "images": 1920,
+  "missed": 0,
+  "wrong_station_validation": 0,
+  "piece": {
+    "validation": 318,
+    "p50_p95_mm": [
+      1.725,
+      3.054
+    ]
+  },
+  "pad": {
+    "validation": 576,
+    "p50_p95_mm": [
+      1.901,
+      3.797
+    ]
+  },
+  "teacher_rejected": 79,
+  "decoder_p50_p95_mm": [
+    0.329,
+    0.797
+  ],
+  "seconds": 2.74
+}

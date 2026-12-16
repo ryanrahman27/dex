@@ -18,6 +18,19 @@ from .scene import CAMERAS, compile_scene
 def parser():
     root = argparse.ArgumentParser(prog="taku")
     commands = root.add_subparsers(dest="command", required=True)
+    from .hanoi_scene import PROFILES
+
+    hanoi = commands.add_parser("hanoi", help="Rebuild a tower across three stations")
+    hanoi.add_argument("--start", default="A", help="A station or an RGB board code")
+    hanoi.add_argument("--route", default="C", help="Ordered checkpoints, e.g. 'C B A'")
+    hanoi.add_argument("--seed", type=int, default=42)
+    hanoi.add_argument("--profile", choices=PROFILES, default="novel")
+    hanoi.add_argument("--controller", choices=("local", "openai"), default="local")
+    hanoi.add_argument("--model", default=DEFAULT_MODEL)
+    hanoi.add_argument("--goal", help="Paid natural language instruction with --controller openai")
+    hanoi.add_argument("--serve", action="store_true", help="Launch a local dashboard")
+    hanoi.add_argument("--port", type=int, default=8009)
+    hanoi.add_argument("--video", type=Path, help="Write an MP4 from a terminal mission")
     commands.add_parser(
         "inspect", help="Print the compiled workcell's joint, site and actuator maps"
     )
@@ -96,6 +109,11 @@ def parser():
 
 def main():
     args = parser().parse_args()
+    if args.command == "hanoi":
+        from .hanoi_app import run
+
+        run(args)
+        return
     if args.command == "grade":
         from .evaluation import grade_claims
 

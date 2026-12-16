@@ -1,0 +1,55 @@
+{
+  "first_seed": 132000,
+  "last_seed": 132047,
+  "profiles": [
+    "standard",
+    "slim",
+    "broad"
+  ],
+  "cases": [
+    "roundtrip",
+    "scramble"
+  ],
+  "original": {
+    "sha256": "33122c5ad20ec0ff1772c669f6233968ae36ebee4536b30aaeaf06a1c5de1355",
+    "episodes": 48,
+    "passed": 48,
+    "calls": 958,
+    "verified": 958,
+    "landings": 479,
+    "mean_landing_mm": 2.404,
+    "landing_p50_p95_max_mm": [
+      2.23,
+      4.608,
+      7.94
+    ]
+  },
+  "strip_filter": {
+    "sha256": "9354383e1872e1063913444843cbe334d8700d14fda3a8698e1fd6129185981f",
+    "episodes": 48,
+    "passed": 48,
+    "calls": 958,
+    "verified": 958,
+    "landings": 479,
+    "mean_landing_mm": 2.234,
+    "landing_p50_p95_max_mm": [
+      2.12,
+      4.142,
+      6.14
+    ]
+  },
+  "strip_filter_and_cem": {
+    "sha256": "3a260a6c59c62a50dbbf0c7fb2553934997e8fc885c1e96c47584ab3380e639a",
+    "episodes": 48,
+    "passed": 48,
+    "calls": 958,
+    "verified": 958,
+    "landings": 479,
+    "mean_landing_mm": 2.219,
+    "landing_p50_p95_max_mm": [
+      2.15,
+      4.005,
+      5.98
+    ]
+  }
+}

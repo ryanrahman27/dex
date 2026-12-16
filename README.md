@@ -24,6 +24,18 @@ Open [the local dashboard](http://127.0.0.1:8000). Select **Pick → Blue → Ex
 
 The dashboard, video export and RGB experiments need a working OpenGL context. State-based training and evaluation also work without a display. Local runs require no cloud credentials.
 
+### Tower of Hanoi
+
+[Watch the uncut transfer at 2×](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/hanoi.mp4) · [Prompts, training and limitations](docs/hanoi.md) · [Physical evaluation](benchmarks/hanoi/release.json)
+
+```sh
+uv run --locked taku hanoi --serve --port 8009
+```
+
+Open the [stacking dashboard](http://127.0.0.1:8009), select **Tour**, then **Start new scene**. The robot rebuilds the tower on C, then B, then A in one uninterrupted episode. A local planner reads the board from RGB after every transfer and chains height-conditioned lift and stack policies. **Reorder** splits the tower, changes the order of the pieces across the stations and rebuilds it. To enable paid natural-language goals, add `--controller openai --model gpt-6.3-astra`.
+
+The local planner and policies passed 180/180 randomized simulation missions on two held-out piece profiles, including 36 tours of 42 skill calls each. The workcell uses fixed colors, three known station regions and an independent simulator check at every handoff.
+
 ### Reactive pick and place
 
 [Watch two full-speed transfers](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/reactive-transfer.mp4) · [Training and evaluation](docs/reactive.md) · [Results and failure cases](benchmarks/README.md#reactive-transfers)

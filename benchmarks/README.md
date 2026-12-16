@@ -1,6 +1,10 @@
-# Sorting and recovery results
+# Manipulation results
 
 These are local MuJoCo 4.0.1 rollouts. The standard sorting runs use the browser runtime. Randomized trials invoke the same policy classes and actuator adapter in a separate fixture harness. An independent grader reads physical state. These results measure skills and exclude language-model decisions, API latency and billing.
+
+## Three-station assembly
+
+The [Hanoi evaluation](hanoi/release.json) contains 180 fresh missions with 2,243 transfers, each requiring a physically verified lift and placement. The local controller completed all 180 missions, including 36 uninterrupted tours of 42 skills. The 95th-percentile distance from the station center after landing was 4.21 mm. Each episode uses one of two held-out sets of bar dimensions, with randomized mass, friction, layout and appearance. See the [protocol and limits](../docs/hanoi.md), [training](hanoi/training.json), [reward search](hanoi/refinement.json) and [paired validation](hanoi/validation.json).
 
 ## Reactive transfers
 
