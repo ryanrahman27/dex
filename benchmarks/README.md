@@ -2,6 +2,10 @@
 
 These are local MuJoCo 4.0.1 rollouts. The standard sorting runs use the browser runtime. Randomized trials invoke the same policy classes and actuator adapter in a separate fixture harness. An independent grader reads physical state. These results measure skills and exclude language-model decisions, API latency and billing.
 
+## Switch assembly workshop
+
+The [release run](workshop/release.json) passed 120/120 missions and 1,200 physical skill checks across five tasks and two held-out part profiles. The longest mission removed three misplaced switches, parked them, reseated them in a different order and pressed the test button. Across 240 socket insertions the median landing error was 1.50 mm and 95% landed within 3.46 mm. These were locally scheduled missions. See the [protocol](../docs/workshop.md), [vision training](workshop/training.json), [reward search](workshop/refinement.json) and [development failures](workshop/validation.json).
+
 ## Three-station assembly
 
 The [Hanoi evaluation](hanoi/release.json) contains 180 fresh missions with 2,243 transfers, each requiring a physically verified lift and placement. The local controller completed all 180 missions, including 36 uninterrupted tours of 42 skills. The 95th-percentile distance from the station center after landing was 4.21 mm. Each episode uses one of two held-out sets of bar dimensions, with randomized mass, friction, layout and appearance. See the [protocol and limits](../docs/hanoi.md), [training](hanoi/training.json), [reward search](hanoi/refinement.json) and [paired validation](hanoi/validation.json).

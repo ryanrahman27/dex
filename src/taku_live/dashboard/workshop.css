@@ -1,0 +1,49 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:15px Inter,system-ui,sans-serif;color:#f0eee8;background:#111318;--border:#303439;--muted:#a8afb8;--accent:#ffaf71;--green:#8ce6bf}
+body{max-width:1530px;margin:auto;padding:0 4.3vw}
+header,footer,.title,.line,.legend,.telemetry,.presets,.key,#controls{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mono,#mode,.inset span,footer,#phase,output,#chip{font:12px ui-monospace,Consolas,monospace;letter-spacing:.075em;color:var(--muted)}
+header{height:70px;border-bottom:1px solid var(--border)}
+header div{letter-spacing:.13em} header div i{display:inline-block;height:14px;width:5px;border-radius:1px;background:#fb674f;transform:skew(-12deg);margin-right:3px}
+header i:nth-child(2){background:#ffbf54} header i:nth-child(3){background:#5887f7;margin-right:12px}
+#mode{color:var(--green);text-transform:uppercase}#mode::before{content:"● ";font-size:10px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:3.2vw;margin:26px 0 30px}
+h1,h2{font-weight:550;letter-spacing:-.04em;margin:0}
+h1{font-size:clamp(26px,2.4vw,38px)}h2{font-size:24px}
+.title{margin-bottom:16px}
+.movie{position:relative}.movie img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover;border-radius:14px;background:#262a2f}
+#chip{position:absolute;left:15px;top:14px;color:white;background:#101418da;padding:7px 10px;border-radius:6px;font-size:10px}
+.legend{height:53px;justify-content:flex-start;flex-wrap:wrap}
+#status{font-size:20px;font-weight:550;color:var(--green)}
+#phase{text-transform:uppercase}output{margin-left:auto}
+progress{display:block;height:6px;width:100%;accent-color:var(--green)}
+.telemetry{align-items:flex-start;justify-content:flex-start;gap:23px;margin-top:22px}
+.inset{width:118px;text-align:center;flex:none}
+.inset span{font-size:10px}
+#eye{display:block;aspect-ratio:1;width:100%;border-radius:9px;image-rendering:pixelated;margin-bottom:5px}
+.right{flex:1;min-width:0}
+#calls{display:flex;flex-wrap:wrap;gap:7px;font-size:14px;line-height:1.6;color:var(--muted);margin-top:12px}
+#calls span{font-size:12px;border:1px solid #373d43;padding:5px 9px;border-radius:5px;white-space:nowrap}
+#calls .passed{color:var(--green);background:#172621;border-color:#243c32}
+#calls .now{color:var(--accent);background:#33251e;border-color:#a77550}
+aside{padding:23px;background:#1b1e24;border:1px solid #31363c;border-radius:18px;align-self:start}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+[hidden]{display:none}
+.presets{gap:6px;margin:20px 0 4px}
+button,input,textarea,select{font:inherit;border:1px solid #41464f;background:#15181e;color:inherit;padding:11px;border-radius:8px;min-width:0}
+.presets button{flex:1;padding:9px 3px;font-size:13px}
+button{cursor:pointer}button:disabled{opacity:.45;cursor:default}button:hover:enabled,input:focus,textarea:focus{border-color:var(--accent)}
+label{font-size:13px;display:block;margin-top:16px}
+input,select,textarea{display:block;margin-top:7px;width:100%}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+#start,#goal{text-transform:uppercase;font:17px ui-monospace,monospace;letter-spacing:.32em}
+.panel{display:flex;justify-content:space-around;gap:8px;padding:11px;margin:16px 0 12px;background:#12161b;border-radius:11px}
+.panel span{width:31%;border:1px solid #48505b;border-radius:7px;font:bold 14px monospace;text-align:center;padding:10px;color:#c6cbd0}
+.panel .R{background:#ea614c;color:#441c1a}.panel .G{background:#f1b548;color:#392803}.panel .B{background:#608ee9;color:#0d2040}
+.key,p,small{font-size:12px;color:var(--muted);line-height:1.6}p{margin:12px 0 0}
+.key span:first-child{color:#ff9687}.key span:nth-child(2){color:#ffca64}.key span:nth-child(3){color:#8db4ff}
+#cost{float:right;color:var(--accent)}
+#controls{margin-top:20px}#run{flex:1;background:var(--accent);color:#22190f;font-weight:620}
+#error{color:#ff9b8e;font-size:13px;margin-top:6px}
+footer{border-top:1px solid var(--border);padding:17px 0}
+@media(max-width:930px){main{grid-template-columns:1fr}aside{grid-row:2}header .mono{display:none}.inset{width:90px}.telemetry{gap:12px}.mono,output,footer,#phase{font-size:10px}#status{font-size:16px}.legend{gap:5px}header{height:60px}}

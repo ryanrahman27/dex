@@ -1,8 +1,8 @@
 # Taku Live
 
-**Give an agent a robot with two learned skills. Change the task while the robot is working.**
+**Give an agent a robot with reusable skills. Assemble a console, rebuild a tower or sort moving trays.**
 
-Taku Live runs a simulated Dyna Taku in **MuJoCo 4.0.1**. Give the OpenAI API a task in plain language, use the manual controls, or hand the same dashboard to Skydive on a supported desktop. Each controller chooses one skill at a time. The robot handles motion and contact checks locally.
+Taku Live runs a simulated Dyna Taku in **MuJoCo 4.0.1**. Give the OpenAI API a task in plain language, use local controls, or hand the dashboard to Skydive on a supported desktop. The robot handles motion and contact checks locally.
 
 [![Taku Live sorting bench with live MuJoCo video and skill controls](docs/media/dashboard.png)](docs/media/sort-seed42.mp4)
 
@@ -23,6 +23,20 @@ uv run taku serve --seed 42
 Open [the local dashboard](http://127.0.0.1:8000). Select **Pick → Blue → Execute skill**. Wait for **Succeeded** and check the gripper. Select **Place → Left bin · Teal → Execute skill**. Try moving the same block to the other bin. **Cancel & hold** interrupts a skill without resetting the scene. Stop the server with Ctrl+C.
 
 The dashboard, video export and RGB experiments need a working OpenGL context. State-based training and evaluation also work without a display. Local runs require no cloud credentials.
+
+### Assembly workshop
+
+[![Taku carrying a red switch module from an open drawer toward a console](docs/media/workshop.png)](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/workshop.mp4)
+
+[Watch the workshop film](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/workshop.mp4) · [Skill dictionary, prompts and training](docs/workshop.md) · [Rollout log](benchmarks/workshop/release.json)
+
+```sh
+uv run --locked taku workshop --serve --port 8012
+```
+
+Open [Studio 03](http://127.0.0.1:8012) and select **Build** or **Rewire**, then **Run work order**. The robot grips the green drawer handle, retrieves the switch modules, seats their stems in the numbered sockets, closes the drawer and presses the spring-loaded test switch. Rewire starts with three misplaced modules and takes 15 skills.
+
+For language planning, run `uv run --locked taku workshop --serve --port 8013 --controller openai --model gpt-6.3-astra`. Open [the prompt-enabled workshop](http://127.0.0.1:8013). Each nonempty instruction makes one paid request. The model specifies the skill sequence. Local checks reject an invalid schedule before movement.
 
 ### Tower of Hanoi
 

@@ -1,0 +1,99 @@
+{
+  "first_pilot": {
+    "seed": 240000,
+    "weights": "012d31d82a5f3202bf0de48c404864a2835141524e5e0d7fef6cedede348e0d7",
+    "completed": 12,
+    "episodes": 36,
+    "failures": {
+      "FIXTURE_OCCLUDED": 20,
+      "SEAT_BLUE": 2,
+      "UNSTABLE": 2
+    },
+    "calls": 369,
+    "verified": 365,
+    "placements": 137,
+    "p50_p95_max_mm": [
+      1.672,
+      3.445,
+      4.348
+    ],
+    "failures_by_seed": {
+      "240000": "FIXTURE_OCCLUDED",
+      "240001": "FIXTURE_OCCLUDED",
+      "240002": "FIXTURE_OCCLUDED",
+      "240003": "FIXTURE_OCCLUDED",
+      "240004": "SEAT_BLUE",
+      "240005": "FIXTURE_OCCLUDED",
+      "240006": "UNSTABLE",
+      "240007": "FIXTURE_OCCLUDED",
+      "240008": "FIXTURE_OCCLUDED",
+      "240009": "FIXTURE_OCCLUDED",
+      "240010": "FIXTURE_OCCLUDED",
+      "240011": "FIXTURE_OCCLUDED",
+      "240012": "FIXTURE_OCCLUDED",
+      "240013": "FIXTURE_OCCLUDED",
+      "240014": "FIXTURE_OCCLUDED",
+      "240015": "FIXTURE_OCCLUDED",
+      "240016": "FIXTURE_OCCLUDED",
+      "240017": "UNSTABLE",
+      "240018": "FIXTURE_OCCLUDED",
+      "240019": "SEAT_BLUE",
+      "240020": "FIXTURE_OCCLUDED",
+      "240021": "FIXTURE_OCCLUDED",
+      "240022": "FIXTURE_OCCLUDED",
+      "240023": "FIXTURE_OCCLUDED"
+    }
+  },
+  "corrected": {
+    "seed": 240000,
+    "weights": "012d31d82a5f3202bf0de48c404864a2835141524e5e0d7fef6cedede348e0d7",
+    "completed": 36,
+    "episodes": 36,
+    "failures": {},
+    "calls": 384,
+    "verified": 384,
+    "placements": 144,
+    "p50_p95_max_mm": [
+      1.69,
+      3.458,
+      4.65
+    ],
+    "failures_by_seed": {}
+  },
+  "reward_tuned": {
+    "seed": 240000,
+    "weights": "f93b61a88d5c029ff1595b30483abf7639707174f9820bde6febcf2fd6bf36c1",
+    "completed": 35,
+    "episodes": 36,
+    "failures": {
+      "SEAT_BLUE": 1
+    },
+    "calls": 378,
+    "verified": 377,
+    "placements": 141,
+    "p50_p95_max_mm": [
+      1.737,
+      3.706,
+      4.301
+    ],
+    "failures_by_seed": {
+      "240010": "SEAT_BLUE"
+    }
+  },
+  "slower_descent": {
+    "seed": 240000,
+    "weights": "f93b61a88d5c029ff1595b30483abf7639707174f9820bde6febcf2fd6bf36c1",
+    "completed": 36,
+    "episodes": 36,
+    "failures": {},
+    "calls": 384,
+    "verified": 384,
+    "placements": 144,
+    "p50_p95_max_mm": [
+      1.662,
+      3.358,
+      4.357
+    ],
+    "failures_by_seed": {}
+  }
+}

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Studio 03 · Taku Live</title><link rel="stylesheet" href="/workshop.css"><script defer src="/workshop.js"></script></head>
+<body>
+<header><div><i></i><i></i><i></i><b>TAKU</b> LIVE</div><span class="mono">03 &nbsp; / &nbsp; ASSEMBLY WORKSHOP</span><span id="mode">Connecting</span></header>
+<main>
+<section>
+<div class="title"><h1>Switch console</h1><span id="clock" class="mono">MUJOCO 4</span></div>
+<div class="movie"><img id="scene" src="/view" alt="Simulated Taku arm, console and sliding parts drawer"><div id="chip">BENCH CAM</div></div>
+<div class="legend"><strong id="status" role="status">Ready</strong><span id="phase"></span><output id="count">0 verified</output></div>
+<progress max="1" value="0" aria-label="Verified actions"></progress>
+<div class="telemetry">
+<div class="inset"><img id="eye" src="/view?eye=true" alt="Latest 192 by 192 policy frame"><span>POLICY RGB</span></div>
+<div class="right"><div class="line mono"><span id="planner">SKILL SEQUENCE</span><span id="sequence"></span></div>
+<div id="calls">Choose a work order. The sequence appears here once the planner checks it.</div></div>
+</div>
+</section>
+<aside>
+<div class="line"><h2>Work order</h2><span class="mono">T / 03</span></div>
+<form id="form">
+<fieldset id="fields">
+<div class="presets"><button type="button" data-preset="---:RGB">Build</button><button type="button" data-preset="BGR:RGB">Swap</button><button type="button" data-preset="GBR:RGB">Rewire</button><button type="button" data-preset="RGB:---">Strip</button></div>
+<label id="language" hidden>Instruction <small id="cost">One paid request</small>
+<textarea id="prompt" maxlength="640" rows="3" placeholder="Install red, gold, blue in that order. Close the drawer and test."></textarea>
+<small>Nonempty instructions override the goal below.</small></label>
+<div class="pair"><label>Starting panel<input id="start" required maxlength="3" autocapitalize="characters"></label>
+<label>Goal<input id="goal" required maxlength="3" autocapitalize="characters"></label></div>
+<div class="panel" id="slots"></div>
+<div class="key"><span>R &nbsp;Red</span><span>G &nbsp;Gold</span><span>B &nbsp;Blue</span><span>– &nbsp;Empty</span></div>
+<p>Enter three socket positions in number order. Each color is available once.</p>
+<div class="pair"><label>Part set<select id="profile"></select></label>
+<label>Scene seed<input id="seed" type="number" min="0" max="2147483647" required></label></div>
+<label>Target speed<select id="speed"><option value="1">1× &nbsp; Real time</option><option value="2">2× &nbsp; Demo</option><option value="4">4× &nbsp; Fast</option></select></label>
+</fieldset>
+<div id="controls"><button id="run" disabled type="submit">Run work order &nbsp; ↗</button><button id="stop" type="button" disabled>Stop</button></div>
+<div id="error" role="alert"></div>
+</form>
+<p>Each run starts a new scene. The robot keeps the same parts and board through every step.</p>
+</aside>
+</main>
+<footer>TAKU LIVE &nbsp; · &nbsp; SIMULATION ONLY <span>25 HZ CONTROL &nbsp; / &nbsp; 1 KHZ PHYSICS</span></footer>
+</body></html>

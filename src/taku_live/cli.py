@@ -18,6 +18,20 @@ from .scene import CAMERAS, compile_scene
 def parser():
     root = argparse.ArgumentParser(prog="taku")
     commands = root.add_subparsers(dest="command", required=True)
+    from .workshop_language import ASTRA
+    from .workshop_scene import PROFILES as WORKSHOP_PROFILES
+
+    studio = commands.add_parser("workshop", help="Build, repair or dismantle an audio console")
+    studio.add_argument("--start", default="---", help="Initial sockets in order. Use R G B or -")
+    studio.add_argument("--goal", default="RGB", help="Desired three socket code, G means gold")
+    studio.add_argument("--profile", choices=WORKSHOP_PROFILES, default="alloy")
+    studio.add_argument("--seed", type=int, default=70)
+    studio.add_argument("--controller", choices=("local", "openai"), default="local")
+    studio.add_argument("--model", default=ASTRA)
+    studio.add_argument("--prompt", help="Natural language order with --controller openai")
+    studio.add_argument("--serve", action="store_true")
+    studio.add_argument("--port", type=int, default=8012)
+    studio.add_argument("--video", type=Path, help="Save the measured rollout as a movie")
     from .hanoi_scene import PROFILES
 
     hanoi = commands.add_parser("hanoi", help="Rebuild a tower across three stations")
@@ -109,6 +123,11 @@ def parser():
 
 def main():
     args = parser().parse_args()
+    if args.command == "workshop":
+        from .workshop_app import run
+
+        run(args)
+        return
     if args.command == "hanoi":
         from .hanoi_app import run
 
