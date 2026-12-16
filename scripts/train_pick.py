@@ -118,10 +118,24 @@ def fit_eyes(folder, device, stats):
     return weights
 
 
-def fit_joints(rng, stats):
+def fit_joints(rng, stats, *, place=False):
     w = World()
     points = rng.uniform([0.138, -0.352, 0.653], [0.282, -0.031, 0.767], (3000, 3))
-    poses = np.array([w.c.solve(x, w.home) for x in points])
+    if place:
+        points = rng.uniform([0.203, -0.379, 0.685], [0.365, -0.002, 0.762], (5000, 3))
+    poses = []
+    accepted = []
+    for x in points:
+        try:
+            poses.append(w.c.solve(x, w.home))
+            accepted.append(x)
+        except ValueError:
+            if not place:
+                raise
+    if place:
+        stats["outside_teacher_workspace"] = len(points) - len(accepted)
+    poses = np.array(poses)
+    points = np.array(accepted)
     decoder = ridge(basis((points - ORIGIN) / SPAN, QUARTIC), poses - w.home)
     joint = poses + rng.normal(0, 0.005, poses.shape)
     tip = []
@@ -132,6 +146,8 @@ def fit_joints(rng, stats):
     features = basis((joint - w.home) * 3, QUADRATIC)
     encoder = ridge(features, (np.array(tip) - ORIGIN) / SPAN)
     test = rng.uniform([0.143, -0.34, 0.66], [0.271, -0.04, 0.765], (350, 3))
+    if place:
+        test = rng.uniform([0.213, -0.366, 0.693], [0.345, -0.014, 0.753], (500, 3))
     residual = []
     for v, q in zip(test, w.home + basis((test - ORIGIN) / SPAN, QUARTIC) @ decoder):
         w.d.qpos[w.c.q] = q

@@ -1,0 +1,27 @@
+{
+  "engine": "4.0.1",
+  "backend": "adaptive",
+  "sha256": "15a7c9f169cd64885eafb00a8eeac5d327806f620b9538f9f4282cd6dd905b5b",
+  "workers": 1,
+  "retry": true,
+  "recovery_sha256": "73085bcfe3c1658f10b0d86a538cdb81b6772bd8e8c3769bc5dc857ae66e8774",
+  "elapsed_s": 8.69,
+  "trials": [
+    {
+      "seed": 82034,
+      "profile": "wide",
+      "case": "combined",
+      "target": "green",
+      "frames": 208,
+      "event_frame": 28,
+      "retry_frame": null,
+      "withdrawals": 1,
+      "status": "SUCCESS",
+      "wrist_updates": 153,
+      "held": "green",
+      "lift_mm": 76.72,
+      "error_mm": 1.89,
+      "success": true
+    }
+  ]
+}

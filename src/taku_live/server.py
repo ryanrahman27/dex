@@ -32,18 +32,19 @@ def jpeg(rgb):
     return output.getvalue()
 
 
-def preview_setup():
+def preview_setup(movable=False):
     """The preview process owns its own GL context and never drives physics."""
     global _preview
-    model = compile_scene()
+    model = compile_scene(movable=movable)
     renderer = mj.Renderer(model, height=540, width=960)
     _preview = (model, mj.MjData(model), renderer)
     atexit.register(renderer.close)
 
 
-def preview(views, qpos, stamp):
+def preview(views, qpos, stamp, mocap_pos):
     model, data, renderer = _preview
     data.qpos[:] = qpos
+    data.mocap_pos[:] = mocap_pos
     data.time = stamp
     mj.mj_forward(model, data)
     result = {}
@@ -107,7 +108,8 @@ class Frames:
         for camera, until in tuple(self.views.items()):
             if until < monotonic():
                 continue
-            qpos, stamp = rt.snapshot()
+            qpos, stamp, mocap_pos = rt.snapshot()
+            data.mocap_pos[:] = mocap_pos
             data.qpos[:] = qpos
             data.time = stamp
             mj.mj_forward(rt.world.m, data)
@@ -230,7 +232,10 @@ def serve(rt: Runtime, port=8000, developer=False, stop_event=None, control=None
         if rt.encoder:
             pool = stack.enter_context(
                 ProcessPoolExecutor(
-                    max_workers=1, mp_context=get_context("spawn"), initializer=preview_setup
+                    max_workers=1,
+                    mp_context=get_context("spawn"),
+                    initializer=preview_setup,
+                    initargs=(rt.moving_trays,),
                 )
             )
             stack.callback(rt.close)

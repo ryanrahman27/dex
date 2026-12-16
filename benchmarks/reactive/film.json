@@ -1,0 +1,54 @@
+[
+  {
+    "profile": "faceted",
+    "seed": 37000,
+    "case": "combined",
+    "steps": [
+      {
+        "target": "blue",
+        "tray": "left",
+        "push": 24,
+        "pick": "SUCCESS",
+        "pick_frames": 98,
+        "withdrawals": 1,
+        "retry": null,
+        "lift_mm": 80.07,
+        "held": "blue",
+        "slide_mm": 54.0,
+        "place": "SUCCESS",
+        "place_frames": 92,
+        "contained": true,
+        "retained": true,
+        "center_error_mm": 3.79,
+        "slot": 1,
+        "slot_error_mm": 18.16
+      }
+    ],
+    "success": true
+  },
+  {
+    "profile": "mixed",
+    "seed": 35001,
+    "case": "occupied",
+    "steps": [
+      {
+        "target": "red",
+        "tray": "right",
+        "pick": "SUCCESS",
+        "pick_frames": 64,
+        "withdrawals": 0,
+        "retry": null,
+        "lift_mm": 79.69,
+        "held": "red",
+        "place": "SUCCESS",
+        "place_frames": 87,
+        "contained": true,
+        "retained": true,
+        "center_error_mm": 2.42,
+        "slot": 1,
+        "slot_error_mm": 4.58
+      }
+    ],
+    "success": true
+  }
+]

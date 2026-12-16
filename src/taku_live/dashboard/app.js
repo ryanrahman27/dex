@@ -102,13 +102,14 @@ function paint(data) {
   $('context').textContent=visual?'Right arm · RGB + proprioception':'Right arm · Sim-state assisted';
   $('objects').hidden=visual;
   $('visualHint').hidden=!visual;
-  const adaptive=data.backend==='rgb-adaptive',direct=adaptive||data.backend==='rgb-direct',servo=direct||data.backend==='rgb-servo';
+  const reactive=data.backend==='rgb-reactive',adaptive=reactive||data.backend==='rgb-adaptive',direct=adaptive||data.backend==='rgb-direct',servo=direct||data.backend==='rgb-servo';
   $('latencyLabel').textContent=direct?'Policy time':'Encoder time';
   $('servoMetrics').hidden=$('servoView').hidden=!servo;
   $('source').textContent=servo?'Simulation only · 128 × 128 RGB and joint encoders · One command per 40 ms of simulation.':visual?'Simulation only · Skills use a calibrated overhead image and joint encoders.':'Simulation only · Object locations and contact states come from MuJoCo.';
   $('seed').textContent='SEED '+data.seed;
   if(adaptive) $('source').textContent='Simulation only · Picks use table and wrist RGB. Places use table RGB. One command every 40 ms.';
-  $('backend').textContent=({'rgb-adaptive':'DUAL RGB','rgb-direct':'RGB → JOINTS','rgb-servo':'RGB · CNN','rgb-mlp':'RGB · MLP','rgb-prior':'RGB · PRIOR',cem:'LEARNED · CEM'})[data.backend]||'CLASSICAL';
+  if(data.moving_trays) $('source').textContent='Simulation only · Each tray slides 54 mm during its first placement. The arm tracks it from RGB every 40 ms.';
+  $('backend').textContent=({'rgb-reactive':'REACTIVE','rgb-adaptive':'DUAL RGB','rgb-direct':'RGB → JOINTS','rgb-servo':'RGB · CNN','rgb-mlp':'RGB · MLP','rgb-prior':'RGB · PRIOR',cem:'LEARNED · CEM'})[data.backend]||'CLASSICAL';
   $('graspLabel').textContent=visual?'Skill camera':'Gripper';
   $('grasp').textContent=servo?'Policy RGB':visual?'Overhead':names[data.held]||'Empty';
   const skillEvent=data.events.findLast(e=>e.skill || e.status==='READY')||{status:'READY'};
@@ -117,7 +118,7 @@ function paint(data) {
   $('status').className=status;
   const current=a||skillEvent;
   if (servo) {
-    $('tracking').textContent=adaptive&&a?.skill==='pick'?title(a.tracking):direct&&a?'Direct control':title(a?.tracking||'ready');
+    $('tracking').textContent=reactive&&a||adaptive&&a?.skill==='pick'?title(a.tracking):direct&&a?'Direct control':title(a?.tracking||'ready');
     $('reads').textContent=String(current.frames||0);
     $('latency').textContent=current.inference_ms?current.inference_ms.toFixed(1)+' ms':'–';
   }

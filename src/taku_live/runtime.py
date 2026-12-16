@@ -20,6 +20,8 @@ from .sensors import Camera, drive_direct, drive_visual, gripper_width
 from .servo import SIZE as FRAME_SIZE
 from .servo import ServoMotion, ServoNet, servo_view
 from .sim import World
+from .transfer import ReactivePlace, TransferNet
+from .trays import SlidingWorld
 from .vision import SIZE, VisualMotion, load_visual
 
 BUNDLED = Path(__file__).with_name("checkpoints")
@@ -42,7 +44,7 @@ class Rejected(Exception):
 class Active:
     id: str
     request: Request
-    policy: Motion | VisualMotion | DirectMotion | AdaptivePick
+    policy: Motion | VisualMotion | DirectMotion | AdaptivePick | ReactivePlace
     ticks: int = 0
 
 
@@ -57,16 +59,32 @@ class Runtime:
         servo=False,
         direct=False,
         adaptive=False,
+        reactive=False,
+        moving_trays=False,
     ):
         self.lock = RLock()
-        self.world = world if world is not None else World(seed)
-        self.vision = vision or servo or direct or adaptive
-        self.direct = direct or adaptive
+        if moving_trays and (world is not None or not reactive):
+            raise ValueError("Moving trays require a reactive runtime with its own workcell")
+        self.world = (
+            world if world is not None else SlidingWorld(seed) if moving_trays else World(seed)
+        )
+        self.moving_trays = moving_trays
+        self.vision = vision or servo or direct or adaptive or reactive
+        self.direct = direct or adaptive or reactive
+        self.reactive = reactive
         self.adaptive = None
         self.encoder = None
         self.camera = None
         self.mode = "rgb-proprioception" if self.vision else "sim-state-assisted"
-        if adaptive:
+        if reactive:
+            if not checkpoints or direct or servo or adaptive:
+                raise ValueError("Select one reactive checkpoint")
+            folder = BUNDLED / "reactive" if checkpoints == BUNDLED else Path(checkpoints)
+            self.adaptive = AdaptiveNet()
+            self.encoder = TransferNet(folder / "transfer.npz")
+            self.params = {}
+            self.backend = "rgb-reactive"
+        elif adaptive:
             if not checkpoints or direct or servo:
                 raise ValueError("Select one adaptive pick checkpoint")
             folder = BUNDLED / "adaptive" if checkpoints == BUNDLED else Path(checkpoints)
@@ -170,8 +188,13 @@ class Runtime:
             else:
                 if self.adaptive and req.skill == "pick":
                     policy = AdaptivePick(
-                        self.adaptive, np.fromstring(COLORS[req.target], sep=" "), retry=True
+                        self.adaptive,
+                        np.fromstring(COLORS[req.target], sep=" "),
+                        retry=True,
+                        recovery=self.encoder if self.reactive else None,
                     )
+                elif self.reactive:
+                    policy = ReactivePlace(self.encoder, req.target)
                 elif self.direct:
                     policy = DirectMotion(req.skill, req.target, self.encoder)
                 elif self.encoder:
@@ -204,6 +227,12 @@ class Runtime:
                 extra.update(stop_score=a.policy.stop_score, gate=a.policy.gate)
                 if isinstance(a.policy, AdaptivePick):
                     extra["retry_frame"] = a.policy.retry_frame
+                    extra["withdrawals"] = a.policy.withdrawals
+                if isinstance(a.policy, ReactivePlace):
+                    extra["slot"] = a.policy.slot
+                    extra["adjustment_mm"] = round(a.policy.adjustment * 1000, 2)
+        if self.moving_trays and a.request.skill == "place" and a.ticks > 12:
+            self.world.stop(a.request.target)
         self.world.hold()
         self.active = None
         self.revision += 1
@@ -276,6 +305,8 @@ class Runtime:
                             "SUCCEEDED" if result == "SUCCESS" else "FAILED",
                             None if result == "SUCCESS" else result,
                         )
+                if self.moving_trays and self.active and a.request.skill == "place":
+                    self.world.advance(a.request.target, a.ticks)
                 a.ticks += 1
             self.world.step()
             self.steps += 1
@@ -289,6 +320,7 @@ class Runtime:
                 "seed": w.seed,
                 "sim_time": round(w.d.time, 3),
                 "backend": self.backend,
+                "moving_trays": self.moving_trays,
                 "mode": self.mode,
                 "engine": mj.mj_versionString(),
                 "revision": self.revision,
@@ -363,4 +395,5 @@ class Runtime:
 
     def snapshot(self):
         with self.lock:
-            return self.world.d.qpos.copy(), self.world.d.time
+            d = self.world.d
+            return d.qpos.copy(), d.time, d.mocap_pos.copy()

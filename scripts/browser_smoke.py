@@ -27,7 +27,7 @@ class TestPlanner:
         return Decision("pick", "green", goals)
 
 
-def exercise(stop, errors, channel, folder, vision, servo, direct, adaptive):
+def exercise(stop, errors, channel, folder, vision, servo, direct, adaptive, reactive):
     url = "http://127.0.0.1:8713"
     try:
         for _ in range(25):
@@ -90,8 +90,10 @@ def exercise(stop, errors, channel, folder, vision, servo, direct, adaptive):
             button("Start mission").click()
             expect(page.locator("#agentStatus")).to_have_text("Executing")
             if servo:
-                if adaptive:
-                    expect(page.locator("#backend")).to_have_text("DUAL RGB")
+                if adaptive or reactive:
+                    expect(page.locator("#backend")).to_have_text(
+                        "REACTIVE" if reactive else "DUAL RGB"
+                    )
                     expect(page.locator("#tracking")).to_have_text("Wrist")
                 else:
                     expect(page.locator("#tracking")).to_have_text(
@@ -128,9 +130,12 @@ if __name__ == "__main__":
     parser.add_argument("--servo", action="store_true")
     parser.add_argument("--direct", action="store_true")
     parser.add_argument("--adaptive", action="store_true")
+    parser.add_argument("--reactive", action="store_true")
     args = parser.parse_args()
     folder = Path(
-        "runs/browser-adaptive"
+        "runs/browser-reactive"
+        if args.reactive
+        else "runs/browser-adaptive"
         if args.adaptive
         else "runs/browser-direct"
         if args.direct
@@ -143,7 +148,14 @@ if __name__ == "__main__":
     folder.mkdir(exist_ok=True, parents=True)
     stop = threading.Event()
     errors = []
-    rt = Runtime(vision=args.vision, servo=args.servo, direct=args.direct, adaptive=args.adaptive)
+    rt = Runtime(
+        vision=args.vision,
+        servo=args.servo,
+        direct=args.direct,
+        adaptive=args.adaptive,
+        reactive=args.reactive,
+        moving_trays=args.reactive,
+    )
     control = Orchestrator(rt, planner=TestPlanner())
     worker = threading.Thread(
         target=exercise,
@@ -156,6 +168,7 @@ if __name__ == "__main__":
             bool(rt.encoder),
             args.direct,
             args.adaptive,
+            args.reactive,
         ),
     )
     worker.start()

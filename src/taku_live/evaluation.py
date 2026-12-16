@@ -8,6 +8,7 @@ import mujoco as mj
 from .runtime import BUNDLED, Rejected, Runtime
 from .scene import COLORS, TABLE
 from .sim import World
+from .trays import SlidingWorld
 
 
 def grade_claims(folder):
@@ -19,11 +20,13 @@ def grade_claims(folder):
     claims = folder / "claims.jsonl"
     if not claims.exists():
         return []
-    w = World()
+    w = SlidingWorld(info["seed"]) if info.get("moving_trays") else World()
     results = []
     for line in claims.read_text().splitlines():
         claim = json.loads(line)
         w.d.qpos[:] = claim["qpos"]
+        if w.m.nmocap:
+            w.d.mocap_pos[:] = claim["mocap_pos"]
         w.d.qvel[:] = claim["qvel"]
         mj.mj_forward(w.m, w.d)
         goals = claim["goals"]
@@ -109,8 +112,19 @@ def evaluate(
     servo=False,
     direct=False,
     adaptive=False,
+    reactive=False,
+    moving_trays=False,
 ):
-    rt = Runtime(start, checkpoints, vision=vision, servo=servo, direct=direct, adaptive=adaptive)
+    rt = Runtime(
+        start,
+        checkpoints,
+        vision=vision,
+        servo=servo,
+        direct=direct,
+        adaptive=adaptive,
+        reactive=reactive,
+        moving_trays=moving_trays,
+    )
     try:
         return evaluate_runtime(rt, start, count)
     finally:

@@ -21,7 +21,9 @@ def laboratory(profile):
         yield cell, renderer
 
 
-def trial(lab, net, seed, case="normal", *, baseline=False, record=None, retry=False):
+def trial(
+    lab, net, seed, case="normal", *, baseline=False, record=None, retry=False, recovery=None
+):
     cell, renderer = lab
     task = cell.reset(seed, novel=case in ("palette", "combined"))
     w = cell.w
@@ -32,7 +34,7 @@ def trial(lab, net, seed, case="normal", *, baseline=False, record=None, retry=F
     actor = (
         DirectMotion("pick", tuple(COLORS)[idx], net)
         if baseline
-        else AdaptivePick(net, task.goal, retry=retry)
+        else AdaptivePick(net, task.goal, retry=retry, recovery=recovery)
     )
     start = w.pos(name)
     if case == "combined":
@@ -50,7 +52,7 @@ def trial(lab, net, seed, case="normal", *, baseline=False, record=None, retry=F
                 event = tick
                 if case == "restart":
                     w.hold()
-                    actor = AdaptivePick(net, task.goal, retry=retry)
+                    actor = AdaptivePick(net, task.goal, retry=retry, recovery=recovery)
                 else:
                     speed = 0.78 if case == "combined" else 0.65
                     w.d.joint(name).qvel[1] = speed if start[1] < -0.19 else -speed
@@ -87,6 +89,7 @@ def trial(lab, net, seed, case="normal", *, baseline=False, record=None, retry=F
         "frames": tick + 1,
         "event_frame": event,
         **({"retry_frame": actor.retry_frame} if retry else {}),
+        **({"withdrawals": actor.withdrawals} if recovery else {}),
         "status": status or "TIMEOUT",
         "wrist_updates": wrist_updates,
         "held": held,

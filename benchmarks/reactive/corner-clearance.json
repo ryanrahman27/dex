@@ -1,0 +1,1262 @@
+{
+  "engine": "4.0.1",
+  "projection": "clearance",
+  "backend": "reactive",
+  "sha256": {
+    "pick": "15a7c9f169cd64885eafb00a8eeac5d327806f620b9538f9f4282cd6dd905b5b",
+    "recovery": "73085bcfe3c1658f10b0d86a538cdb81b6772bd8e8c3769bc5dc857ae66e8774",
+    "place": "73085bcfe3c1658f10b0d86a538cdb81b6772bd8e8c3769bc5dc857ae66e8774"
+  },
+  "workers": 3,
+  "elapsed_s": 54.14,
+  "trials": [
+    {
+      "profile": "slender",
+      "seed": 97000,
+      "case": "corner",
+      "steps": [
+        {
+          "target": "red",
+          "tray": "left",
+          "pick": "SUCCESS",
+          "pick_frames": 67,
+          "withdrawals": 0,
+          "retry": null,
+          "lift_mm": 79.67,
+          "held": "red",
+          "place": "SUCCESS",
+          "place_frames": 103,
+          "contained": true,
+          "retained": true,
+          "center_error_mm": 3.78,
+          "slot": 0,
+          "adjustment_mm": 14.0,
+          "slot_error_mm": 33.05
+        }
+      ],
+      "success": true
+    },
+    {
+      "profile": "slender",
+      "seed": 97001,
+      "case": "corner",
+      "steps": [
+        {
+          "target": "red",
+          "tray": "right",
+          "pick": "SUCCESS",
+          "pick_frames": 63,
+          "withdrawals": 0,
+          "retry": null,
+          "lift_mm": 79.96,
+          "held": "red",
+          "place": "SUCCESS",
+          "place_frames": 102,
+          "contained": true,
+          "retained": true,
+          "center_error_mm": 3.63,
+          "slot": 0,
+          "adjustment_mm": 14.0,
+          "slot_error_mm": 21.17
+        }
+      ],
+      "success": true
+    },
+    {
+      "profile": "slender",
+      "seed": 97002,
+      "case": "corner",
+      "steps": [
+        {
+          "target": "blue",
+          "tray": "left",
+          "pick": "SUCCESS",
+          "pick_frames": 69,
+          "withdrawals": 0,
+          "retry": null,
+          "lift_mm": 79.76,
+          "held": "blue",
+          "place": "SUCCESS",
+          "place_frames": 108,
+          "contained": true,
+          "retained": true,
+          "center_error_mm": 3.6,
+          "slot": 1,
+          "adjustment_mm": 0.0,
+          "slot_error_mm": 10.38
+        }
+      ],
+      "success": true
+    },
+    {
+      "profile": "slender",
+      "seed": 97003,
+      "case": "corner",
+      "steps": [
+        {
+          "target": "red",
+          "tray": "right",
+          "pick": "SUCCESS",
+          "pick_frames": 62,
+          "withdrawals": 0,
+          "retry": null,
+          "lift_mm": 79.82,
+          "held": "red",
+          "place": "SUCCESS",
+          "place_frames": 102,
+          "contained": true,
+          "retained": true,
+          "center_error_mm": 4.06,
+          "slot": 0,
+          "adjustment_mm": 14.0,
+          "slot_error_mm": 21.38
+        }
+      ],
+      "success": true
+    },
+    {
+      "profile": "slender",
+      "seed": 97004,
+      "case": "corner",
+      "steps": [
+        {
+          "target": "blue",
+          "tray": "left",
+          "pick": "SUCCESS",
+          "pick_frames": 61,
+          "withdrawals": 0,
+          "retry": null,
+          "lift_mm": 79.96,
+          "held": "blue",
+          "place": "SUCCESS",
+          "place_frames": 101,
+          "contained": true,
+          "retained": true,
+          "center_error_mm": 4.45,
+          "slot": 0,
+          "adjustment_mm": 14.0,
+          "slot_error_mm": 15.53
+        }
+      ],
+      "success": true
+    },
+    {
+      "profile": "slender",
+      "seed": 97005,
+      "case": "corner",
+      "steps": [
+        {
+          "target": "blue",
+          "tray": "right",
+          "pick": "SUCCESS",
+          "pick_frames": 85,
+          "withdrawals": 0,
+          "retry": null,
+          "lift_mm": 79.99,
+          "held": "blue",
+          "place": "SUCCESS",
+          "place_frames": 108,
+          "contained": true,
+          "retained": true,
+          "center_error_mm": 3.78,
+          "slot": 1,
+          "adjustment_mm": 0.0,
+          "slot_error_mm": 17.9
+        }
+      ],
+      "success": true
+    },
+    {
+      "profile": "slender",
+      "seed": 97006,
+      "case": "corner",
+      "steps": [
+        {
+          "target": "red",
+          "tray": "left",
+          "pick": "SUCCESS",
+          "pick_frames": 70,
+          "withdrawals": 0,
+          "retry": null,
+          "lift_mm": 80.2,
+          "held": "red",
+          "place": "SUCCESS",
+          "place_frames": 101,
+          "contained": true,
+          "retained": true,
+          "center_error_mm": 5.43,
+          "slot": 0,
+          "adjustment_mm": 12.0,
+          "slot_error_mm": 23.86
+        }
+      ],
+      "success": true
+    },
+    {
+      "profile": "slender",
+      "seed": 97007,
+      "case": "corner",
+      "steps": [
+        {
+          "target": "blue",
+          "tray": "right",
+          "pick": "SUCCESS",
+          "pick_frames": 80,
+          "withdrawals": 0,
+          "retry": null,
+          "lift_mm": 80.11,
+          "held": "blue",
+          "place": "SUCCESS",
+          "place_frames": 108,
+          "contained": true,
+          "retained": true,
+          "center_error_mm": 4.52,
+          "slot": 1,
+          "adjustment_mm": 0.0,
+          "slot_error_mm": 18.02
+        }
+      ],
+      "success": true
+    },
+    {
+      "profile": "slender",
+      "seed": 97008,
+      "case": "corner",
+      "steps": [
+        {
+          "target": "blue",
+          "tray": "left",
+          "pick": "SUCCESS",
+          "pick_frames": 78,
+          "withdrawals": 0,
+          "retry": null,
+          "lift_mm": 79.95,
+          "held": "blue",
+          "place": "SUCCESS",
+          "place_frames": 103,
+          "contained": true,
+          "retained": true,
+          "center_error_mm": 3.3,
+          "slot": 0,
+          "adjustment_mm": 14.0,
+          "slot_error_mm": 26.95
+        }
+      ],
+      "success": true
+    },
+    {
+      "profile": "slender",
+      "seed": 97009,
+      "case": "corner",
+      "steps": [
+        {
+          "target": "green",
+          "tray": "right",
+          "pick": "SUCCESS",
+          "pick_frames": 80,
+          "withdrawals": 0,
+          "retry": null,
+          "lift_mm": 79.84,
+          "held": "green",
+          "place": "SUCCESS",
+          "place_frames": 103,
+          "contained": true,
+          "retained": true,
+          "center_error_mm": 5.46,
+          "slot": 0,
+          "adjustment_mm": 12.0,
+          "slot_error_mm": 18.54
+        }
+      ],
+      "success": true
+    },
+    {
+      "profile": "slender",
+      "seed": 97010,
+      "case": "corner",
+      "steps": [
+        {
+          "target": "blue",
+          "tray": "left",
+          "pick": "SUCCESS",
+          "pick_frames": 61,
+          "withdrawals": 0,
+          "retry": null,
+          "lift_mm": 79.7,
+          "held": "blue",
+          "place": "SUCCESS",
+          "place_frames": 102,
+          "contained": true,
+          "retained": true,
+          "center_error_mm": 4.89,
+          "slot": 0,
+          "adjustment_mm": 12.0,
+          "slot_error_mm": 19.57
+        }
+      ],
+      "success": true
+    },
+    {
+      "profile": "slender",
+      "seed": 97011,
+      "case": "corner",
+      "steps": [
+        {
+          "target": "green",
+          "tray": "right",
+          "pick": "SUCCESS",
+          "pick_frames": 84,
+          "withdrawals": 0,
+          "retry": null,
+          "lift_mm": 79.54,
+          "held": "green",
+          "place": "SUCCESS",
+          "place_frames": 107,
+          "contained": true,
+          "retained": true,
+          "center_error_mm": 6.11,
+          "slot": 1,
+          "adjustment_mm": 0.0,
+          "slot_error_mm": 16.4
+        }
+      ],
+      "success": true
+    },
+    {
+      "profile": "slender",
+      "seed": 97012,
+      "case": "corner",
+      "steps": [
+        {
+          "target": "blue",
+          "tray": "left",
+          "pick": "SUCCESS",
+          "pick_frames": 92,
+          "withdrawals": 0,
+          "retry": null,
+          "lift_mm": 79.88,
+          "held": "blue",
+          "place": "SUCCESS",
+          "place_frames": 108,
+          "contained": true,
+          "retained": true,
+          "center_error_mm": 4.1,
+          "slot": 1,
+          "adjustment_mm": 0.0,
+          "slot_error_mm": 16.29
+        }
+      ],
+      "success": true
+    },
+    {
+      "profile": "slender",
+      "seed": 97013,
+      "case": "corner",
+      "steps": [
+        {
+          "target": "blue",
+          "tray": "right",
+          "pick": "SUCCESS",
+          "pick_frames": 76,
+          "withdrawals": 0,
+          "retry": null,
+          "lift_mm": 79.75,
+          "held": "blue",
+          "place": "SUCCESS",
+          "place_frames": 103,
+          "contained": true,
+          "retained": true,
+          "center_error_mm": 3.89,
+          "slot": 0,
+          "adjustment_mm": 14.0,
+          "slot_error_mm": 18.27
+        }
+      ],
+      "success": true
+    },
+    {
+      "profile": "slender",
+      "seed": 97014,
+      "case": "corner",
+      "steps": [
+        {
+          "target": "blue",
+          "tray": "left",
+          "pick": "SUCCESS",
+          "pick_frames": 88,
+          "withdrawals": 0,
+          "retry": null,
+          "lift_mm": 80.07,
+          "held": "blue",
+          "place": "SUCCESS",
+          "place_frames": 102,
+          "contained": true,
+          "retained": true,
+          "center_error_mm": 6.9,
+          "slot": 0,
+          "adjustment_mm": 10.0,
+          "slot_error_mm": 20.19
+        }
+      ],
+      "success": true
+    },
+    {
+      "profile": "slender",
+      "seed": 97015,
+      "case": "corner",
+      "steps": [
+        {
+          "target": "blue",
+          "tray": "right",
+          "pick": "SUCCESS",
+          "pick_frames": 76,
+          "withdrawals": 0,
+          "retry": null,
+          "lift_mm": 79.95,
+          "held": "blue",
+          "place": "SUCCESS",
+          "place_frames": 108,
+          "contained": true,
+          "retained": true,
+          "center_error_mm": 5.5,
+          "slot": 1,
+          "adjustment_mm": 0.0,
+          "slot_error_mm": 15.34
+        }
+      ],
+      "success": true
+    },
+    {
+      "profile": "wide",
+      "seed": 97000,
+      "case": "corner",
+      "steps": [
+        {
+          "target": "red",
+          "tray": "left",
+          "pick": "SUCCESS",
+          "pick_frames": 70,
+          "withdrawals": 0,
+          "retry": null,
+          "lift_mm": 79.82,
+          "held": "red",
+          "place": "SUCCESS",
+          "place_frames": 102,
+          "contained": true,
+          "retained": true,
+          "center_error_mm": 3.78,
+          "slot": 0,
+          "adjustment_mm": 14.0,
+          "slot_error_mm": 23.95
+        }
+      ],
+      "success": true
+    },
+    {
+      "profile": "wide",
+      "seed": 97001,
+      "case": "corner",
+      "steps": [
+        {
+          "target": "red",
+          "tray": "right",
+          "pick": "SUCCESS",
+          "pick_frames": 65,
+          "withdrawals": 0,
+          "retry": null,
+          "lift_mm": 79.88,
+          "held": "red",
+          "place": "SUCCESS",
+          "place_frames": 102,
+          "contained": true,
+          "retained": true,
+          "center_error_mm": 3.63,
+          "slot": 0,
+          "adjustment_mm": 14.0,
+          "slot_error_mm": 12.6
+        }
+      ],
+      "success": true
+    },
+    {
+      "profile": "wide",
+      "seed": 97002,
+      "case": "corner",
+      "steps": [
+        {
+          "target": "blue",
+          "tray": "left",
+          "pick": "SUCCESS",
+          "pick_frames": 71,
+          "withdrawals": 0,
+          "retry": null,
+          "lift_mm": 79.78,
+          "held": "blue",
+          "place": "SUCCESS",
+          "place_frames": 108,
+          "contained": true,
+          "retained": true,
+          "center_error_mm": 3.6,
+          "slot": 1,
+          "adjustment_mm": 0.0,
+          "slot_error_mm": 12.51
+        }
+      ],
+      "success": true
+    },
+    {
+      "profile": "wide",
+      "seed": 97003,
+      "case": "corner",
+      "steps": [
+        {
+          "target": "red",
+          "tray": "right",
+          "pick": "SUCCESS",
+          "pick_frames": 64,
+          "withdrawals": 0,
+          "retry": null,
+          "lift_mm": 79.94,
+          "held": "red",
+          "place": "SUCCESS",
+          "place_frames": 102,
+          "contained": true,
+          "retained": true,
+          "center_error_mm": 4.06,
+          "slot": 0,
+          "adjustment_mm": 14.0,
+          "slot_error_mm": 13.15
+        }
+      ],
+      "success": true
+    },
+    {
+      "profile": "wide",
+      "seed": 97004,
+      "case": "corner",
+      "steps": [
+        {
+          "target": "blue",
+          "tray": "left",
+          "pick": "SUCCESS",
+          "pick_frames": 62,
+          "withdrawals": 0,
+          "retry": null,
+          "lift_mm": 79.94,
+          "held": "blue",
+          "place": "SUCCESS",
+          "place_frames": 102,
+          "contained": true,
+          "retained": true,
+          "center_error_mm": 4.45,
+          "slot": 0,
+          "adjustment_mm": 14.0,
+          "slot_error_mm": 18.66
+        }
+      ],
+      "success": true
+    },
+    {
+      "profile": "wide",
+      "seed": 97005,
+      "case": "corner",
+      "steps": [
+        {
+          "target": "blue",
+          "tray": "right",
+          "pick": "SUCCESS",
+          "pick_frames": 86,
+          "withdrawals": 0,
+          "retry": null,
+          "lift_mm": 79.94,
+          "held": "blue",
+          "place": "SUCCESS",
+          "place_frames": 108,
+          "contained": true,
+          "retained": true,
+          "center_error_mm": 3.78,
+          "slot": 1,
+          "adjustment_mm": 0.0,
+          "slot_error_mm": 20.0
+        }
+      ],
+      "success": true
+    },
+    {
+      "profile": "wide",
+      "seed": 97006,
+      "case": "corner",
+      "steps": [
+        {
+          "target": "red",
+          "tray": "left",
+          "pick": "SUCCESS",
+          "pick_frames": 71,
+          "withdrawals": 0,
+          "retry": null,
+          "lift_mm": 80.04,
+          "held": "red",
+          "place": "SUCCESS",
+          "place_frames": 101,
+          "contained": true,
+          "retained": true,
+          "center_error_mm": 5.43,
+          "slot": 0,
+          "adjustment_mm": 12.0,
+          "slot_error_mm": 17.53
+        }
+      ],
+      "success": true
+    },
+    {
+      "profile": "wide",
+      "seed": 97007,
+      "case": "corner",
+      "steps": [
+        {
+          "target": "blue",
+          "tray": "right",
+          "pick": "SUCCESS",
+          "pick_frames": 81,
+          "withdrawals": 0,
+          "retry": null,
+          "lift_mm": 80.12,
+          "held": "blue",
+          "place": "SUCCESS",
+          "place_frames": 108,
+          "contained": true,
+          "retained": true,
+          "center_error_mm": 4.52,
+          "slot": 1,
+          "adjustment_mm": 0.0,
+          "slot_error_mm": 20.34
+        }
+      ],
+      "success": true
+    },
+    {
+      "profile": "wide",
+      "seed": 97008,
+      "case": "corner",
+      "steps": [
+        {
+          "target": "blue",
+          "tray": "left",
+          "pick": "SUCCESS",
+          "pick_frames": 79,
+          "withdrawals": 0,
+          "retry": null,
+          "lift_mm": 79.84,
+          "held": "blue",
+          "place": "SUCCESS",
+          "place_frames": 103,
+          "contained": true,
+          "retained": true,
+          "center_error_mm": 3.3,
+          "slot": 0,
+          "adjustment_mm": 14.0,
+          "slot_error_mm": 30.34
+        }
+      ],
+      "success": true
+    },
+    {
+      "profile": "wide",
+      "seed": 97009,
+      "case": "corner",
+      "steps": [
+        {
+          "target": "green",
+          "tray": "right",
+          "pick": "SUCCESS",
+          "pick_frames": 82,
+          "withdrawals": 0,
+          "retry": null,
+          "lift_mm": 79.63,
+          "held": "green",
+          "place": "SUCCESS",
+          "place_frames": 103,
+          "contained": true,
+          "retained": true,
+          "center_error_mm": 5.46,
+          "slot": 0,
+          "adjustment_mm": 12.0,
+          "slot_error_mm": 24.66
+        }
+      ],
+      "success": true
+    },
+    {
+      "profile": "wide",
+      "seed": 97010,
+      "case": "corner",
+      "steps": [
+        {
+          "target": "blue",
+          "tray": "left",
+          "pick": "SUCCESS",
+          "pick_frames": 62,
+          "withdrawals": 0,
+          "retry": null,
+          "lift_mm": 79.59,
+          "held": "blue",
+          "place": "SUCCESS",
+          "place_frames": 103,
+          "contained": true,
+          "retained": true,
+          "center_error_mm": 4.89,
+          "slot": 0,
+          "adjustment_mm": 12.0,
+          "slot_error_mm": 22.56
+        }
+      ],
+      "success": true
+    },
+    {
+      "profile": "wide",
+      "seed": 97011,
+      "case": "corner",
+      "steps": [
+        {
+          "target": "green",
+          "tray": "right",
+          "pick": "SUCCESS",
+          "pick_frames": 87,
+          "withdrawals": 0,
+          "retry": null,
+          "lift_mm": 79.36,
+          "held": "green",
+          "place": "SUCCESS",
+          "place_frames": 108,
+          "contained": true,
+          "retained": true,
+          "center_error_mm": 6.11,
+          "slot": 1,
+          "adjustment_mm": 0.0,
+          "slot_error_mm": 19.97
+        }
+      ],
+      "success": true
+    },
+    {
+      "profile": "wide",
+      "seed": 97012,
+      "case": "corner",
+      "steps": [
+        {
+          "target": "blue",
+          "tray": "left",
+          "pick": "SUCCESS",
+          "pick_frames": 92,
+          "withdrawals": 0,
+          "retry": null,
+          "lift_mm": 79.98,
+          "held": "blue",
+          "place": "SUCCESS",
+          "place_frames": 107,
+          "contained": true,
+          "retained": true,
+          "center_error_mm": 4.1,
+          "slot": 1,
+          "adjustment_mm": 0.0,
+          "slot_error_mm": 18.18
+        }
+      ],
+      "success": true
+    },
+    {
+      "profile": "wide",
+      "seed": 97013,
+      "case": "corner",
+      "steps": [
+        {
+          "target": "blue",
+          "tray": "right",
+          "pick": "SUCCESS",
+          "pick_frames": 78,
+          "withdrawals": 0,
+          "retry": null,
+          "lift_mm": 79.79,
+          "held": "blue",
+          "place": "SUCCESS",
+          "place_frames": 103,
+          "contained": true,
+          "retained": true,
+          "center_error_mm": 3.89,
+          "slot": 0,
+          "adjustment_mm": 14.0,
+          "slot_error_mm": 21.07
+        }
+      ],
+      "success": true
+    },
+    {
+      "profile": "wide",
+      "seed": 97014,
+      "case": "corner",
+      "steps": [
+        {
+          "target": "blue",
+          "tray": "left",
+          "pick": "SUCCESS",
+          "pick_frames": 90,
+          "withdrawals": 0,
+          "retry": null,
+          "lift_mm": 79.97,
+          "held": "blue",
+          "place": "SUCCESS",
+          "place_frames": 103,
+          "contained": true,
+          "retained": true,
+          "center_error_mm": 6.9,
+          "slot": 0,
+          "adjustment_mm": 10.0,
+          "slot_error_mm": 23.36
+        }
+      ],
+      "success": true
+    },
+    {
+      "profile": "wide",
+      "seed": 97015,
+      "case": "corner",
+      "steps": [
+        {
+          "target": "blue",
+          "tray": "right",
+          "pick": "SUCCESS",
+          "pick_frames": 76,
+          "withdrawals": 0,
+          "retry": null,
+          "lift_mm": 79.97,
+          "held": "blue",
+          "place": "SUCCESS",
+          "place_frames": 108,
+          "contained": true,
+          "retained": true,
+          "center_error_mm": 5.5,
+          "slot": 1,
+          "adjustment_mm": 0.0,
+          "slot_error_mm": 17.37
+        }
+      ],
+      "success": true
+    },
+    {
+      "profile": "faceted",
+      "seed": 97000,
+      "case": "corner",
+      "steps": [
+        {
+          "target": "red",
+          "tray": "left",
+          "pick": "SUCCESS",
+          "pick_frames": 68,
+          "withdrawals": 0,
+          "retry": null,
+          "lift_mm": 79.72,
+          "held": "red",
+          "place": "SUCCESS",
+          "place_frames": 102,
+          "contained": true,
+          "retained": true,
+          "center_error_mm": 3.78,
+          "slot": 0,
+          "adjustment_mm": 14.0,
+          "slot_error_mm": 29.69
+        }
+      ],
+      "success": true
+    },
+    {
+      "profile": "faceted",
+      "seed": 97001,
+      "case": "corner",
+      "steps": [
+        {
+          "target": "red",
+          "tray": "right",
+          "pick": "SUCCESS",
+          "pick_frames": 64,
+          "withdrawals": 0,
+          "retry": null,
+          "lift_mm": 79.88,
+          "held": "red",
+          "place": "SUCCESS",
+          "place_frames": 102,
+          "contained": true,
+          "retained": true,
+          "center_error_mm": 3.63,
+          "slot": 0,
+          "adjustment_mm": 14.0,
+          "slot_error_mm": 18.68
+        }
+      ],
+      "success": true
+    },
+    {
+      "profile": "faceted",
+      "seed": 97002,
+      "case": "corner",
+      "steps": [
+        {
+          "target": "blue",
+          "tray": "left",
+          "pick": "SUCCESS",
+          "pick_frames": 71,
+          "withdrawals": 0,
+          "retry": null,
+          "lift_mm": 79.73,
+          "held": "blue",
+          "place": "SUCCESS",
+          "place_frames": 108,
+          "contained": true,
+          "retained": true,
+          "center_error_mm": 3.6,
+          "slot": 1,
+          "adjustment_mm": 0.0,
+          "slot_error_mm": 13.67
+        }
+      ],
+      "success": true
+    },
+    {
+      "profile": "faceted",
+      "seed": 97003,
+      "case": "corner",
+      "steps": [
+        {
+          "target": "red",
+          "tray": "right",
+          "pick": "SUCCESS",
+          "pick_frames": 62,
+          "withdrawals": 0,
+          "retry": null,
+          "lift_mm": 79.6,
+          "held": "red",
+          "place": "SUCCESS",
+          "place_frames": 102,
+          "contained": true,
+          "retained": true,
+          "center_error_mm": 4.06,
+          "slot": 0,
+          "adjustment_mm": 14.0,
+          "slot_error_mm": 18.94
+        }
+      ],
+      "success": true
+    },
+    {
+      "profile": "faceted",
+      "seed": 97004,
+      "case": "corner",
+      "steps": [
+        {
+          "target": "blue",
+          "tray": "left",
+          "pick": "SUCCESS",
+          "pick_frames": 62,
+          "withdrawals": 0,
+          "retry": null,
+          "lift_mm": 79.93,
+          "held": "blue",
+          "place": "SUCCESS",
+          "place_frames": 101,
+          "contained": true,
+          "retained": true,
+          "center_error_mm": 4.45,
+          "slot": 0,
+          "adjustment_mm": 14.0,
+          "slot_error_mm": 19.3
+        }
+      ],
+      "success": true
+    },
+    {
+      "profile": "faceted",
+      "seed": 97005,
+      "case": "corner",
+      "steps": [
+        {
+          "target": "blue",
+          "tray": "right",
+          "pick": "SUCCESS",
+          "pick_frames": 86,
+          "withdrawals": 0,
+          "retry": null,
+          "lift_mm": 79.89,
+          "held": "blue",
+          "place": "SUCCESS",
+          "place_frames": 108,
+          "contained": true,
+          "retained": true,
+          "center_error_mm": 3.78,
+          "slot": 1,
+          "adjustment_mm": 0.0,
+          "slot_error_mm": 20.86
+        }
+      ],
+      "success": true
+    },
+    {
+      "profile": "faceted",
+      "seed": 97006,
+      "case": "corner",
+      "steps": [
+        {
+          "target": "red",
+          "tray": "left",
+          "pick": "SUCCESS",
+          "pick_frames": 70,
+          "withdrawals": 0,
+          "retry": null,
+          "lift_mm": 80.01,
+          "held": "red",
+          "place": "SUCCESS",
+          "place_frames": 101,
+          "contained": true,
+          "retained": true,
+          "center_error_mm": 5.43,
+          "slot": 0,
+          "adjustment_mm": 12.0,
+          "slot_error_mm": 24.78
+        }
+      ],
+      "success": true
+    },
+    {
+      "profile": "faceted",
+      "seed": 97007,
+      "case": "corner",
+      "steps": [
+        {
+          "target": "blue",
+          "tray": "right",
+          "pick": "SUCCESS",
+          "pick_frames": 81,
+          "withdrawals": 0,
+          "retry": null,
+          "lift_mm": 80.13,
+          "held": "blue",
+          "place": "SUCCESS",
+          "place_frames": 108,
+          "contained": true,
+          "retained": true,
+          "center_error_mm": 4.52,
+          "slot": 1,
+          "adjustment_mm": 0.0,
+          "slot_error_mm": 20.94
+        }
+      ],
+      "success": true
+    },
+    {
+      "profile": "faceted",
+      "seed": 97008,
+      "case": "corner",
+      "steps": [
+        {
+          "target": "blue",
+          "tray": "left",
+          "pick": "SUCCESS",
+          "pick_frames": 79,
+          "withdrawals": 0,
+          "retry": null,
+          "lift_mm": 79.76,
+          "held": "blue",
+          "place": "SUCCESS",
+          "place_frames": 102,
+          "contained": true,
+          "retained": true,
+          "center_error_mm": 3.3,
+          "slot": 0,
+          "adjustment_mm": 14.0,
+          "slot_error_mm": 31.7
+        }
+      ],
+      "success": true
+    },
+    {
+      "profile": "faceted",
+      "seed": 97009,
+      "case": "corner",
+      "steps": [
+        {
+          "target": "green",
+          "tray": "right",
+          "pick": "SUCCESS",
+          "pick_frames": 81,
+          "withdrawals": 0,
+          "retry": null,
+          "lift_mm": 79.79,
+          "held": "green",
+          "place": "SUCCESS",
+          "place_frames": 102,
+          "contained": true,
+          "retained": true,
+          "center_error_mm": 5.46,
+          "slot": 0,
+          "adjustment_mm": 12.0,
+          "slot_error_mm": 19.68
+        }
+      ],
+      "success": true
+    },
+    {
+      "profile": "faceted",
+      "seed": 97010,
+      "case": "corner",
+      "steps": [
+        {
+          "target": "blue",
+          "tray": "left",
+          "pick": "SUCCESS",
+          "pick_frames": 62,
+          "withdrawals": 0,
+          "retry": null,
+          "lift_mm": 79.64,
+          "held": "blue",
+          "place": "SUCCESS",
+          "place_frames": 102,
+          "contained": true,
+          "retained": true,
+          "center_error_mm": 4.89,
+          "slot": 0,
+          "adjustment_mm": 12.0,
+          "slot_error_mm": 23.13
+        }
+      ],
+      "success": true
+    },
+    {
+      "profile": "faceted",
+      "seed": 97011,
+      "case": "corner",
+      "steps": [
+        {
+          "target": "green",
+          "tray": "right",
+          "pick": "SUCCESS",
+          "pick_frames": 85,
+          "withdrawals": 0,
+          "retry": null,
+          "lift_mm": 79.64,
+          "held": "green",
+          "place": "SUCCESS",
+          "place_frames": 107,
+          "contained": true,
+          "retained": true,
+          "center_error_mm": 6.11,
+          "slot": 1,
+          "adjustment_mm": 0.0,
+          "slot_error_mm": 16.79
+        }
+      ],
+      "success": true
+    },
+    {
+      "profile": "faceted",
+      "seed": 97012,
+      "case": "corner",
+      "steps": [
+        {
+          "target": "blue",
+          "tray": "left",
+          "pick": "SUCCESS",
+          "pick_frames": 92,
+          "withdrawals": 0,
+          "retry": null,
+          "lift_mm": 79.87,
+          "held": "blue",
+          "place": "SUCCESS",
+          "place_frames": 107,
+          "contained": true,
+          "retained": true,
+          "center_error_mm": 4.1,
+          "slot": 1,
+          "adjustment_mm": 0.0,
+          "slot_error_mm": 18.94
+        }
+      ],
+      "success": true
+    },
+    {
+      "profile": "faceted",
+      "seed": 97013,
+      "case": "corner",
+      "steps": [
+        {
+          "target": "blue",
+          "tray": "right",
+          "pick": "SUCCESS",
+          "pick_frames": 77,
+          "withdrawals": 0,
+          "retry": null,
+          "lift_mm": 79.68,
+          "held": "blue",
+          "place": "SUCCESS",
+          "place_frames": 102,
+          "contained": true,
+          "retained": true,
+          "center_error_mm": 3.89,
+          "slot": 0,
+          "adjustment_mm": 14.0,
+          "slot_error_mm": 21.29
+        }
+      ],
+      "success": true
+    },
+    {
+      "profile": "faceted",
+      "seed": 97014,
+      "case": "corner",
+      "steps": [
+        {
+          "target": "blue",
+          "tray": "left",
+          "pick": "SUCCESS",
+          "pick_frames": 89,
+          "withdrawals": 0,
+          "retry": null,
+          "lift_mm": 79.88,
+          "held": "blue",
+          "place": "SUCCESS",
+          "place_frames": 102,
+          "contained": true,
+          "retained": true,
+          "center_error_mm": 6.9,
+          "slot": 0,
+          "adjustment_mm": 10.0,
+          "slot_error_mm": 24.0
+        }
+      ],
+      "success": true
+    },
+    {
+      "profile": "faceted",
+      "seed": 97015,
+      "case": "corner",
+      "steps": [
+        {
+          "target": "blue",
+          "tray": "right",
+          "pick": "SUCCESS",
+          "pick_frames": 76,
+          "withdrawals": 0,
+          "retry": null,
+          "lift_mm": 79.98,
+          "held": "blue",
+          "place": "SUCCESS",
+          "place_frames": 108,
+          "contained": true,
+          "retained": true,
+          "center_error_mm": 5.5,
+          "slot": 1,
+          "adjustment_mm": 0.0,
+          "slot_error_mm": 18.05
+        }
+      ],
+      "success": true
+    }
+  ]
+}

@@ -28,6 +28,7 @@ class Recorder:
             "mode": rt.mode,
             "engine": mj.mj_versionString(),
             "backend": rt.backend,
+            "moving_trays": rt.moving_trays,
             "hz": 25,
             "parameters": {k: v.tolist() for k, v in rt.params.items()},
             "actuators": [w.m.actuator(i).name for i in range(w.m.nu)],
@@ -62,6 +63,7 @@ class Recorder:
             "sim_time": event["sim_time"],
             "goals": event["goals"],
             "qpos": data.qpos.tolist(),
+            **({"mocap_pos": data.mocap_pos.tolist()} if data.mocap_pos.size else {}),
             "qvel": data.qvel.tolist(),
         }
         with (self.folder / "claims.jsonl").open("a", encoding="utf8") as output:
@@ -73,6 +75,7 @@ class Recorder:
             "sim_time": w.d.time,
             "wall_ns": monotonic_ns(),
             "qpos": w.d.qpos.tolist(),
+            **({"mocap_pos": w.d.mocap_pos.tolist()} if w.m.nmocap else {}),
             "qvel": w.d.qvel.tolist(),
             "tip": w.tip.tolist(),
             "held": w.held,
@@ -94,7 +97,13 @@ class Recorder:
             if rt.direct:
                 state["servo"].update(gate=a.policy.gate, stop_score=a.policy.stop_score)
                 if rt.adaptive and a.request.skill == "pick":
-                    state["servo"].update(retry_frame=a.policy.retry_frame)
+                    state["servo"].update(
+                        retry_frame=a.policy.retry_frame, withdrawals=a.policy.withdrawals
+                    )
+                if rt.reactive and a.request.skill == "place":
+                    state["servo"].update(
+                        slot=a.policy.slot, adjustment_mm=round(a.policy.adjustment * 1000, 2)
+                    )
         self.frames.write(json.dumps(state, separators=(",", ":")) + "\n")
 
     def close(self):
@@ -105,7 +114,7 @@ class Recorder:
 def replay(folder, camera="overview", width=960, height=540):
     folder = Path(folder)
     metadata = json.loads((folder / "episode.json").read_text())
-    model = compile_scene()
+    model = compile_scene(movable=metadata.get("moving_trays", False))
     data = mj.MjData(model)
     if metadata["engine"] != mj.mj_versionString() or metadata["scene"] != "sort_table":
         raise ValueError("Replay scene or engine version mismatch")
@@ -130,6 +139,8 @@ def replay(folder, camera="overview", width=960, height=540):
             for line in trace:
                 frame = json.loads(line)
                 data.qpos[:] = frame["qpos"]
+                if model.nmocap:
+                    data.mocap_pos[:] = frame["mocap_pos"]
                 data.time = frame["sim_time"]
                 mj.mj_forward(model, data)
                 if camera == "servo":

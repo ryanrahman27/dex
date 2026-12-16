@@ -31,6 +31,11 @@ def parser():
         backend = sub.add_mutually_exclusive_group()
         backend.add_argument("--classical", action="store_true")
         backend.add_argument(
+            "--reactive",
+            action="store_true",
+            help="Dual-camera grasp recovery and RGB destination tracking with occupancy checks",
+        )
+        backend.add_argument(
             "--adaptive",
             action="store_true",
             help="Dual-camera, goal-conditioned picking with the direct placement policy",
@@ -44,6 +49,11 @@ def parser():
             "--servo", action="store_true", help="Continuous learned RGB control, implies --vision"
         )
         sub.add_argument("--checkpoints", type=Path)
+        sub.add_argument(
+            "--moving-trays",
+            action="store_true",
+            help="With --reactive, slide each tray 54 mm on its first placement",
+        )
         sub.add_argument("--seed", type=int, default=20000 if name == "evaluate" else 42)
         sub.add_argument("--out", type=Path)
         if name == "demo":
@@ -131,6 +141,8 @@ def main():
                 args.workers,
             )
         return
+    if args.moving_trays and not args.reactive:
+        raise SystemExit("--moving-trays needs --reactive")
     if args.classical and args.checkpoints:
         raise SystemExit("--classical cannot load checkpoints")
     checkpoints = None if args.classical else (args.checkpoints or BUNDLED)
@@ -145,6 +157,8 @@ def main():
             servo=args.servo,
             direct=args.direct,
             adaptive=args.adaptive,
+            reactive=args.reactive,
+            moving_trays=args.moving_trays,
         )
         output = args.out or Path("runs/evaluation.json")
         output.parent.mkdir(parents=True, exist_ok=True)
@@ -173,6 +187,8 @@ def main():
             servo=args.servo,
             direct=args.direct,
             adaptive=args.adaptive,
+            reactive=args.reactive,
+            moving_trays=args.moving_trays,
         )
         if args.command == "serve":
             from .orchestration import Orchestrator

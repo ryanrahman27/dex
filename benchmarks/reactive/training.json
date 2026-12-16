@@ -1,0 +1,48 @@
+{
+  "seed": 61,
+  "engine": "4.0.1",
+  "device": "cuda",
+  "torch": "2.7.1+cu128",
+  "data": {
+    "engine": "4.0.1",
+    "workers": 3,
+    "shards": [
+      {
+        "profile": "blocks",
+        "start": 25000,
+        "count": 720,
+        "file": "blocks.npz"
+      },
+      {
+        "profile": "round",
+        "start": 25720,
+        "count": 720,
+        "file": "round.npz"
+      },
+      {
+        "profile": "mixed",
+        "start": 26440,
+        "count": 720,
+        "file": "mixed.npz"
+      }
+    ],
+    "elapsed_s": 12.37
+  },
+  "vision": {
+    "missed": 1,
+    "validation": 215,
+    "center_p50_p95_mm": [
+      3.163,
+      5.897
+    ],
+    "both_slots_correct": 1.0
+  },
+  "outside_teacher_workspace": 13,
+  "joint_decoder_p50_p95_mm": [
+    1.278,
+    3.051
+  ],
+  "release_accuracy": 0.991599977016449,
+  "withdraw_accuracy": 0.9883999824523926,
+  "seconds": 12.67
+}

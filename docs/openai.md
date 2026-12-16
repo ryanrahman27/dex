@@ -1,5 +1,7 @@
 # Natural-language control with the OpenAI API
 
+For [reactive manipulation](reactive.md), run `uv run --locked taku serve --reactive --moving-trays --controller openai --model gpt-6.3-astra --port 8002`. Pick a model available to your API project. Try “Put blue and green in teal and red in amber.” The simulator moves each tray during its first placement. A local policy handles motion between planner calls. In this mode **Reported done** is a visual claim. Use `uv run taku grade RUN_FOLDER` to check it offline.
+
 Run `uv run taku serve --adaptive --controller openai --model gpt-6.3-astra --port 8002` for [two-camera picking](adaptive.md) and direct placement. The planner receives the table view between skills. The high-rate images used for control stay on the local machine.
 
 To let the planner chain [direct joint policies](direct.md), run `uv run taku serve --direct --controller openai --model gpt-6.3-astra --port 8002`. This mode supplies a table image, the instruction and decision history to the planner between skills. The local actor sees the higher-rate policy camera and robot encoders. Use a model available to your API project.

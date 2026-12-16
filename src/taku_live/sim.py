@@ -76,7 +76,8 @@ class World:
         if np.linalg.norm(self.d.joint(name).qvel[:3]) > 0.025:
             return "moving"
         extent = np.abs(self.d.body(name).xmat.reshape(3, 3)) @ np.full(3, HALF)
-        for bin_id, (bx, by) in BINS.items():
+        for bin_id in BINS:
+            bx, by = self.d.geom(bin_id).xpos[:2]
             if (
                 abs(x - bx) + extent[0] < 0.060
                 and abs(y - by) + extent[1] < 0.084
@@ -87,7 +88,7 @@ class World:
         return "table" if abs(z - TABLE - HALF) < 0.002 else "outside"
 
     def free_slot(self, dest):
-        x, y = BINS[dest]
+        x, y = self.d.geom(dest).xpos[:2]
         for dx in (0.028, -0.028):
             xy = np.array([x + dx, y])
             if all(np.linalg.norm(xy - self.pos(n)[:2]) > 0.048 for n in COLORS if n != self.held):

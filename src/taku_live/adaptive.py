@@ -138,10 +138,13 @@ class AdaptivePick:
     command = None
     skill = "pick"
 
-    def __init__(self, net, goal, *, retry=False):
+    def __init__(self, net, goal, *, retry=False, recovery=None):
         self.net = net
         self.goal = swatch(goal)
         self.allow_retry = retry
+        self.recovery = recovery
+        self.withdrawing = False
+        self.withdrawals = 0
         self.retry_frame = None
         self.mode = self.frames = self.missing = self.updates = self.lost = 0
         self.closing = self.stop_score = self.inference_ms = self.gate = 0.0
@@ -166,6 +169,7 @@ class AdaptivePick:
                 return "CHECK_GRIPPER", None
         wide, close, mass = self.net.locate(rgb, self.goal, tip)
         self.frames += 1
+        old_xy = None if self.xy is None else self.xy.copy()
         if self.xy is None:
             if mass[0] < 40:
                 return "TARGET_NOT_VISIBLE", None
@@ -183,7 +187,10 @@ class AdaptivePick:
             )
             self.gate = float(use_wrist)
             if use_wrist:
-                self.xy += np.array([0.28, 0.82]) * (close - self.xy)
+                # A second approach can be to a toppled object, with a new
+                # height. Rely more on the close view after withdrawing.
+                wrist_x = 0.55 if self.withdrawals else 0.28
+                self.xy += np.array([wrist_x, 0.82]) * (close - self.xy)
             self.lost = 0 if reliable or use_wrist else self.lost + 1
             if self.lost >= 8:
                 return "TRACK_LOST", None
@@ -198,6 +205,17 @@ class AdaptivePick:
         self.mode = int(logits.argmax())
         features = np.r_[self.xy - self.ref[:2], ORIGIN - self.ref, 1.0]
         delta = self.net.p["heads"][self.mode].T @ features
+        # Bound the escape maneuver. A toppled object can deflect the open
+        # fingers on every approach even after it has stopped moving.
+        if self.recovery is not None and (self.withdrawing or not self.withdrawals):
+            jump = 0.0 if old_xy is None else np.linalg.norm(self.xy - old_xy)
+            retreat = self.recovery.withdraw(tip[2], width, jump, self.closing, self.withdrawing)
+            if retreat and self.closing < 0.1:
+                self.withdrawals += int(not self.withdrawing)
+                self.mode = 0
+                self.tracking = "withdrawing"
+                delta = features @ self.recovery.params["retreat"]
+            self.withdrawing = retreat and self.closing < 0.1
         jaw, self.stop_score = map(float, delta[3:])
         self.closing = 0.75 * self.closing + 0.25 * np.clip((0.033 - jaw) / 0.029, 0, 1)
         advance = delta[:3]
@@ -218,6 +236,14 @@ class AdaptivePick:
                 self.tracking = "retry"
                 return None, None
             return ("SUCCESS" if 0.023 < width < 0.054 else "CHECK_GRIPPER"), None
-        if self.frames >= (155 if self.retry_frame is None else 220):
+        if self.frames >= self.frame_limit(width):
             return "TIMEOUT", None
         return None, cmd
+
+    def frame_limit(self, width):
+        # An ongoing lift can finish within the existing hard retry cap.
+        # Never extend the search just because the fingers are still open.
+        lifting = self.mode in (3, 4) and self.closing > 0.8 and 0.023 < width < 0.054
+        if self.retry_frame is not None or (self.withdrawals and lifting):
+            return 220
+        return 185 if self.withdrawals else 155

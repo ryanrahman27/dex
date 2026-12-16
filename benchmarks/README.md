@@ -1,6 +1,87 @@
 # Sorting and recovery results
 
-These are local MuJoCo 4.0.1 rollouts. A scripted caller invokes the same runtime used by the browser. The evaluator reads the final physical state. These results measure skills and exclude model decisions, latency and billing.
+These are local MuJoCo 4.0.1 rollouts. The standard sorting runs use the browser runtime. Randomized trials invoke the same policy classes and actuator adapter in a separate fixture harness. An independent grader reads physical state. These results measure skills and exclude language-model decisions, API latency and billing.
+
+## Reactive transfers
+
+[Training and reproduction](../docs/reactive.md) · [Grading code](../src/taku_live/transfer_trials.py) · [Film](../docs/media/reactive-transfer.mp4) · [Film trials](reactive/film.json)
+
+Each successful transfer requires the requested object held between both fingers, a lift of at least 60 mm and a confirmed release. After settling, the full object must lie inside the tray, on its floor and out of contact with the fingers. Previously placed objects must remain inside. A blocked trial instead requires a refusal with the object still held. A chain requires three complete transfers without a reset.
+
+### Release evaluation
+
+The [released controller](reactive/release.json) passed **384/384** tasks after the final clearance change. Seeds 99000–99015 were held back from tuning. Each case uses all sixteen seeds on slender, wide and faceted geometry. These conditions share layouts and are correlated. This is a controlled simulation result for a calibrated workcell.
+
+| Condition | Complete passes |
+| --- | ---: |
+| Empty tray, randomized position and side | 48/48 |
+| One occupied half | 48/48 |
+| 54 mm slide in depth | 48/48 |
+| 52 mm lateral slide | 48/48 |
+| Full tray, decline and retain the grasp | 48/48 |
+| New colors, camera shift, late push and a sliding tray | 48/48 |
+| Three objects, six consecutive skill calls | 48/48 |
+| Occupied inner half, outer slot at a reach extreme | 48/48 |
+
+There were 480 physical lifts, 432 confirmed placements and 48 correct refusals. All 432 placement reports agreed with physical containment and retention. The policy withdrew 48 times and adjusted 51 release points. The median landing error relative to the requested slot center was 7.69 mm, the 95th percentile was 23.60 mm and the largest was 29.51 mm. Median placement time was 92 frames, or 3.68 seconds of simulation time. The three-object caller was scripted. The experiment does not measure language-model planning.
+
+### Grasp recovery
+
+| Evaluation | Passes | What changed |
+| --- | ---: | --- |
+| [Matched baseline](reactive/withdraw-before.json) | 126/128 | Adaptive picker with one empty-grasp retry |
+| [Matched recovery](reactive/withdraw-after.json) | 128/128 | One withdrawal, then more weight on the wrist view |
+| [First unseen push set](reactive/grasp-initial.json) | 287/288 | Adds the faceted profile |
+| [Interrupted lift replay](reactive/lift-regression.json) | 1/1 | Let a lift already in progress finish within the retry cap |
+| [Fresh confirmation](reactive/grasp-confirmation.json) | 192/192 | Seeds 93000–93063, three profiles |
+
+The push combines an unseen palette, an extra ±8 mm camera translation on each axis and a 0.78 m/s lateral velocity when the tool first passes below 699 mm. The matched baseline restores mass, inertia and friction before each settle. The older adaptive report below used a different reset path. The new matched comparison isolates recovery on the corrected resets.
+
+The matched recovery cost 14 additional control frames at the median, from 78 to 92 frames, or 0.56 seconds of simulation time. Seed 82034 on the wide profile reached the old 185-frame limit holding the right object only 35.22 mm above its start. The replay finished at frame 208 with a 76.72 mm lift. The actor uses jaw width, closing history and lift or return mode to grant the extra time. A search without a plausible grasp still expires. The fresh confirmation uses new seeds. Its median, 95th percentile and longest pick were 93, 113 and 142 frames.
+
+### What continuous tray tracking changed
+
+The [first transfer suite](reactive/initial.json) passed **502/504** before the final reach correction. Three geometry profiles share seeds 71000–71023 across seven cases. With live updates, the controller passed 72/72 in each of empty, occupied, sliding in depth, sliding sideways, full and combined cases. It passed 70/72 chains.
+
+The [frozen-center comparison](reactive/frozen.json) changes just the tray position estimate. It keeps the initial center while continuing to observe occupancy and visibility. The paired subset uses seeds 71000–71011 and the same three profiles, before the reach correction.
+
+| Tray movement | Frozen center, physically inside | Frozen center, complete pass | Live center, complete pass |
+| --- | ---: | ---: | ---: |
+| 54 mm in depth | 35/36 | 35/36 | 36/36 |
+| 52 mm sideways | 22/36 | 4/36 | 36/36 |
+
+The distinction matters. When the tray moved sideways, 18 frozen-center transfers landed inside but failed visual confirmation of the selected half. A deep tray also gives considerable margin along the depth axis. This comparison supports continuous updates most clearly for lateral motion.
+
+### What failed at the edge
+
+Both unsuccessful chains ended on the third placement at seed 71022. The estimated tray center was within 2.73 mm, but the decoded motion stalled above the release height. The actor held the object and timed out. A new stress case fills the inside half and forces a placement into the outside half at a reach extreme. The controller now checks its predicted tool position after decoding each candidate release point.
+
+| Matched regression | Before | After |
+| --- | ---: | ---: |
+| [Outer slot](reactive/corner-before.json), seeds 44000–44011 | 22/36 | [36/36](reactive/corner-after.json) |
+| [Six-skill chains](reactive/initial.json), seeds 71000–71023 | 70/72 | [72/72](reactive/chain-regression.json) |
+
+The [production runtime](reactive/runtime.json) also passed 10/10 scripted moving-tray sorts in both sort orders and 5/5 early pushes along the other axis. They use the standard dashboard objects. The [supervised](reactive/supervised.json) and [reward-refined](reactive/refined.json) placement checkpoints both passed 54/54 selection trials. The supervised version had a shorter worst-case placement, so it ships with the controller.
+
+### Clearance and false success reports
+
+The first reach correction pointed straight toward home. On a [new 384-trial set](reactive/confirmation.json) it passed 381/384. All 48 chains succeeded. At the outer slot, the new object landed inside but an open finger remained against the previous occupant. The policy timed out, and the grader rejected the trial. These were seeds 97001 on slender and wide, and 97009 on wide.
+
+The final correction favors depth over lateral motion to leave more room next to the neighboring slot. It passed [48/48 on those same outer-slot trials](reactive/corner-clearance.json) and [36/36 on the earlier corner set](reactive/corner-repeat.json). Median landing distance to the intended slot center on the 48 trials increased from 18.04 to 19.62 mm. Here the extra clearance matters more than landing exactly on the center.
+
+The [fixed-layout placement comparison](reactive/fixed-place.json) uses the same new picker, trials, goal colors and physical grader as the first reach correction. It covers seeds 97000–97005 across three profiles and five conditions. The original placement policy was trained on fixed trays, so these results measure a distribution shift. The comparison includes differing admission, motion and verification logic.
+
+| Paired condition | Original placement | Reactive placement |
+| --- | ---: | ---: |
+| Empty, randomized layout | 9/18 | 18/18 |
+| One occupied half | 3/18 | 18/18 |
+| Depth slide | 9/18 | 18/18 |
+| Sideways slide | 9/18 | 18/18 |
+| Both halves full | 9/18 | 18/18 |
+| **Complete passes** | **39/90** | **90/90** |
+| Success reports that failed containment or retention | 41 | 0 |
+
+The same checkpoint hashes occur in several reports because the withdrawal limit, lift deadline and reach check live in controller code. The initial suite, frozen-center comparison, checkpoint selection and first corner run predate the reach check. Reports with `project: true` used the radial correction. The first push set predates the lift deadline change. Keep these reports separate from the final evaluation.
 
 ## Adaptive picking
 

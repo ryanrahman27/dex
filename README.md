@@ -24,6 +24,19 @@ Open [the local dashboard](http://127.0.0.1:8000). Select **Pick → Blue → Ex
 
 The dashboard, video export and RGB experiments need a working OpenGL context. State-based training and evaluation also work without a display. Local runs require no cloud credentials.
 
+### Reactive pick and place
+
+[Watch two full-speed transfers](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/reactive-transfer.mp4) · [Training and evaluation](docs/reactive.md) · [Results and failure cases](benchmarks/README.md#reactive-transfers)
+
+```sh
+uv run --locked taku demo --reactive --moving-trays --seed 42
+uv run --locked taku serve --reactive --moving-trays --port 8007
+```
+
+On the [local dashboard](http://127.0.0.1:8007), select **Table** and look for **REACTIVE**. Pick blue, place it in teal and watch the tray slide during the reach. Put green in the same tray to see the policy choose the remaining space. The arm can withdraw and reacquire a disturbed object, track a moving tray and decline to open over a full one. The actor sends a single command every 40 ms of simulation time from RGB and joint measurements. Omit `--moving-trays` to use the standard layout.
+
+The controller passed [384/384 fresh simulation tasks](benchmarks/README.md#release-evaluation), including 48 three-object chains and 48 full-tray refusals. The tests use a calibrated tabletop, distinct colors, two known tray designs and a scripted caller. For API orchestration with the same skills, add `--controller openai --model gpt-6.3-astra` and choose an available port. Only API missions require billing.
+
 ### Adaptive picking from two cameras
 
 ```sh

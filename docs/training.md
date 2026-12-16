@@ -1,6 +1,8 @@
 # Training the two skills
 
-For the newest pick controller, follow [dual-camera training and parallel evaluation](adaptive.md). It includes procedural workcells, privileged simulation supervision, synthetic teacher actions and contact-based policy search.
+For `--reactive`, start with [transfer training and checkpoint selection](reactive.md#reproduce-training). It covers movable fixtures, slot occupancy, grasp recovery, physical reward search and a separate evaluation on unseen geometry.
+
+For the base picker, follow [dual-camera training and parallel evaluation](adaptive.md). It includes procedural workcells, privileged simulation supervision, synthetic teacher actions and contact-based policy search.
 
 For the `--direct` actor, see [demonstration fitting and on-policy reinforcement learning](direct.md#training). That recipe trains the camera encoder and direct motor outputs together. The `taku train` command below trains the earlier controllers.
 

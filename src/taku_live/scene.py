@@ -59,7 +59,7 @@ def box(parent, name, pos, size, color, **kwargs):
     )
 
 
-def compile_scene(folder=Path("assets/dyna_taku"), *, customize=None):
+def compile_scene(folder=Path("assets/dyna_taku"), *, customize=None, movable=False):
     """Keep all right-arm joints dynamic. Bake the other joints at a fixed posture."""
     folder = Path(folder).resolve()
     if not (folder / "taku.xml").exists():
@@ -139,6 +139,19 @@ def compile_scene(folder=Path("assets/dyna_taku"), *, customize=None):
                 (0.060, 0.002, 0.012),
                 color,
             )
+    if movable:
+        # Kinematic workcell fixture. MuJoCo updates contacts and the broad phase
+        # for each pose, including when a tray slides during transport.
+        for name, (x, y) in BINS.items():
+            body = ET.SubElement(
+                world, "body", name=name + "_tray", pos=vec((x, y, 0)), mocap="true"
+            )
+            for suffix in ("", "_x-1", "_x1", "_y-1", "_y1"):
+                g = world.find(f"geom[@name='{name + suffix}']")
+                local = np.fromstring(g.get("pos"), sep=" ") - [x, y, 0]
+                g.set("pos", vec(local))
+                world.remove(g)
+                body.append(g)
     for name, color in COLORS.items():
         b = ET.SubElement(world, "body", name=name)
         ET.SubElement(b, "freejoint", name=name)
@@ -160,5 +173,5 @@ def compile_scene(folder=Path("assets/dyna_taku"), *, customize=None):
     wrist = world.find(".//body[@name='right_wrist_roll_link']")
     camera(wrist, "wrist", (0.076, 0, -0.167), (-0.0285, 0, -0.235), 72, (-1, 0, 0))
     if customize is not None:
-        customize(world)
+        customize(world, root.find("asset"))
     return mj.MjModel.from_xml_string(ET.tostring(root, encoding="unicode"))
