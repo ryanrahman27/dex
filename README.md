@@ -24,7 +24,21 @@ Open [the local dashboard](http://127.0.0.1:8000). Select **Pick → Blue → Ex
 
 The dashboard, video export and RGB experiments need a working OpenGL context. State-based training and evaluation also work without a display. Local runs require no cloud credentials.
 
-### Markerless dial control
+### Find and turn a knob with the full arm
+
+[![Taku locates a knob with the survey camera, centers the gripper and turns the shaft](docs/media/taku-dial.jpg)](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-dial.mp4)
+
+Start the [full-arm viewer](http://127.0.0.1:8018) after fetching the assets above.
+
+```sh
+uv run --locked taku arm-dial --serve --port 8018
+```
+
+Set **Goal °** to **45** and click **Randomize**. The seven-joint right arm starts away from the knob. It finds the center in an overview image, refines the approach through its palm camera, grasps the knob and turns it by friction. Try **Long turn** for a 152° move with a regrasp. Use **Knock dial** and **Run arm** to test a disturbance.
+
+Two trained camera models guide a programmed reach. The learned angle reader and Isaac Lab PPO policy control the turn with fresh visual feedback at 30 Hz in simulation. The workcell uses calibrated cameras and a fixed knob height. [Watch the 22-second demo](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-dial.mp4) · [Controller, limits and training](docs/arm-dial.md) · [Trial results](benchmarks/arm/summary.json)
+
+### Markerless dial control with an isolated wrist
 
 [![A simulated gripper turning a dial beside the policy camera and angle measurements](docs/media/selector.jpg)](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/selector.mp4)
 

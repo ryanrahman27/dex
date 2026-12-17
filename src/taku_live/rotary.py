@@ -5,13 +5,14 @@ from pathlib import Path
 import numpy as np
 
 WEIGHTS = Path(__file__).parent / "checkpoints" / "rotary" / "weights.npz"
+LOCATOR = WEIGHTS.with_name("locator.npz")
 
 
 class Locator:
     """Run the small heatmap network on CPU with folded batch normalization."""
 
-    def __init__(self):
-        with np.load(WEIGHTS.with_name("locator.npz"), allow_pickle=False) as data:
+    def __init__(self, path=LOCATOR):
+        with np.load(path, allow_pickle=False) as data:
             w = dict(data)
         self.coords = w["locator.coords"]
         self.layers = []
@@ -54,13 +55,16 @@ class Rotary:
         self.prev = np.zeros(2, np.float32)
         self.inward = 0.0
 
-    def read(self, rgb):
+    def read(self, rgb, center=None, scale=1.0):
         if rgb.shape != (96, 96, 3) or rgb.dtype != np.uint8:
             raise ValueError("Expected one 96 × 96 uint8 RGB image")
         w = self.weights
         x = rgb.mean(axis=-1, dtype=np.float32) / 255
         # Bilinear sample with the same half-pixel convention as torch.grid_sample.
-        uv = (w["reader.grid"] + 1) * 48 - 0.5
+        uv = (w["reader.grid"] * scale + 1) * 48 - 0.5
+        if center is not None:
+            uv += center
+            np.clip(uv, 0, 94.999, out=uv)
         if self.locator:
             uv += self.locator(x)
             np.clip(uv, 0, 94.999, out=uv)
@@ -88,6 +92,9 @@ class Rotary:
     def act(self, rgb, goal, yaw, speed, half_gap):
         """Return a wrist setpoint, inward travel per pad and the visual estimate, in SI units."""
         estimate = self.read(rgb)
+        return self.command(estimate, goal, yaw, speed, half_gap)
+
+    def command(self, estimate, goal, yaw, speed, half_gap):
         e = goal - estimate
         h = np.array(
             [

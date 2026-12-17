@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taku • Arm lab</title>
+<style>
+:root{color-scheme:dark;--bg:#0e1518;--surface:#172226;--rule:#334348;--dim:#a2b4ba;--mint:#9ce7cc;--fg:#f2f3ec;--gold:#ffca80}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font:15px system-ui,sans-serif;color:var(--fg);font-variant-numeric:tabular-nums}
+main{width:min(1160px,94vw);margin:22px auto}
+header,.row,nav{display:flex;justify-content:space-between;align-items:center;gap:12px}
+header{padding-bottom:17px;border-bottom:1px solid var(--rule)}
+label,small,button,input,select,output,header,.mono{font:13px 'Cascadia Mono',Consolas,monospace;letter-spacing:.015em}
+small{display:block;font-size:12px;color:var(--dim)}
+.brand{letter-spacing:.12em;color:var(--mint);font-weight:bold}
+h1{margin:20px 0 22px;font-weight:450;font-size:clamp(30px,4vw,47px);letter-spacing:-.05em}
+#state{border:1px solid var(--rule);border-radius:6px;padding:8px 12px;color:var(--mint)}
+#state.bad{color:#ffb3a1}
+.cameras{display:grid;grid-template-columns:1.6fr 1fr;gap:12px}
+figure{margin:0;position:relative;background:#202d32;overflow:hidden;border-radius:8px}
+figcaption{position:absolute;left:12px;top:12px;color:white;background:rgba(10,18,22,.8);border-radius:4px;padding:5px 8px;font:12px Consolas,monospace}
+img{display:block;width:100%;height:100%;object-fit:cover}
+img:not([src]){visibility:hidden}
+#stage{aspect-ratio:600/408}
+#macro{height:100%}
+.shots{display:grid;grid-template-rows:1.94fr 1fr;min-height:0;gap:10px}
+#macro img{position:absolute}
+.sensors{display:grid;grid-template-columns:1fr 1fr 1.05fr;gap:9px;min-height:0}
+.sensors img{position:absolute;object-fit:contain;image-rendering:pixelated}
+.sensors figcaption{top:auto;bottom:4px;left:4px;font-size:11px;padding:3px 5px}
+.angles{padding:5px 0 3px 8px;display:flex;flex-direction:column;justify-content:space-evenly}
+.angles b{display:block;font-weight:500;font-size:clamp(20px,2.8vw,35px);letter-spacing:-.04em}
+#target{color:var(--gold)}
+nav{margin:12px 0 19px}
+button,input,select{padding:9px 12px;min-width:0;cursor:pointer;color:var(--fg);background:#18262b;border:1px solid #41535a;border-radius:6px}
+button:hover,select:hover{border-color:var(--mint)}
+button:disabled{opacity:.45;cursor:wait}
+#go{background:var(--mint);border-color:var(--mint);font-weight:bold;color:#0c1618}
+#seek{flex:1;padding:0;accent-color:var(--mint)}
+#play{width:86px}#timer{text-align:right;min-width:50px}
+#summary{min-height:22px;color:var(--fg);margin:6px 0 16px}
+#form{padding:18px;background:var(--surface);border-radius:10px}
+.inputs{display:grid;grid-template-columns:1.18fr 1fr 1fr 1fr .86fr;gap:12px}
+.inputs label{color:var(--dim)}
+.inputs input,.inputs select{display:block;margin-top:7px;width:100%;background:#111b1f}
+input[type=checkbox]{accent-color:var(--mint)}
+.actions{margin-top:15px;display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+#shuffle{margin-left:auto}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;padding:20px 0}
+.stats b{display:block;margin-top:6px;font-size:clamp(17px,2.2vw,24px);font-weight:450}
+canvas{width:100%;height:118px;display:block}
+.legend{color:var(--dim);font-size:13px}
+footer{line-height:1.65;color:var(--dim);font-size:13px;margin:15px 0 30px;border-top:1px solid var(--rule);padding-top:16px}
+@media(max-width:820px){main{margin-top:16px}.cameras{grid-template-columns:1.38fr 1fr;gap:7px}.shots{grid-template-rows:1.7fr 1fr;gap:6px}.sensors{gap:5px}.angles{padding:0 0 0 3px}.angles b{font-size:19px}.angles small{font-size:10px}.sensors figcaption{font-size:9px}figcaption{left:6px;top:6px;font-size:10px}header,header small{font-size:11px}.inputs{gap:7px}.inputs label{font-size:11px}.inputs input,.inputs select{padding:8px 4px}.stats small{font-size:10px}.row,nav{gap:7px}#form{padding:13px}#summary{font-size:13px}.actions button{padding:9px 10px}}
+@media(max-width:540px){.cameras{display:block}.shots{display:grid;grid-template-columns:1fr 1.15fr;grid-template-rows:1fr;margin-top:7px;height:124px}.sensors{grid-template-columns:1fr 1fr;grid-template-rows:1fr auto}.angles{grid-column:1/3;flex-direction:row;align-items:center;justify-content:space-between}.angles b{font-size:15px}.angles small{font-size:9px}.inputs{grid-template-columns:repeat(3,1fr)}.stats{grid-template-columns:repeat(3,1fr)}#go{flex:1}header small{font-size:10px}#state{font-size:11px}#speed{padding:8px 3px}}
+</style>
+<main>
+<header><span class="brand">TAKU &nbsp; / &nbsp; ARM LAB</span><small>MUJOCO 4 &nbsp; • &nbsp; 7 DOF &nbsp; • &nbsp; 30 HZ</small></header>
+<div class="row"><h1>Dial control</h1><span id="state" class="mono" role="status">Ready</span></div>
+<div class="cameras">
+  <figure id="stage"><img id="view" alt="Full Taku right arm"><figcaption id="mainLabel">01 &nbsp; FULL ARM</figcaption></figure>
+  <div class="shots">
+    <figure id="macro"><img id="close" alt="Fingertip contact"><figcaption>02 &nbsp; GRIPPER</figcaption></figure>
+    <div class="sensors">
+      <figure><img id="survey" alt="Initial survey image"><figcaption>SURVEY</figcaption></figure>
+      <figure><img id="palm" alt="Last palm observation"><figcaption>PALM</figcaption></figure>
+      <div class="angles"><small>TARGET</small><b id="target">—</b><small>MEASURED</small><b id="actual">—</b></div>
+    </div>
+  </div>
+</div>
+<nav>
+<button id="play" disabled>Pause</button>
+<input type="range" min="0" max="1" value="0" id="seek" aria-label="Simulation timeline" disabled>
+<output id="timer">0.00 s</output>
+<select id="speed" aria-label="Playback speed"><option value=".25">¼×</option><option value=".5">½×</option><option value=".8" selected>0.8×</option><option value="1">1×</option></select>
+</nav>
+<div id="summary" aria-live="polite">Preparing the right arm…</div>
+<form id="form">
+<div class="inputs">
+<label>Selector<select id="design"><option value="graphite">Graphite</option><option value="ceramic">Ceramic</option><option value="brass">Brass</option><option value="nickel">Nickel</option></select></label>
+<label>Scene seed<input type="number" min="0" max="2147483647" step="1" required id="seed"></label>
+<label>Start °<input type="number" min="-90" max="90" step="any" placeholder="Auto" id="start"></label>
+<label>Goal °<input type="number" min="-90" max="90" step="any" placeholder="Auto" id="goal"></label>
+<label>Noise<input required type="number" min="0" max="30" step="any" id="noise"></label>
+</div>
+<div class="actions">
+<label><input id="kick" type="checkbox"> Knock dial</label>
+<button type="button" id="shuffle">Randomize</button>
+<button type="button" id="long">Long turn</button>
+<button id="go">Run arm →</button>
+</div>
+</form>
+<div class="stats">
+<div><small>PALM ESTIMATE</small><b id="estimate">—</b></div>
+<div><small>JAW GAP</small><b id="gap">—</b></div>
+<div><small>CONTACTS</small><b id="pads">—</b></div>
+<div><small>GRASP TIME</small><b id="loaded">—</b></div>
+<div><small>TURN CYCLE</small><b id="cycle">—</b></div>
+</div>
+<div class="legend"><span style="color:var(--gold)">━ Goal</span> &nbsp; <span style="color:var(--mint)">━ Measured</span> &nbsp; <span style="color:white">━ Camera estimate</span></div>
+<canvas width="1080" height="155" id="plot" aria-label="Goal, simulator and camera angle timeline"></canvas>
+<footer>Randomize changes the arm pose, knob location, finish and starting angle. Enter a goal between −90° and +90° or leave it blank for a seeded target. Long turns use multiple grasps. Survey and palm show the last observations sent to the controller. Grasp time counts milliseconds with load on both fingers. Playback may pause while the local simulation catches up.</footer>
+</main>
+<script>
+const defaults=__DEFAULTS__,$=id=>document.getElementById(id),deg=x=>x==null?'—':x.toFixed(1)+'°';
+for(const key of ['seed','design','goal','start','noise'])$(key).value=defaults[key]??'';
+$('kick').checked=defaults.kick;
+let frames=[],result=null,idx=0,playing=false,busy=false,now=0,last=0,command=null;
+const stages={search:'Locate',approach:'Approach',settle:'Stabilize',align:'Center',orient:'Pregrasp',turn:'Turn',hold:'Release',withdraw:'Withdraw'};
+function image(id,data){if(data)$(id).src='data:image/jpeg;base64,'+data;else $(id).removeAttribute('src')}
+function graph(){
+ const c=$('plot').getContext('2d');c.clearRect(0,0,1080,155);
+ const f=frames[idx],end=Math.max(1,frames.at(-1).time);
+ function line(points,color,width){c.strokeStyle=color;c.lineWidth=width;c.beginPath();let first=true;
+  for(const [t,value] of points){if(value==null){first=true;continue}
+   c[first?'moveTo':'lineTo'](t*1080/end,77-value*.79);first=false}c.stroke()}
+ for(const y of [-90,0,90])line([[0,y],[end,y]],'#344348',1);
+ line([[0,f.goal],[end,f.goal]],'#ffca80',2);
+ for(const k of ['angle','estimate'])line(frames.slice(0,idx+1).map(v=>[v.time,v[k]]),k==='angle'?'#9ce7cc':'white',k==='angle'?5:2);
+}
+function display(i){
+ idx=i;const f=frames[i],done=result&&i===frames.length-1;
+ for(const k of ['view','close','palm'])image(k,f[k]);
+ $('target').textContent=deg(f.goal);$('actual').textContent=deg(f.angle);
+ $('estimate').textContent=deg(f.estimate);$('timer').value=f.time.toFixed(2)+' s';
+ $('gap').textContent=f.grip.toFixed(1)+' mm';$('pads').textContent=f.pads+' / 2';
+ $('loaded').textContent=f.loaded_ms+' ms';$('cycle').textContent=f.cycle||'—';$('seek').value=i;
+ $('state').classList.toggle('bad',!!done&&!result.passed);
+ $('state').textContent=done?(result.passed?'Passed':'Missed'):stages[f.phase];
+ $('summary').textContent=done?result.failure||('Final '+deg(result.final)+' · '+deg(result.error)+' error · '+result.cycles+' turn cycle'+(result.cycles===1?'':'s')+' · '+result.bilateral_ms+' ms loaded grip'):
+ (f.target?'Visual center ('+f.target.join(', ')+') mm':'Searching')+' · '+f.height.toFixed(1)+' mm above table · '+deg(f.yaw)+' wrist yaw';
+ graph();
+}
+function pause(){playing=false;$('play').textContent=!busy&&idx===frames.length-1?'Replay':'Play'}
+function play(){if(playing||!frames.length)return;if(!busy&&idx===frames.length-1)display(0);
+ playing=true;now=frames[idx].time;last=performance.now();$('play').textContent='Pause'}
+function tick(t){
+ if(playing&&frames.length){
+  now=Math.min(frames.at(-1).time,now+Math.min(.15,(t-last)/1000)*Number($('speed').value));last=t;
+  let k=idx;while(k+1<frames.length&&frames[k+1].time<=now)k++;
+  if(k!==idx)display(k);
+  if(!busy&&idx===frames.length-1)pause();
+ }
+ requestAnimationFrame(tick)
+}
+requestAnimationFrame(tick);
+$('play').onclick=()=>playing?pause():play();
+$('seek').oninput=()=>{display(Number($('seek').value));pause()};
+function disabled(value){for(const id of ['go','shuffle','long'])$(id).disabled=value}
+async function run(){
+ if(busy)return;
+ busy=true;pause();frames=[];result=null;idx=0;disabled(true);
+ $('seek').disabled=$('play').disabled=true;$('seek').value=0;
+ $('state').classList.remove('bad');$('state').textContent='Starting…';
+ $('summary').textContent='Loading Taku and the camera models…';
+ for(const k of ['target','actual','estimate','gap','pads','loaded','cycle'])$(k).textContent='—';
+ $('timer').value='0.00 s';$('plot').getContext('2d').clearRect(0,0,1080,155);
+ for(const k of ['palm','survey','close','view'])image(k,null);
+ command={seed:Number($('seed').value),design:$('design').value,kick:$('kick').checked,noise:Number($('noise').value)};
+ for(const k of ['start','goal']) command[k]=$(k).value===''?null:Number($(k).value);
+ $('mainLabel').textContent='01   TAKU   /   '+command.seed;
+ try{
+  const res=await fetch('/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(command)});
+  if(!res.ok)throw Error('Simulation request failed ('+res.status+')');
+  const reader=res.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer='';
+  while(true){
+   const {done,value}=await reader.read();if(done)break;
+   buffer+=value;const lines=buffer.split('\n');buffer=lines.pop();
+   for(const s of lines){
+    if(!s)continue;const event=JSON.parse(s);
+    if(event.error)throw Error(event.error);
+    if(event.result){result=event.result;continue}
+    frames.push(event);$('seek').max=frames.length-1;
+    if(frames.length===1){
+      image('survey',event.survey);display(0);$('seek').disabled=$('play').disabled=false;play();
+    }
+   }
+  }
+  if(!result||!frames.length)throw Error(result?.failure||'Incomplete trial');
+  display(idx)
+ }catch(e){pause();$('state').textContent='Stopped';$('summary').textContent=e.message}
+ finally{busy=false;disabled(false)}
+}
+$('form').onsubmit=e=>{e.preventDefault();run()};
+$('shuffle').onclick=()=>{$('seed').value=Math.floor(Math.random()*10000000);$('design').selectedIndex=Math.floor(Math.random()*4);$('start').value='';$('form').requestSubmit()};
+$('long').onclick=()=>{$('seed').value=4021;$('design').value='nickel';$('start').value=-73;$('goal').value=79;$('kick').checked=false;$('form').requestSubmit()};
+run();
+</script>
+</html>

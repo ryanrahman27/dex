@@ -8,8 +8,10 @@ from PIL import Image, ImageDraw
 from .hanoi_media import font
 
 
-def view(b, renderer, camera="workshop"):
+def view(b, renderer, camera="workshop", *, shadows=True):
     renderer.update_scene(b.d, camera=camera)
+    if not shadows:
+        renderer.scene.flags[mj.mjtRndFlag.mjRND_SHADOW] = False
     for light in renderer.scene.lights[: renderer.scene.nlight]:
         light.ambient[:] *= [0.67, 0.74, 0.86]
         light.diffuse[:] *= [0.835, 0.79, 0.75]

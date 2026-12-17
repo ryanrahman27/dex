@@ -45,6 +45,20 @@ def parser():
     dial.add_argument("--seed", type=int, default=42)
     dial.add_argument("--serve", action="store_true")
     dial.add_argument("--port", type=int, default=8017)
+    from .arm_scene import DESIGNS as SELECTORS
+
+    reach = commands.add_parser(
+        "arm-dial", help="Find and turn a passive knob with the complete Taku right arm"
+    )
+    reach.add_argument("--design", choices=SELECTORS, default="graphite")
+    reach.add_argument("--seed", type=int, default=3011)
+    reach.add_argument("--start", type=float)
+    reach.add_argument("--goal", type=float)
+    reach.add_argument("--noise", type=float, default=8.0)
+    reach.add_argument("--kick", action="store_true")
+    reach.add_argument("--serve", action="store_true")
+    reach.add_argument("--port", type=int, default=8018)
+    reach.add_argument("--video", type=Path)
     from .instrument_scene import PROFILES as INSTRUMENT_PROFILES
 
     bench = commands.add_parser(
@@ -151,6 +165,11 @@ def parser():
 
 def main():
     args = parser().parse_args()
+    if args.command == "arm-dial":
+        from .arm_app import run
+
+        run(args)
+        return
     if args.command == "rotary":
         from .rotary_app import run
 

@@ -19,8 +19,8 @@ def triple(*values):
     return " ".join(str(x) for x in values)
 
 
-def model(design):
-    r, mu, face, handle = DESIGNS[design]
+def fixture(design, designs=DESIGNS):
+    r, mu, face, handle = designs[design]
     root = ET.fromstring(f"""
     <mujoco model="Selector transfer">
       <compiler angle="radian"/>
@@ -151,6 +151,11 @@ def model(design):
             a,
         )
     geom(cap, "box", (0.36 * r, 0, 0.0186), (0.63 * r, 0.166 * r, 0.0023), "handle")
+    return root
+
+
+def model(design):
+    root = fixture(design)
     return mj.MjModel.from_xml_string(ET.tostring(root, encoding="unicode"))
 
 
