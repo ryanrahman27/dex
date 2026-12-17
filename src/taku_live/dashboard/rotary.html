@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taku • Dial control</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#0d1416;--ink:#f3f1e9;--mint:#a0e5ce;--gold:#ffca79;--faint:#a6b5b7;--rule:#344245}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1120px,94vw);margin:30px auto 48px}
+header,.row,.line{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header{border-bottom:1px solid var(--rule);padding-bottom:19px}
+.mono,small,button,select,output{font:13px ui-monospace,Consolas,monospace;letter-spacing:.035em}
+small{color:var(--faint);font-size:12px;display:block;line-height:1.55}
+.brand{color:var(--mint);letter-spacing:.12em}
+h1{font-weight:450;font-size:clamp(34px,4vw,54px);letter-spacing:-.055em;margin:22px 0 26px}
+.grid{display:grid;grid-template-columns:minmax(0,1.72fr) minmax(290px,1fr);gap:32px}
+.stage{position:relative;line-height:0;background:#243236;border-radius:8px;overflow:hidden}
+#view{display:block;width:100%;aspect-ratio:1.5;object-fit:cover}
+#status{padding:8px 12px;color:var(--mint);border:1px solid var(--rule);border-radius:6px}
+#status.fail{color:#ffab95}
+img:not([src]){visibility:hidden}
+.card{background:#172124;padding:19px 22px;border-radius:8px}
+#eye{width:41%;aspect-ratio:1;image-rendering:pixelated;background:var(--bg);border-radius:4px}
+.value{display:block;margin:3px 0 10px;font-weight:450;font-size:clamp(26px,3.1vw,42px);line-height:1.2;letter-spacing:-.045em}
+#target{color:var(--gold)}
+#plot{width:100%;height:106px;margin:9px 0 1px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--rule);padding-top:15px;margin-top:15px;gap:5px}
+.stats b{display:block;font-size:19px;font-weight:500;margin:5px 0}
+button,select{background:#182325;color:var(--ink);border:1px solid #445255;padding:11px 14px;border-radius:6px;cursor:pointer}
+button:hover,select:hover{border-color:var(--mint)}
+button:disabled{opacity:.5;cursor:wait}
+#submit{background:var(--mint);color:#0c1816;font-weight:700;min-width:150px}
+#play{min-width:92px}
+input{accent-color:var(--mint);cursor:pointer;min-width:0}
+input[type=range]{width:100%;margin:12px 0 4px}
+#seek{margin:0}
+.control{margin-top:13px}
+#tick{min-width:56px;text-align:right}
+#setup{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:30px;margin-top:25px;padding:22px 0;border-top:1px solid var(--rule)}
+#setup select{display:block;margin-top:6px;width:100%}
+#setup output{float:right;color:var(--mint)}
+#summary{margin:16px 0 0;color:var(--faint);min-height:20px}
+footer{margin-top:20px;padding-top:16px;border-top:1px solid var(--rule);font-size:13px;color:var(--faint);line-height:1.65}
+.line{flex-wrap:wrap}.push{margin-left:auto}
+@media(max-width:820px){.grid{grid-template-columns:1fr;gap:20px}#setup{grid-template-columns:1fr 1fr}.card{padding:18px}#eye{max-width:176px}main{margin-top:15px}.push{margin:0}#submit{width:100%}header{flex-wrap:wrap}#status{font-size:11px}.row{gap:8px}}
+</style>
+<main>
+<header class="mono"><span class="brand">TAKU &nbsp; / &nbsp; CONTACT LAB</span><small>MUJOCO 4 &nbsp; • &nbsp; 30 HZ &nbsp; • &nbsp; LOCAL</small></header>
+<div class="row"><h1>Dial control</h1><span id="status" role="status" class="mono">Ready</span></div>
+<div class="grid">
+<section>
+  <div class="stage"><img id="view" alt="Simulated gripper and rotary knob"></div>
+  <div class="row control">
+    <button id="play" disabled>Replay</button>
+    <input type="range" aria-label="Replay frame" id="seek" min="0" max="47" value="0" disabled>
+    <output id="tick">0 / 48</output>
+    <select aria-label="Playback speed" id="speed"><option value=".25">¼×</option><option value=".5" selected>½×</option><option value="1">1×</option></select>
+  </div>
+</section>
+<aside class="card">
+  <div class="row">
+    <div><small>TARGET</small><span class="value" id="target">—</span><small>RGB ESTIMATE</small><span class="value" id="est">—</span></div>
+    <img id="eye" alt="96 by 96 policy camera">
+  </div>
+  <div class="row"><small>DIAL ANGLE</small><small>96 × 96 RGB</small></div>
+  <canvas id="plot" width="700" height="212" aria-label="Measured and estimated dial angles over time"></canvas>
+  <small><span style="color:var(--gold)">━ Goal</span> &nbsp; <span style="color:white">━ Estimate</span> &nbsp; <span style="color:var(--mint)">━ Measured</span></small>
+  <div class="stats"><div><small>WRIST CMD</small><b id="wrist">—</b></div><div><small>PAD CMD</small><b id="pad">—</b></div><div><small>JAW GAP</small><b id="gap">—</b></div></div>
+</aside>
+</div>
+<div id="summary" aria-live="polite"></div>
+<form id="form">
+<div id="setup">
+<label>Selector<select id="design"><option value="graphite">Graphite · 44 mm</option><option value="ceramic">Ceramic · 36 mm</option><option value="brass">Brass · 50 mm</option></select></label>
+<label>Start <output id="startOut"></output><input id="start" type="range" min="-90" max="90" step="0.5"></label>
+<label>Target <output id="goalOut"></output><input id="goal" type="range" min="-90" max="90" step="0.5"></label>
+<label>Noise <output id="noiseOut"></output><input id="noise" type="range" min="0" max="32"></label>
+</div>
+<div class="line">
+<label><input id="kick" type="checkbox"> Knock the dial at 0.70 s</label>
+<label><input id="shift" type="checkbox"> Shift camera 5 mm</label>
+<label><input id="locate" type="checkbox"> Locate center</label>
+<label><input id="blind" type="checkbox"> Blank the camera</label>
+<button class="push" id="random" type="button">Randomize</button><button id="submit">Run policy →</button>
+</div>
+</form>
+<footer>Each run simulates 42 feedback steps and six settling steps before replay. The estimate comes from the camera. The measured angle is used for scoring only. A pass requires a settled dial within 5° and more than 2 mm of clearance on each side. Turns beyond 89° exceed the training range.</footer>
+</main>
+<script>
+const cfg=__DEFAULTS__, $=id=>document.getElementById(id), deg=n=>n.toFixed(1)+'°';
+for(const id of ['design','start','goal','noise']) $(id).value=cfg[id];
+for(const id of ['kick','blind','shift','locate']) $(id).checked=cfg[id];
+function labels(){for(const k of ['start','goal','noise'])$(k+'Out').value=$(k).value+(k==='noise'?' / 255':'°')}
+$('form').oninput=labels;labels();
+let data,command,frame=0,raf=0,playing=false;
+const pen=$('plot').getContext('2d');
+function chart(){
+ pen.clearRect(0,0,700,212);
+ function graph(values,c,w=3){pen.strokeStyle=c;pen.lineWidth=w;pen.beginPath();values.forEach((v,i)=>pen.lineTo(5+i*690/47,106-v*.86));pen.stroke()}
+ for(const v of [-90,0,90])graph(Array(48).fill(v),'#334447',1);
+ graph(Array(48).fill(command.goal),'#ffca79');
+ if(command.kick){pen.fillStyle='#c2836a';pen.fillRect(5+20.5*690/47,0,2,210)}
+ const seen=data.frames.slice(0,frame+1);
+ graph(seen.map(f=>f.actual),'#a0e5ce',6);
+ graph(seen.slice(0,42).map(f=>f.estimate),'white',2);
+}
+function show(i){
+ frame=i;const f=data.frames[i],r=data.result;
+ for(const id of ['eye','view'])$(id).src='data:image/jpeg;base64,'+f[id];
+ $('target').textContent=deg(command.goal);$('est').textContent=f.estimate===null?'Hold':deg(f.estimate);
+ $('wrist').textContent=deg(f.yaw);$('pad').textContent=f.inward.toFixed(1)+' mm';$('gap').textContent=f.width.toFixed(1)+' mm';
+ $('seek').value=i;$('tick').value=(i+1)+' / 48';chart();
+ const last=i===47;
+ $('status').classList.toggle('fail',last&&!r.passed);
+ $('status').textContent=last?(r.passed?'Passed':'Missed'):i>=42?'Settling':command.kick&&i>=21&&i<=25?'Dial knocked':'Feedback';
+ $('summary').textContent=last?'Final angle '+deg(r.actual)+' · '+deg(Math.abs(r.goal-r.actual))+' error · '+r.clearance_mm.toFixed(1)+' mm clearance per side':'Measured '+deg(f.actual)+' · '+(i/30).toFixed(2)+' s simulated';
+}
+function pause(){cancelAnimationFrame(raf);playing=false;$('play').textContent=frame===47?'Replay':'Play'}
+function play(){
+ if(frame===47)show(0);
+ const start=performance.now(),base=frame;playing=true;$('play').textContent='Pause';
+ function step(now){const i=Math.min(47,base+Math.floor(Math.max(0,now-start)*.03*Number($('speed').value)));if(i!==frame)show(i);if(i<47)raf=requestAnimationFrame(step);else pause()}
+ raf=requestAnimationFrame(step);
+}
+$('play').onclick=()=>playing?pause():play();$('seek').oninput=()=>{pause();show(+$('seek').value)};
+$('speed').onchange=()=>{if(playing){pause();play()}};
+$('random').onclick=()=>{
+ $('design').selectedIndex=Math.floor(Math.random()*3);cfg.seed=Math.floor(Math.random()*1e8);
+ $('start').value=Math.round(Math.random()*120-60);
+ const delta=25+Math.floor(61*Math.random());
+ $('goal').value=+$('start').value+($('start').value>0?-delta:delta);
+ $('noise').value=Math.floor(Math.random()*15);labels();
+};
+async function run(){
+ pause();for(const id of ['submit','play','seek','random'])$(id).disabled=true;
+ $('status').classList.remove('fail');$('status').textContent='Simulating…';$('summary').textContent='Running the visual policy locally…';
+ const next={design:$('design').value,seed:cfg.seed,start:+$('start').value,goal:+$('goal').value,noise:+$('noise').value,kick:$('kick').checked,blind:$('blind').checked,shift:$('shift').checked,locate:$('locate').checked};
+ try{
+  const res=await fetch('/rollout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(next)});
+  if(!res.ok)throw Error('Simulation failed ('+res.status+')');
+  data=await res.json();command=next;show(0);play();
+ }catch(err){$('status').textContent='Error';$('summary').textContent=err.message}
+ finally{$('submit').disabled=$('random').disabled=false;$('play').disabled=$('seek').disabled=!data}
+}
+$('form').onsubmit=e=>{e.preventDefault();run()};run();
+</script>
+</html>

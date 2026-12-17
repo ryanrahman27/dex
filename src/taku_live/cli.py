@@ -32,6 +32,19 @@ def parser():
     studio.add_argument("--serve", action="store_true")
     studio.add_argument("--port", type=int, default=8012)
     studio.add_argument("--video", type=Path, help="Save the measured rollout as a movie")
+    from .rotary_scene import DESIGNS
+
+    dial = commands.add_parser("rotary", help="Run the markerless dial policy in MuJoCo 4")
+    dial.add_argument("--design", choices=DESIGNS, default="graphite")
+    dial.add_argument("--start", type=float, default=-32.0)
+    dial.add_argument("--goal", type=float, default=41.0)
+    dial.add_argument("--noise", type=int, default=6)
+    dial.add_argument("--kick", action="store_true")
+    dial.add_argument("--shift", action="store_true", help="Move the camera 5 mm off center")
+    dial.add_argument("--locate", action="store_true", help="Locate the shaft center in each frame")
+    dial.add_argument("--seed", type=int, default=42)
+    dial.add_argument("--serve", action="store_true")
+    dial.add_argument("--port", type=int, default=8017)
     from .instrument_scene import PROFILES as INSTRUMENT_PROFILES
 
     bench = commands.add_parser(
@@ -138,6 +151,11 @@ def parser():
 
 def main():
     args = parser().parse_args()
+    if args.command == "rotary":
+        from .rotary_app import run
+
+        run(args)
+        return
     if args.command == "instrument":
         from .instrument_app import run
 

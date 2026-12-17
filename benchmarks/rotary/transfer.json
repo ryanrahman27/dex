@@ -1,0 +1,1195 @@
+{
+  "engine": "4.0.1",
+  "noise": 8,
+  "seed": 7246,
+  "rows": [
+    {
+      "design": "graphite",
+      "kick": 0.0,
+      "trials": [
+        {
+          "start": -52,
+          "goal": 13,
+          "actual": 13.24,
+          "clearance_mm": 12.0,
+          "mean_read_error": 0.3,
+          "passed": true
+        },
+        {
+          "start": -51,
+          "goal": -32,
+          "actual": -28.85,
+          "clearance_mm": 12.0,
+          "mean_read_error": 0.49,
+          "passed": true
+        },
+        {
+          "start": 70,
+          "goal": 13,
+          "actual": 12.83,
+          "clearance_mm": 12.0,
+          "mean_read_error": 0.39,
+          "passed": true
+        },
+        {
+          "start": 16,
+          "goal": -43,
+          "actual": -43.79,
+          "clearance_mm": 12.0,
+          "mean_read_error": 0.73,
+          "passed": true
+        },
+        {
+          "start": -10,
+          "goal": 32,
+          "actual": 32.01,
+          "clearance_mm": 12.0,
+          "mean_read_error": 0.34,
+          "passed": true
+        },
+        {
+          "start": -27,
+          "goal": -14,
+          "actual": -13.6,
+          "clearance_mm": 12.0,
+          "mean_read_error": 0.34,
+          "passed": true
+        },
+        {
+          "start": 27,
+          "goal": -50,
+          "actual": -50.31,
+          "clearance_mm": 12.0,
+          "mean_read_error": 0.76,
+          "passed": true
+        },
+        {
+          "start": 27,
+          "goal": -22,
+          "actual": -22.58,
+          "clearance_mm": 12.0,
+          "mean_read_error": 0.76,
+          "passed": true
+        },
+        {
+          "start": -42,
+          "goal": -55,
+          "actual": -57.02,
+          "clearance_mm": 12.0,
+          "mean_read_error": 0.28,
+          "passed": true
+        },
+        {
+          "start": 41,
+          "goal": 19,
+          "actual": 18.96,
+          "clearance_mm": 12.0,
+          "mean_read_error": 0.41,
+          "passed": true
+        },
+        {
+          "start": 25,
+          "goal": -32,
+          "actual": -32.41,
+          "clearance_mm": 12.0,
+          "mean_read_error": 0.64,
+          "passed": true
+        },
+        {
+          "start": 25,
+          "goal": 56,
+          "actual": 56.45,
+          "clearance_mm": 12.0,
+          "mean_read_error": 0.27,
+          "passed": true
+        },
+        {
+          "start": -16,
+          "goal": 13,
+          "actual": 13.1,
+          "clearance_mm": 12.0,
+          "mean_read_error": 0.22,
+          "passed": true
+        },
+        {
+          "start": 11,
+          "goal": 56,
+          "actual": 56.34,
+          "clearance_mm": 12.0,
+          "mean_read_error": 0.16,
+          "passed": true
+        },
+        {
+          "start": 8,
+          "goal": 30,
+          "actual": 29.87,
+          "clearance_mm": 12.0,
+          "mean_read_error": 0.68,
+          "passed": true
+        },
+        {
+          "start": -67,
+          "goal": -22,
+          "actual": -22.03,
+          "clearance_mm": 12.0,
+          "mean_read_error": 0.58,
+          "passed": true
+        },
+        {
+          "start": -66,
+          "goal": 21,
+          "actual": 21.61,
+          "clearance_mm": 12.0,
+          "mean_read_error": 0.28,
+          "passed": true
+        },
+        {
+          "start": 61,
+          "goal": 10,
+          "actual": 9.7,
+          "clearance_mm": 12.0,
+          "mean_read_error": 0.47,
+          "passed": true
+        },
+        {
+          "start": 34,
+          "goal": 9,
+          "actual": 8.73,
+          "clearance_mm": 12.0,
+          "mean_read_error": 0.28,
+          "passed": true
+        },
+        {
+          "start": 16,
+          "goal": -25,
+          "actual": -25.5,
+          "clearance_mm": 12.0,
+          "mean_read_error": 0.53,
+          "passed": true
+        },
+        {
+          "start": -2,
+          "goal": -21,
+          "actual": -21.29,
+          "clearance_mm": 12.0,
+          "mean_read_error": 0.53,
+          "passed": true
+        },
+        {
+          "start": -69,
+          "goal": -55,
+          "actual": -53.73,
+          "clearance_mm": 12.0,
+          "mean_read_error": 0.49,
+          "passed": true
+        },
+        {
+          "start": 11,
+          "goal": 55,
+          "actual": 55.41,
+          "clearance_mm": 12.0,
+          "mean_read_error": 0.13,
+          "passed": true
+        },
+        {
+          "start": 9,
+          "goal": 78,
+          "actual": 78.32,
+          "clearance_mm": 12.0,
+          "mean_read_error": 0.18,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "design": "graphite",
+      "kick": 7.5,
+      "trials": [
+        {
+          "start": -52,
+          "goal": 13,
+          "actual": 16.15,
+          "clearance_mm": 12.0,
+          "mean_read_error": 0.26,
+          "passed": true
+        },
+        {
+          "start": -51,
+          "goal": -32,
+          "actual": -30.05,
+          "clearance_mm": 12.0,
+          "mean_read_error": 0.49,
+          "passed": true
+        },
+        {
+          "start": 70,
+          "goal": 13,
+          "actual": 10.0,
+          "clearance_mm": 12.0,
+          "mean_read_error": 0.45,
+          "passed": true
+        },
+        {
+          "start": 16,
+          "goal": -43,
+          "actual": -46.52,
+          "clearance_mm": 12.0,
+          "mean_read_error": 0.52,
+          "passed": true
+        },
+        {
+          "start": -10,
+          "goal": 32,
+          "actual": 35.01,
+          "clearance_mm": 12.0,
+          "mean_read_error": 0.34,
+          "passed": true
+        },
+        {
+          "start": -27,
+          "goal": -14,
+          "actual": -11.05,
+          "clearance_mm": 12.0,
+          "mean_read_error": 0.37,
+          "passed": true
+        },
+        {
+          "start": 27,
+          "goal": -50,
+          "actual": -50.86,
+          "clearance_mm": 12.0,
+          "mean_read_error": 0.7,
+          "passed": true
+        },
+        {
+          "start": 27,
+          "goal": -22,
+          "actual": -25.45,
+          "clearance_mm": 12.0,
+          "mean_read_error": 0.63,
+          "passed": true
+        },
+        {
+          "start": -42,
+          "goal": -55,
+          "actual": -58.92,
+          "clearance_mm": 12.0,
+          "mean_read_error": 0.41,
+          "passed": true
+        },
+        {
+          "start": 41,
+          "goal": 19,
+          "actual": 17.91,
+          "clearance_mm": 12.0,
+          "mean_read_error": 0.36,
+          "passed": true
+        },
+        {
+          "start": 25,
+          "goal": -32,
+          "actual": -33.28,
+          "clearance_mm": 12.0,
+          "mean_read_error": 0.62,
+          "passed": true
+        },
+        {
+          "start": 25,
+          "goal": 56,
+          "actual": 59.36,
+          "clearance_mm": 12.0,
+          "mean_read_error": 0.25,
+          "passed": true
+        },
+        {
+          "start": -16,
+          "goal": 13,
+          "actual": 16.46,
+          "clearance_mm": 12.0,
+          "mean_read_error": 0.23,
+          "passed": true
+        },
+        {
+          "start": 11,
+          "goal": 56,
+          "actual": 59.15,
+          "clearance_mm": 12.0,
+          "mean_read_error": 0.26,
+          "passed": true
+        },
+        {
+          "start": 8,
+          "goal": 30,
+          "actual": 31.04,
+          "clearance_mm": 12.0,
+          "mean_read_error": 0.52,
+          "passed": true
+        },
+        {
+          "start": -67,
+          "goal": -22,
+          "actual": -19.04,
+          "clearance_mm": 12.0,
+          "mean_read_error": 0.44,
+          "passed": true
+        },
+        {
+          "start": -66,
+          "goal": 21,
+          "actual": 23.31,
+          "clearance_mm": 12.0,
+          "mean_read_error": 0.31,
+          "passed": true
+        },
+        {
+          "start": 61,
+          "goal": 10,
+          "actual": 9.08,
+          "clearance_mm": 12.0,
+          "mean_read_error": 0.47,
+          "passed": true
+        },
+        {
+          "start": 34,
+          "goal": 9,
+          "actual": 8.2,
+          "clearance_mm": 12.0,
+          "mean_read_error": 0.36,
+          "passed": true
+        },
+        {
+          "start": 16,
+          "goal": -25,
+          "actual": -26.44,
+          "clearance_mm": 12.0,
+          "mean_read_error": 0.51,
+          "passed": true
+        },
+        {
+          "start": -2,
+          "goal": -21,
+          "actual": -22.4,
+          "clearance_mm": 12.0,
+          "mean_read_error": 0.56,
+          "passed": true
+        },
+        {
+          "start": -69,
+          "goal": -55,
+          "actual": -51.84,
+          "clearance_mm": 12.0,
+          "mean_read_error": 0.4,
+          "passed": true
+        },
+        {
+          "start": 11,
+          "goal": 55,
+          "actual": 58.24,
+          "clearance_mm": 12.0,
+          "mean_read_error": 0.22,
+          "passed": true
+        },
+        {
+          "start": 9,
+          "goal": 78,
+          "actual": 78.66,
+          "clearance_mm": 12.0,
+          "mean_read_error": 0.3,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "design": "ceramic",
+      "kick": 0.0,
+      "trials": [
+        {
+          "start": -52,
+          "goal": 13,
+          "actual": 12.12,
+          "clearance_mm": 16.0,
+          "mean_read_error": 0.39,
+          "passed": true
+        },
+        {
+          "start": -51,
+          "goal": -32,
+          "actual": -33.51,
+          "clearance_mm": 16.0,
+          "mean_read_error": 0.87,
+          "passed": true
+        },
+        {
+          "start": 70,
+          "goal": 13,
+          "actual": 12.38,
+          "clearance_mm": 16.0,
+          "mean_read_error": 0.32,
+          "passed": true
+        },
+        {
+          "start": 16,
+          "goal": -43,
+          "actual": -44.51,
+          "clearance_mm": 16.0,
+          "mean_read_error": 0.87,
+          "passed": true
+        },
+        {
+          "start": -10,
+          "goal": 32,
+          "actual": 32.96,
+          "clearance_mm": 16.0,
+          "mean_read_error": 0.51,
+          "passed": true
+        },
+        {
+          "start": -27,
+          "goal": -14,
+          "actual": -13.71,
+          "clearance_mm": 16.0,
+          "mean_read_error": 1.22,
+          "passed": true
+        },
+        {
+          "start": 27,
+          "goal": -50,
+          "actual": -51.21,
+          "clearance_mm": 16.0,
+          "mean_read_error": 0.9,
+          "passed": true
+        },
+        {
+          "start": 27,
+          "goal": -22,
+          "actual": -23.97,
+          "clearance_mm": 16.0,
+          "mean_read_error": 0.94,
+          "passed": true
+        },
+        {
+          "start": -42,
+          "goal": -55,
+          "actual": -58.0,
+          "clearance_mm": 16.0,
+          "mean_read_error": 0.56,
+          "passed": true
+        },
+        {
+          "start": 41,
+          "goal": 19,
+          "actual": 18.07,
+          "clearance_mm": 16.0,
+          "mean_read_error": 0.42,
+          "passed": true
+        },
+        {
+          "start": 25,
+          "goal": -32,
+          "actual": -34.53,
+          "clearance_mm": 16.0,
+          "mean_read_error": 1.21,
+          "passed": true
+        },
+        {
+          "start": 25,
+          "goal": 56,
+          "actual": 55.97,
+          "clearance_mm": 16.0,
+          "mean_read_error": 0.23,
+          "passed": true
+        },
+        {
+          "start": -16,
+          "goal": 13,
+          "actual": 13.03,
+          "clearance_mm": 16.0,
+          "mean_read_error": 0.57,
+          "passed": true
+        },
+        {
+          "start": 11,
+          "goal": 56,
+          "actual": 56.28,
+          "clearance_mm": 16.0,
+          "mean_read_error": 0.53,
+          "passed": true
+        },
+        {
+          "start": 8,
+          "goal": 30,
+          "actual": 29.74,
+          "clearance_mm": 16.0,
+          "mean_read_error": 0.39,
+          "passed": true
+        },
+        {
+          "start": -67,
+          "goal": -22,
+          "actual": -23.25,
+          "clearance_mm": 16.0,
+          "mean_read_error": 1.2,
+          "passed": true
+        },
+        {
+          "start": -66,
+          "goal": 21,
+          "actual": 23.74,
+          "clearance_mm": 16.0,
+          "mean_read_error": 0.51,
+          "passed": true
+        },
+        {
+          "start": 61,
+          "goal": 10,
+          "actual": 9.85,
+          "clearance_mm": 16.0,
+          "mean_read_error": 0.53,
+          "passed": true
+        },
+        {
+          "start": 34,
+          "goal": 9,
+          "actual": 8.78,
+          "clearance_mm": 16.0,
+          "mean_read_error": 0.28,
+          "passed": true
+        },
+        {
+          "start": 16,
+          "goal": -25,
+          "actual": -26.06,
+          "clearance_mm": 16.0,
+          "mean_read_error": 0.88,
+          "passed": true
+        },
+        {
+          "start": -2,
+          "goal": -21,
+          "actual": -22.52,
+          "clearance_mm": 16.0,
+          "mean_read_error": 1.33,
+          "passed": true
+        },
+        {
+          "start": -69,
+          "goal": -55,
+          "actual": -53.04,
+          "clearance_mm": 16.0,
+          "mean_read_error": 0.57,
+          "passed": true
+        },
+        {
+          "start": 11,
+          "goal": 55,
+          "actual": 55.06,
+          "clearance_mm": 16.0,
+          "mean_read_error": 0.32,
+          "passed": true
+        },
+        {
+          "start": 9,
+          "goal": 78,
+          "actual": 78.1,
+          "clearance_mm": 16.0,
+          "mean_read_error": 0.39,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "design": "ceramic",
+      "kick": 7.5,
+      "trials": [
+        {
+          "start": -52,
+          "goal": 13,
+          "actual": 12.54,
+          "clearance_mm": 16.0,
+          "mean_read_error": 0.42,
+          "passed": true
+        },
+        {
+          "start": -51,
+          "goal": -32,
+          "actual": -32.95,
+          "clearance_mm": 16.0,
+          "mean_read_error": 0.89,
+          "passed": true
+        },
+        {
+          "start": 70,
+          "goal": 13,
+          "actual": 11.32,
+          "clearance_mm": 16.0,
+          "mean_read_error": 0.36,
+          "passed": true
+        },
+        {
+          "start": 16,
+          "goal": -43,
+          "actual": -45.79,
+          "clearance_mm": 16.0,
+          "mean_read_error": 0.94,
+          "passed": true
+        },
+        {
+          "start": -10,
+          "goal": 32,
+          "actual": 33.27,
+          "clearance_mm": 16.0,
+          "mean_read_error": 0.48,
+          "passed": true
+        },
+        {
+          "start": -27,
+          "goal": -14,
+          "actual": -15.81,
+          "clearance_mm": 16.0,
+          "mean_read_error": 1.48,
+          "passed": true
+        },
+        {
+          "start": 27,
+          "goal": -50,
+          "actual": -51.55,
+          "clearance_mm": 16.0,
+          "mean_read_error": 1.03,
+          "passed": true
+        },
+        {
+          "start": 27,
+          "goal": -22,
+          "actual": -26.47,
+          "clearance_mm": 15.82,
+          "mean_read_error": 1.12,
+          "passed": true
+        },
+        {
+          "start": -42,
+          "goal": -55,
+          "actual": -55.97,
+          "clearance_mm": 16.0,
+          "mean_read_error": 0.76,
+          "passed": true
+        },
+        {
+          "start": 41,
+          "goal": 19,
+          "actual": 19.41,
+          "clearance_mm": 16.0,
+          "mean_read_error": 0.37,
+          "passed": true
+        },
+        {
+          "start": 25,
+          "goal": -32,
+          "actual": -35.22,
+          "clearance_mm": 16.0,
+          "mean_read_error": 1.29,
+          "passed": true
+        },
+        {
+          "start": 25,
+          "goal": 56,
+          "actual": 56.46,
+          "clearance_mm": 16.0,
+          "mean_read_error": 0.37,
+          "passed": true
+        },
+        {
+          "start": -16,
+          "goal": 13,
+          "actual": 12.63,
+          "clearance_mm": 16.0,
+          "mean_read_error": 0.48,
+          "passed": true
+        },
+        {
+          "start": 11,
+          "goal": 56,
+          "actual": 56.3,
+          "clearance_mm": 16.0,
+          "mean_read_error": 0.49,
+          "passed": true
+        },
+        {
+          "start": 8,
+          "goal": 30,
+          "actual": 29.94,
+          "clearance_mm": 16.0,
+          "mean_read_error": 0.42,
+          "passed": true
+        },
+        {
+          "start": -67,
+          "goal": -22,
+          "actual": -23.3,
+          "clearance_mm": 16.0,
+          "mean_read_error": 1.29,
+          "passed": true
+        },
+        {
+          "start": -66,
+          "goal": 21,
+          "actual": 23.94,
+          "clearance_mm": 16.0,
+          "mean_read_error": 0.57,
+          "passed": true
+        },
+        {
+          "start": 61,
+          "goal": 10,
+          "actual": 8.72,
+          "clearance_mm": 16.0,
+          "mean_read_error": 0.47,
+          "passed": true
+        },
+        {
+          "start": 34,
+          "goal": 9,
+          "actual": 8.58,
+          "clearance_mm": 16.0,
+          "mean_read_error": 0.38,
+          "passed": true
+        },
+        {
+          "start": 16,
+          "goal": -25,
+          "actual": -27.73,
+          "clearance_mm": 16.0,
+          "mean_read_error": 1.08,
+          "passed": true
+        },
+        {
+          "start": -2,
+          "goal": -21,
+          "actual": -22.24,
+          "clearance_mm": 16.0,
+          "mean_read_error": 1.12,
+          "passed": true
+        },
+        {
+          "start": -69,
+          "goal": -55,
+          "actual": -54.87,
+          "clearance_mm": 16.0,
+          "mean_read_error": 0.63,
+          "passed": true
+        },
+        {
+          "start": 11,
+          "goal": 55,
+          "actual": 55.52,
+          "clearance_mm": 16.0,
+          "mean_read_error": 0.51,
+          "passed": true
+        },
+        {
+          "start": 9,
+          "goal": 78,
+          "actual": 78.5,
+          "clearance_mm": 16.0,
+          "mean_read_error": 0.48,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "design": "brass",
+      "kick": 0.0,
+      "trials": [
+        {
+          "start": -52,
+          "goal": 13,
+          "actual": 13.03,
+          "clearance_mm": 9.0,
+          "mean_read_error": 0.58,
+          "passed": true
+        },
+        {
+          "start": -51,
+          "goal": -32,
+          "actual": -31.99,
+          "clearance_mm": 9.0,
+          "mean_read_error": 0.26,
+          "passed": true
+        },
+        {
+          "start": 70,
+          "goal": 13,
+          "actual": 12.34,
+          "clearance_mm": 9.0,
+          "mean_read_error": 0.29,
+          "passed": true
+        },
+        {
+          "start": 16,
+          "goal": -43,
+          "actual": -43.87,
+          "clearance_mm": 9.0,
+          "mean_read_error": 0.51,
+          "passed": true
+        },
+        {
+          "start": -10,
+          "goal": 32,
+          "actual": 31.91,
+          "clearance_mm": 9.0,
+          "mean_read_error": 0.48,
+          "passed": true
+        },
+        {
+          "start": -27,
+          "goal": -14,
+          "actual": -13.51,
+          "clearance_mm": 9.0,
+          "mean_read_error": 0.25,
+          "passed": true
+        },
+        {
+          "start": 27,
+          "goal": -50,
+          "actual": -50.59,
+          "clearance_mm": 9.0,
+          "mean_read_error": 0.45,
+          "passed": true
+        },
+        {
+          "start": 27,
+          "goal": -22,
+          "actual": -22.66,
+          "clearance_mm": 9.0,
+          "mean_read_error": 0.29,
+          "passed": true
+        },
+        {
+          "start": -42,
+          "goal": -55,
+          "actual": -57.38,
+          "clearance_mm": 9.0,
+          "mean_read_error": 0.44,
+          "passed": true
+        },
+        {
+          "start": 41,
+          "goal": 19,
+          "actual": 18.37,
+          "clearance_mm": 9.0,
+          "mean_read_error": 0.28,
+          "passed": true
+        },
+        {
+          "start": 25,
+          "goal": -32,
+          "actual": -32.77,
+          "clearance_mm": 9.0,
+          "mean_read_error": 0.46,
+          "passed": true
+        },
+        {
+          "start": 25,
+          "goal": 56,
+          "actual": 56.13,
+          "clearance_mm": 9.0,
+          "mean_read_error": 0.51,
+          "passed": true
+        },
+        {
+          "start": -16,
+          "goal": 13,
+          "actual": 12.86,
+          "clearance_mm": 9.0,
+          "mean_read_error": 0.26,
+          "passed": true
+        },
+        {
+          "start": 11,
+          "goal": 56,
+          "actual": 56.6,
+          "clearance_mm": 9.0,
+          "mean_read_error": 0.28,
+          "passed": true
+        },
+        {
+          "start": 8,
+          "goal": 30,
+          "actual": 30.09,
+          "clearance_mm": 9.0,
+          "mean_read_error": 0.35,
+          "passed": true
+        },
+        {
+          "start": -67,
+          "goal": -22,
+          "actual": -22.34,
+          "clearance_mm": 9.0,
+          "mean_read_error": 0.41,
+          "passed": true
+        },
+        {
+          "start": -66,
+          "goal": 21,
+          "actual": 20.63,
+          "clearance_mm": 9.0,
+          "mean_read_error": 0.32,
+          "passed": true
+        },
+        {
+          "start": 61,
+          "goal": 10,
+          "actual": 9.37,
+          "clearance_mm": 9.0,
+          "mean_read_error": 0.28,
+          "passed": true
+        },
+        {
+          "start": 34,
+          "goal": 9,
+          "actual": 8.89,
+          "clearance_mm": 9.0,
+          "mean_read_error": 0.2,
+          "passed": true
+        },
+        {
+          "start": 16,
+          "goal": -25,
+          "actual": -25.44,
+          "clearance_mm": 9.0,
+          "mean_read_error": 0.4,
+          "passed": true
+        },
+        {
+          "start": -2,
+          "goal": -21,
+          "actual": -21.17,
+          "clearance_mm": 9.0,
+          "mean_read_error": 0.24,
+          "passed": true
+        },
+        {
+          "start": -69,
+          "goal": -55,
+          "actual": -53.63,
+          "clearance_mm": 9.0,
+          "mean_read_error": 0.65,
+          "passed": true
+        },
+        {
+          "start": 11,
+          "goal": 55,
+          "actual": 55.37,
+          "clearance_mm": 9.0,
+          "mean_read_error": 0.29,
+          "passed": true
+        },
+        {
+          "start": 9,
+          "goal": 78,
+          "actual": 78.33,
+          "clearance_mm": 9.0,
+          "mean_read_error": 0.43,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "design": "brass",
+      "kick": 7.5,
+      "trials": [
+        {
+          "start": -52,
+          "goal": 13,
+          "actual": 15.35,
+          "clearance_mm": 9.0,
+          "mean_read_error": 0.48,
+          "passed": true
+        },
+        {
+          "start": -51,
+          "goal": -32,
+          "actual": -28.72,
+          "clearance_mm": 9.0,
+          "mean_read_error": 0.3,
+          "passed": true
+        },
+        {
+          "start": 70,
+          "goal": 13,
+          "actual": 10.19,
+          "clearance_mm": 9.0,
+          "mean_read_error": 0.37,
+          "passed": true
+        },
+        {
+          "start": 16,
+          "goal": -43,
+          "actual": -45.59,
+          "clearance_mm": 9.0,
+          "mean_read_error": 0.45,
+          "passed": true
+        },
+        {
+          "start": -10,
+          "goal": 32,
+          "actual": 33.34,
+          "clearance_mm": 9.0,
+          "mean_read_error": 0.41,
+          "passed": true
+        },
+        {
+          "start": -27,
+          "goal": -14,
+          "actual": -10.95,
+          "clearance_mm": 9.0,
+          "mean_read_error": 0.28,
+          "passed": true
+        },
+        {
+          "start": 27,
+          "goal": -50,
+          "actual": -51.67,
+          "clearance_mm": 9.0,
+          "mean_read_error": 0.57,
+          "passed": true
+        },
+        {
+          "start": 27,
+          "goal": -22,
+          "actual": -24.97,
+          "clearance_mm": 9.0,
+          "mean_read_error": 0.47,
+          "passed": true
+        },
+        {
+          "start": -42,
+          "goal": -55,
+          "actual": -58.52,
+          "clearance_mm": 9.0,
+          "mean_read_error": 0.32,
+          "passed": true
+        },
+        {
+          "start": 41,
+          "goal": 19,
+          "actual": 18.47,
+          "clearance_mm": 9.0,
+          "mean_read_error": 0.34,
+          "passed": true
+        },
+        {
+          "start": 25,
+          "goal": -32,
+          "actual": -33.65,
+          "clearance_mm": 9.0,
+          "mean_read_error": 0.51,
+          "passed": true
+        },
+        {
+          "start": 25,
+          "goal": 56,
+          "actual": 59.44,
+          "clearance_mm": 9.0,
+          "mean_read_error": 0.46,
+          "passed": true
+        },
+        {
+          "start": -16,
+          "goal": 13,
+          "actual": 15.89,
+          "clearance_mm": 9.0,
+          "mean_read_error": 0.29,
+          "passed": true
+        },
+        {
+          "start": 11,
+          "goal": 56,
+          "actual": 58.57,
+          "clearance_mm": 9.0,
+          "mean_read_error": 0.3,
+          "passed": true
+        },
+        {
+          "start": 8,
+          "goal": 30,
+          "actual": 33.54,
+          "clearance_mm": 9.0,
+          "mean_read_error": 0.4,
+          "passed": true
+        },
+        {
+          "start": -67,
+          "goal": -22,
+          "actual": -18.95,
+          "clearance_mm": 9.0,
+          "mean_read_error": 0.44,
+          "passed": true
+        },
+        {
+          "start": -66,
+          "goal": 21,
+          "actual": 20.31,
+          "clearance_mm": 9.0,
+          "mean_read_error": 0.35,
+          "passed": true
+        },
+        {
+          "start": 61,
+          "goal": 10,
+          "actual": 9.41,
+          "clearance_mm": 9.0,
+          "mean_read_error": 0.34,
+          "passed": true
+        },
+        {
+          "start": 34,
+          "goal": 9,
+          "actual": 8.49,
+          "clearance_mm": 9.0,
+          "mean_read_error": 0.25,
+          "passed": true
+        },
+        {
+          "start": 16,
+          "goal": -25,
+          "actual": -25.53,
+          "clearance_mm": 9.0,
+          "mean_read_error": 0.46,
+          "passed": true
+        },
+        {
+          "start": -2,
+          "goal": -21,
+          "actual": -22.04,
+          "clearance_mm": 9.0,
+          "mean_read_error": 0.32,
+          "passed": true
+        },
+        {
+          "start": -69,
+          "goal": -55,
+          "actual": -51.51,
+          "clearance_mm": 9.0,
+          "mean_read_error": 0.52,
+          "passed": true
+        },
+        {
+          "start": 11,
+          "goal": 55,
+          "actual": 58.51,
+          "clearance_mm": 9.0,
+          "mean_read_error": 0.36,
+          "passed": true
+        },
+        {
+          "start": 9,
+          "goal": 78,
+          "actual": 80.46,
+          "clearance_mm": 9.0,
+          "mean_read_error": 0.38,
+          "passed": true
+        }
+      ]
+    }
+  ]
+}

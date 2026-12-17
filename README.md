@@ -24,7 +24,23 @@ Open [the local dashboard](http://127.0.0.1:8000). Select **Pick → Blue → Ex
 
 The dashboard, video export and RGB experiments need a working OpenGL context. State-based training and evaluation also work without a display. Local runs require no cloud credentials.
 
+### Markerless dial control
+
+[![A simulated gripper turning a dial beside the policy camera and angle measurements](docs/media/selector.jpg)](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/selector.mp4)
+
+Try the **Isaac Lab trained wrist and gripper policy** locally in MuJoCo 4. It takes a fresh camera reading and hand measurements every 1/30 simulated second. The dial rotates through pad contact. This experiment starts with the wrist aligned above the shaft.
+
+```sh
+uv run --locked taku rotary --serve --kick --shift --locate --port 8017
+```
+
+Open the [dial viewer](http://127.0.0.1:8017). Leave **Shift camera 5 mm** enabled, toggle **Locate center**, and run the same target twice. Try **Blank the camera** as a control. The viewer computes the entire trial locally before replay.
+
+[Path-traced replay](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/selector.mp4) · [Learned components and limits](experiments/rotary/README.md) · [GPU results](benchmarks/rotary/isaac.json) · [Local transfer](benchmarks/rotary/shifted.json)
+
 ### Contact lab
+
+The older full-arm bench below uses colored visual references, programmed motion sequences and fitted control parameters. The markerless experiment above runs separately.
 
 [![Taku driving the instrument bench](docs/media/instrument.png)](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/instrument.mp4)
 
