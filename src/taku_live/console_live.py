@@ -19,7 +19,7 @@ from pydantic import BaseModel, Field
 from .console_booth import ROOT, arguments, command, protect_session
 from .console_conductor import DEFAULT, INTRO, INTRO_GOAL
 from .console_radio import HZ, N
-from .console_session import perform
+from .console_session import EAR_LIMIT, perform
 
 WORKER = "experiments/isaac/listening_worker.py"
 RECORDS = [ROOT / "assets" / "records" / (k + ".mp3") for k in ("USUAN1100240", "USUAN1500026")]
@@ -59,17 +59,26 @@ def app_for(
     original=True,
     intro_cue=None,
     continuous=False,
+    by_ear=False,
 ):
+    continuous = continuous or by_ear
     if not cmd and recording is None:
         raise ValueError("Select an Isaac worker or recording")
     if continuous and client is None:
         raise ValueError("Continuous direction requires Astra")
+    tail = 26 if intro_cue is not None else 4
     goal = DEFAULT if intro_cue is None else INTRO_GOAL
-    if continuous:
+    if by_ear:
+        goal = ""
+        tail = 18
+    elif continuous:
+        tail = 10
         goal = "Make a smooth two-handed transition from A into B. Keep the beats aligned and the vocals apart. Choose the gestures and timing. Finish on B alone with its loop off."
     if not cmd and (recording / "report.json").is_file():
         report = json.loads((recording / "report.json").read_text())
-        if report.get("instruction"):
+        if report.get("by_ear"):
+            goal = "Astra chose the music controls by ear."
+        elif report.get("instruction"):
             goal = report["instruction"]
         elif [r["move"] for r in report.get("completed", [])] == INTRO:
             goal = INTRO_GOAL
@@ -89,6 +98,7 @@ def app_for(
             .replace("SESSION_MODE", mode)
             .replace("SESSION_LIMIT", str(limit))
             .replace("SESSION_CONTINUOUS", "true" if continuous else "false")
+            .replace("SESSION_EAR", "true" if by_ear else "false")
             .replace("SESSION_CREDIT", "true" if original else "false")
             .replace("SESSION_GOAL", markup.escape(goal))
         )
@@ -107,7 +117,9 @@ def app_for(
 
     @app.post("/session")
     def start(take: RequestSet):
-        if (client and not take.goal.strip()) or (not client and take.goal):
+        if (client and not by_ear and not take.goal.strip()) or (
+            (not client or by_ear) and take.goal
+        ):
             raise HTTPException(422, "Check the session mode and prompt")
         if not guard.acquire(blocking=False):
             raise HTTPException(409, "A set is already playing")
@@ -139,9 +151,10 @@ def app_for(
                         seed=seed,
                         manual=INTRO if client is None and intro_cue is not None else None,
                         continuous=continuous,
+                        by_ear=by_ear,
                         demo_tracks=original,
                         cue_b=intro_cue,
-                        tail=10 if continuous else 26 if intro_cue is not None else 4,
+                        tail=tail,
                     )
                 else:
                     replay(folder, emit, live)
@@ -198,16 +211,26 @@ def main():
         action="store_true",
         help="Keep reviewing the next gesture with overlapping audio and time-stamped camera views during arm motion",
     )
-    parser.add_argument("--limit", type=int, default=10, choices=range(1, 21))
+    parser.add_argument(
+        "--by-ear",
+        action="store_true",
+        help="Let Astra choose the mix from audio and controls with no brief or camera inputs",
+    )
+    parser.add_argument("--limit", type=int, default=10, help="Paid calls per set (default 10)")
     parser.add_argument("--seed", type=int, default=226)
     parser.add_argument("--replay", type=Path)
     parser.add_argument("--tracks", type=Path, nargs=2)
     parser.add_argument(
         "--intro-cue",
         type=float,
-        help="Loop a bar on deck B at this cue in seconds, then blend and release",
+        help="Set B's cue in seconds. Only the local preset forces a loop and release.",
     )
     args = parser.parse_args()
+    if args.by_ear and not args.astra:
+        parser.error("--by-ear requires --astra")
+    cap = EAR_LIMIT if args.by_ear else 20
+    if not 1 <= args.limit <= cap:
+        parser.error(f"--limit must be between 1 and {cap}")
     if args.continuous and not args.astra:
         parser.error("--continuous requires --astra")
     cmd = command(args, WORKER)
@@ -230,9 +253,12 @@ def main():
     if args.astra:
         from openai import OpenAI
 
-        print(
-            f"Each set can send up to {args.limit} paid requests with music excerpts, camera images and the goal to OpenAI."
+        inputs = (
+            "mix and cue audio and control state"
+            if args.by_ear
+            else "music excerpts, camera images and the goal"
         )
+        print(f"Each set can send up to {args.limit} paid requests with {inputs} to OpenAI.")
         key = (
             os.getenv("OPENAI_API_KEY", "").strip()
             or getpass("OpenAI API key (session only) ").strip()
@@ -259,6 +285,7 @@ def main():
             ),
             args.intro_cue,
             args.continuous,
+            args.by_ear,
         ),
         host="127.0.0.1",
         port=args.port,

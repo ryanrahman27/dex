@@ -20,6 +20,8 @@ def direction(report, row):
     turn = report["decisions"][row["calls"] - 1]
     prefix = f"ASTRA 6.3    /    {row['calls']:02d}"
     if row["thinking"]:
+        if report.get("by_ear"):
+            return prefix + "    /    LISTENING BY EAR"
         return prefix + "    /    REVIEWING AUDIO + RGB"
     if "error" in turn:
         return prefix + "    /    REQUEST FAILED"
@@ -33,6 +35,9 @@ def direction(report, row):
         status = "END SET"
     elif turn.get("accepted", float("inf")) < row["meters"]["t"]:
         status = f"CALLED {key.upper()}{value}"
+    if report.get("by_ear"):
+        cue = " + B CUE" if turn.get("cue_seconds") else ""
+        return f"{prefix}    /    {turn['seconds']:g} s AUDIO{cue}    /    {status}"
     views = len(turn["images"])
     unit = "VIEW" if views == 1 else "VIEWS"
     return f"{prefix}    /    {turn['seconds']:g} s AUDIO + {views} {unit}    /    {status}"
@@ -80,11 +85,14 @@ def overlay(im, row, report, wrist):
         actor = "LOCAL AUDIO"
     if ts < 4:
         label(50, 558, actor + "   +   LEARNED ROBOT SKILLS", 21, teal)
-        label(45, 637, "Two hands on the mix" if dual else "Mix by ear", 78, white, "display")
+        title = "Two hands on the mix" if dual else "Mix by ear"
+        label(45, 637, "By ear" if report.get("by_ear") else title, 78, white, "display")
         label(
             50,
             690,
-            "Pitch fader   /   Jog wheel   /   Crossfader"
+            "Live audio   /   Astra selects each gesture"
+            if report.get("by_ear")
+            else "Pitch fader   /   Jog wheel   /   Crossfader"
             if dual
             else "Two records   /   Physical pitch control   /   No Sync button",
             23,
@@ -113,11 +121,18 @@ def overlay(im, row, report, wrist):
         title = "Listening for the beat"
         if item:
             key = item["control"]
+            side = key[-1]
+            previous = report["completed"][: row["completed"]]
+            looping = sum(m["move"]["control"] == key for m in previous) % 2
             title = {
                 "playB": "Start deck B",
                 "cueA": "Cue deck A",
                 "playA": "Toggle deck A",
-                "loopB": "Release the loop" if row["completed"] else "Loop the intro",
+                "loopB": "Release the loop" if looping else "Loop four beats on B",
+                "loopA": "Release the loop" if looping else "Loop four beats on A",
+                "filter" + side: f"Filter {side}   {item['value']:+g}°",
+                "echo" + side: f"Toggle echo on {side}",
+                "jogA": f"Scratch A   × {item['value']:g}",
                 "matchB": "Match B by ear",
                 "matchA": "Match A by ear",
                 "cross": f"Blend to {item['value']:g}% B",

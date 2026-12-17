@@ -77,6 +77,12 @@ if(astra&&SESSION_CONTINUOUS)$("mode").textContent="Astra 6.3 / Continuous";
 $("goal").readOnly=!astra;$("start").textContent=replay?"Play the session":"Start the set";
 $("cost").textContent=replay?"Recorded sound and RGB at the original pace. No API calls.":astra?"Up to SESSION_LIMIT paid calls per set. The prompt, music clips, meters and simulated camera views go to OpenAI.":"Runs the displayed five gestures on the GPU without a model call.";
 if(astra&&SESSION_CONTINUOUS)$("cost").textContent+=" Astra reviews the next move while the arms work.";
+if(astra&&SESSION_EAR){
+ $("mode").textContent="Astra 6.3 / By ear";
+ $("goal").hidden=true;
+ document.querySelector('label[for="goal"]').hidden=true;
+ $("cost").textContent="Up to SESSION_LIMIT paid calls per set. OpenAI receives mix excerpts, the B cue and control state. Astra chooses by ear. The arms use the cameras locally.";
+}
 if(SESSION_CREDIT){$("song0").textContent="Enter the Party";$("song1").textContent="EDM Detection Mode"}else{$("credit").hidden=true}
 let audio,next,controller,previous,cycle=0;
 function schedule(p){

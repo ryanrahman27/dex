@@ -16,8 +16,29 @@ from pathlib import Path
 import numpy as np
 from openai import APIConnectionError, OpenAIError
 
-from .console_conductor import MANUAL, decide, valid
+from .console_conductor import MANUAL, decide, decide_by_ear, valid
 from .console_radio import HZ, RATE, Radio, monitor
+
+EAR_INTERVAL = 1.5
+EAR_LIMIT = 96
+
+
+def ear_state(mixer, active, planned, remaining, completed):
+    """Keep music estimates, images, track metadata and prompts out of the request."""
+    meters = mixer.status()
+    return {
+        "active": active,
+        "proposed": planned,
+        "remaining_calls": remaining,
+        "completed": completed.copy(),
+        "playing": meters["playing"],
+        "loop": meters["loop"],
+        "cross": meters["mix"],
+        "echo": [deck.echo for deck in mixer.decks],
+        "filter": [round(float(d.filter), 1) for d in mixer.decks],
+        "pitch": [round((d.speed - 1) * 100, 2) for d in mixer.decks],
+        "follower": mixer.follower if mixer.matched else None,
+    }
 
 
 @contextmanager
@@ -89,8 +110,11 @@ def perform(
     cue_b=None,
     tail=4,
     continuous=False,
+    by_ear=False,
 ):
     folder.mkdir(parents=True, exist_ok=True)
+    if by_ear and (not continuous or goal):
+        raise ValueError("By-ear direction requires continuous mode and an empty goal")
     if continuous and (client is None or manual is not None):
         raise ValueError("Continuous direction requires a live model and no manual sequence")
     if client is None:
@@ -100,6 +124,9 @@ def perform(
         for item in manual:
             if valid(item)["control"] in ("listen", "end"):
                 raise ValueError("Expected a physical action")
+    elif by_ear:
+        if not 1 <= limit <= EAR_LIMIT:
+            raise ValueError("Invalid by-ear request limit")
     elif not (1 <= limit <= 20 and 0 < len(goal.strip()) <= 360):
         raise ValueError("Invalid live request")
     started = time.monotonic()
@@ -107,11 +134,19 @@ def perform(
     if not 0 <= tail <= 45:
         raise ValueError("Choose up to 45 seconds of outro")
     mixer = Radio(sources, cue_b=cue_b)
+    interval = EAR_INTERVAL if by_ear else 7 if continuous else 5
+    if by_ear:
+        deck = mixer.decks[1]
+        preview = deck.source[(deck.start + np.arange(3 * RATE)) % len(deck.source)]
+        cue_pcm = (np.tanh(preview * deck.gain * 1.4) * 30700).astype("<i2").tobytes()
+        (folder / "cue-b.pcm").write_bytes(cue_pcm)
     config = {"seed": seed, "bpm": mixer.bpm}
     report = {
         **config,
         "instruction": goal,
         "continuous": continuous,
+        "by_ear": by_ear,
+        "review_interval": interval,
         "cue_seconds": [d.start / RATE for d in mixer.decks],
         "demo_tracks": demo_tracks,
         "loops": [],
@@ -121,14 +156,25 @@ def perform(
         "source": "astra" if client else "manual",
     }
 
-    def save():
+    def save(final=False):
         tmp = folder / "report.tmp"
         tmp.write_text(json.dumps(report, indent=2))
-        tmp.replace(folder / "report.json")
+        # A Windows reader can temporarily block rename on a WSL mount.
+        # Defer a checkpoint instead of interrupting a physical gesture.
+        for attempt in range(11):
+            try:
+                tmp.replace(folder / "report.json")
+                return
+            except PermissionError:
+                if not final:
+                    return
+                if attempt == 10:
+                    raise
+                time.sleep(0.1)
 
     def finish(status):
         report.update(result=status, final=mixer.status(), buttons=mixer.events)
-        save()
+        save(final=True)
         emit({"stage": status, "finished": True, "ticks": mixer.tick})
 
     emit({"stage": "Opening Isaac Sim on the GPU", "tempo": mixer.bpm})
@@ -241,10 +287,11 @@ def perform(
                         if (
                             isinstance(exc, APIConnectionError)
                             and calls < limit
-                            and sum("error" in x for x in report["decisions"]) <= 1
+                            and sum("error" in x for x in report["decisions"])
+                            <= (3 if by_ear else 1)
                         ):
                             planned = None
-                            last_call = mixer.tick - 3 * HZ
+                            last_call = mixer.tick - 3 * HZ if not by_ear else mixer.tick
                         else:
                             planned = None
                             stop_reason = "Astra unavailable"
@@ -267,13 +314,16 @@ def perform(
                         and (
                             planned is None or (continuous and active is not None and calls < limit)
                         )
-                        and (not calls or mixer.tick - last_call >= (7 if continuous else 5) * HZ)
+                        and (not calls or mixer.tick - last_call >= interval * HZ)
                     ):
                         if calls >= limit:
                             stop_reason = "Request limit"
                             blocked = True
                         else:
-                            offset = min(len(rolling), mixer.tick - last_heard + HZ)
+                            offset = min(
+                                len(rolling),
+                                max(4 * HZ if by_ear else 0, mixer.tick - last_heard + HZ),
+                            )
                             recent = b"".join(list(rolling)[-offset:])
                             context = {
                                 "completed": past.copy(),
@@ -282,7 +332,18 @@ def perform(
                                 "skill": skill,
                             }
                             pictures = list(views.items())
-                            if continuous:
+                            if by_ear:
+                                state = ear_state(mixer, active, planned, limit - calls - 1, past)
+                                cue = (
+                                    cue_pcm
+                                    if not mixer.decks[1].playing
+                                    and mixer.decks[1].head == mixer.decks[1].start
+                                    else b""
+                                )
+                                state["cue_seconds"] = len(cue) / (4 * RATE)
+                                context.update(proposed=planned, view_times=[], controls=state)
+                                request = (decide_by_ear, client, state, recent, cue)
+                            elif continuous:
                                 pictures = recent_views(history, mixer.tick - offset)
                                 context.update(
                                     proposed=planned,
@@ -293,7 +354,9 @@ def perform(
                             report["decisions"].append({"at": mixer.tick / HZ, **context})
                             calls += 1
                             last_call = mixer.tick
-                            pending = pool.submit(decide, client, goal, context, recent, pictures)
+                            if not by_ear:
+                                request = (decide, client, goal, context, recent, pictures)
+                            pending = pool.submit(*request)
                     # A fresh response can replace the queued gesture. Never start
                     # the older proposal while the review is still in flight.
                     if active is None and planned and pending is None and not blocked:
@@ -326,6 +389,12 @@ def perform(
                                 mode = "ride"
                             send({**action, "mode": mode, "follower": mixer.follower})
                             skill = "approach"
+                for side, deck in zip("AB", mixer.decks):
+                    deck.contact = bool(
+                        active
+                        and active["control"] == "jog" + side
+                        and skill in ("scratch", "return")
+                    )
                 pcm = mixer.render().tobytes()
                 audio.writeframesraw(pcm)
                 rolling.append(pcm)

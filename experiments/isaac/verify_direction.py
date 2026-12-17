@@ -8,7 +8,7 @@ import json
 import wave
 from pathlib import Path
 
-from taku_live.console_conductor import MODEL, sound
+from taku_live.console_conductor import MODEL, audition
 from taku_live.console_radio import HZ, RATE, N
 
 
@@ -17,6 +17,10 @@ def verify(folder):
     turns = report["decisions"]
     if not (report.get("continuous") and report["source"] == "astra" and turns):
         raise ValueError("Expected a continuous Astra session")
+    by_ear = report.get("by_ear", False)
+    if by_ear and report["instruction"]:
+        raise ValueError("Unexpected musical brief")
+    cue = (folder / "cue-b.pcm").read_bytes() if by_ear else b""
     path = folder / "timeline.jsonl"
     with path.open() if path.is_file() else gzip.open(folder / "timeline.jsonl.gz", "rt") as f:
         rows = [json.loads(line) for line in f]
@@ -40,12 +44,24 @@ def verify(folder):
         start = end - round(turn["seconds"] * HZ)
         if not 0 <= start < end <= len(rows) or not turn["at"] <= turn["received"]:
             raise ValueError(f"Invalid clock at turn {n}")
-        clip = sound(pcm[4 * N * start : 4 * N * end])
+        preview = b""
+        if by_ear:
+            if turn["images"] or turn["view_times"]:
+                raise ValueError("Unexpected image input")
+            if turn["cue_seconds"]:
+                preview = cue
+            if len(preview) != 4 * RATE * turn["cue_seconds"] or (
+                turn["controls"]["cue_seconds"] != turn["cue_seconds"]
+            ):
+                raise ValueError("Invalid cue duration")
+        clip = audition(pcm[4 * N * start : 4 * N * end], preview)
         if hashlib.sha256(clip).hexdigest() != turn["audio_sha256"]:
             raise ValueError(f"Audio mismatch at turn {n}")
         gaps += max(0, start - frontier)
         frontier = max(frontier, end)
-        if not turn["view_times"] or len(turn["view_times"]) != len(turn["images"]):
+        if not by_ear and (
+            not turn["view_times"] or len(turn["view_times"]) != len(turn["images"])
+        ):
             raise ValueError(f"Missing visual evidence at turn {n}")
         for label, digest in zip(turn["view_times"], turn["images"]):
             camera, at = label.split(" at ")

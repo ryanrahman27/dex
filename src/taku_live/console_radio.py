@@ -61,6 +61,8 @@ class Deck:
         self.travel = 0.0
         self.loop = None
         self.vinyl = None
+        self.contact = False
+        self.turn_history = deque([0.0, 0.0], maxlen=2)
         self.echo = False
         self.filter = 0.0
         self.history = deque(maxlen=50)
@@ -99,7 +101,16 @@ class Deck:
                 start, length = self.loop
                 self.head = start + (self.head - start) % length
         self.nudge = 0.0
-        rotating = abs(self.turn) > 0.003
+        # A missed simulator packet is not a release of the platter. Spread
+        # each measured displacement over three audio blocks while in contact.
+        # The weights sum to one, including the final two blocks after release.
+        if self.contact or any(self.turn_history):
+            old, previous = self.turn_history
+            self.turn_history.append(self.turn if abs(self.turn) > 0.003 else 0.0)
+            self.turn = (old + 2 * previous + self.turn_history[-1]) * 0.25
+            rotating = True
+        else:
+            rotating = abs(self.turn) > 0.003
         if rotating:
             if self.vinyl is None:
                 self.vinyl = dry
@@ -131,6 +142,8 @@ class Deck:
                 x = low if self.filter < 0 else x - low
         else:
             x = np.zeros((N, 2))
+        if rotating and not distance:
+            x.fill(0)
         x[:96] += (self.tail - x[0]) * np.linspace(1, 0, 96)[:, None]
         self.tail = x[-1].copy()
         delay = round(0.75 * 60 * HZ / (self.tempo * rate))

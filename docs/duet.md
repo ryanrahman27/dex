@@ -37,6 +37,21 @@ Try “Make a smooth two-handed transition from A into B. B has a short drum int
 - Each response can confirm or replace a pending proposal, ask for another listen or end the set. A gesture already in progress finishes first. If a new review is in flight when the arm finishes, the controller waits for it. A model error or exhausted budget can end the session early. There is no manual fallback. The 20-request example is a paid ceiling for one set. The default is ten. After a normal end the mixer records another ten seconds.
 - The recorded decision log includes request and response times, SHA-256 digests for the supplied sound and images, and an `accepted` timestamp for dispatched choices. Run `uv run python -m experiments.isaac.verify_direction runs/radio/SESSION` against an unmodified recording. It recomputes input digests from the camera log and master WAV, measures audio coverage through the final request and checks accepted gestures against the execution log. This verifies local consistency. It cannot establish how much weight the model gave each input.
 
+### Let Astra mix by ear
+
+```sh
+uv run python -m taku_live.console_live --vm my-gpu --astra --by-ear \
+  --tracks "/music/first.mp3" "/music/second.mp3" --limit 72
+```
+
+The monitor opens without a prompt. Astra gets the job of mixing two records, the control definitions and the state of the robot. It chooses the gestures, effects and timing. The request excludes track names, beat estimates, camera views and a musical brief. The arms still use RGB locally in Isaac, and the beatmatching skill still listens to the two decks. An optional `--intro-cue` selects a starting position on B.
+
+The first request starts after two seconds. Later requests start at least 1.5 seconds apart with one in flight at a time. Each normally includes the last four seconds of master audio. A slower response extends the next window to preserve overlap up to the 24-second buffer. When B is stopped at its starting cue, a three-second preview of B and 200 ms of silence precede the master. Only the master plays to the audience.
+
+The model can revise its proposal while the arms move. Physical gestures can take several seconds and run to completion. A new review does not interrupt a grasp. During a scratch, the mixer spreads measured wheel displacement over three audio blocks so a missing update does not release the platter mid-stroke.
+
+Each set can incur up to `--limit` paid requests. The default is 10, which may be too short for a full set. The maximum for this mode is 96. Only use audio you can send to OpenAI. Keep the local session directory private, including the master, cue, camera log and reports. After a normal end the recorder captures 18 seconds of playback. The verification command above checks the audio windows against the master and saved cue.
+
 ### Local preset
 
 For a private mix from your own local files, omit `--astra`. With `--intro-cue` the default sequence presses Loop on the stopped incoming deck, starts it, matches it, fades over, then releases the loop. Pick a time in seconds with at least six seconds of pre-roll and four clean beats ahead. The loop length freezes at the physical button press. Playback continues for 26 seconds after the last gesture.
