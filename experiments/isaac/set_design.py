@@ -61,13 +61,14 @@ def cable(stage, points, diameter=0.006):
     stage.paint(curve, "ink")
 
 
-def studio(stage, booth=False):
+def studio(stage, booth=False, performance=False):
     def add(p, s, c, r=None):
         return stage.shape("/World/Studio", p, s, c, r)
 
     add((0.4175, -0.145, 0.625), (0.3125, 0.865, 0.0249), "wood")
     wood(stage)
-    legends(stage)
+    if not performance:
+        legends(stage)
     add((0.4175, -0.145, 0.598), (0.301, 0.846, 0.004), "charcoal")
     for side in (-0.94, 0.62):
         for x in (0.15, 0.68):
@@ -114,6 +115,8 @@ def studio(stage, booth=False):
                     r,
                 )
         add((0.39, y, 0.70), (0.002, 0.008, 0.0015), "teal")
+    if performance:
+        return
     if booth:
         from decks import decks
 

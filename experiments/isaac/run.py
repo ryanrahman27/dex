@@ -135,17 +135,30 @@ def execute(app, args):
         domain(layout, args.seed)
     elif args.style in ("loft", "gallery"):
         raise ValueError("These scenes require --rgb")
+    performance = getattr(args, "performance", None)
+    if performance:
+        from performance_board import build, position
+
+        position(layout, args.seed)
     q = arm.reset(args.seed, brain.starts, layout.origin)
     stage = Stage(layout)
     stage.robot(arm, q)
-    desk(stage)
-    studio(stage, booth=args.booth)
+    if performance:
+        build(stage)
+    else:
+        desk(stage)
+    studio(stage, booth=args.booth, performance=bool(performance))
     stage.lights()
     if args.rgb:
         from rgb_rig import Rig, decorate
 
         decorate(stage, args.seed, booth=args.booth)
         rig = Rig(app, stage, arm, args.seed, args.out)
+        if performance:
+            from taku_live.joint_vision import Lens
+
+            lens = rig.survey
+            rig.survey = Lens(lens.origin, lens.rotation, lens.tangent * 1.46)
         for _ in range(16):
             app.update()
         survey = rig("survey", q)
@@ -205,6 +218,8 @@ def execute(app, args):
 
     active_start = None
 
+    segment = 0
+
     def step(goal, gap, task, skill):
         nonlocal target, time
         end = np.r_[np.rad2deg(goal), -gap, gap]
@@ -222,12 +237,21 @@ def execute(app, args):
             p, r = data[name]
             local = layout.axes.T @ (p - layout.origin) - [x, y, 0]
             u = layout.axes.T @ r[:, 0]
+            if performance:
+                from taku_live.console_performance import KNOBS, SLIDERS, kind
+
+                k = kind(name)
+                score[name] = float(
+                    np.arctan2(u[1], u[0]) if k in KNOBS else local[1 if k in SLIDERS else 2]
+                )
+                continue
             score[name] = float(
                 np.arctan2(u[1], u[0]) if name == "dial" else local[2 if name == "key" else 1]
             )
         record.append(
             {
                 "task": task,
+                **({"segment": segment} if performance else {}),
                 "elapsed": perf_counter() - active_start if active_start is not None else 0.0,
                 "rgb": rig.index if args.rgb else None,
                 "skill": skill,
@@ -239,6 +263,18 @@ def execute(app, args):
             }
         )
         if len(record) == 1 or record[-2]["skill"] != skill or len(record) % 12 == 0:
+            if performance:
+                print(
+                    "DECK",
+                    len(record),
+                    segment,
+                    task,
+                    skill,
+                    arm.pose(enc)[0].round(4),
+                    round(aperture * 1000, 2),
+                    round(score.get(task, 0), 5),
+                )
+                return enc, aperture
             print(
                 "STEP",
                 len(record),
@@ -275,7 +311,22 @@ def execute(app, args):
             from rgb_net import ROOT, Vision
 
             vision = Vision(args.weights or ROOT, ensemble=args.profile == "adaptive")
-            policy = RGBController(
+            if performance:
+                import torch
+
+                net = ROOT.with_name("performance") / "hand.pt"
+                if not net.is_file():
+                    raise FileNotFoundError("The performance wrist checkpoint is required")
+                vision.nets["hand"].load_state_dict(
+                    torch.load(net, map_location="cpu", weights_only=True)
+                )
+                print("Wrist encoder", net.name, flush=True)
+            controller = RGBController
+            if performance:
+                from performance_arm import DeckArm
+
+                controller = DeckArm
+            policy = controller(
                 arm,
                 brain,
                 vision,
@@ -296,8 +347,13 @@ def execute(app, args):
                 arm, brain, layout.origin, layout.axes, layout.lenses, cam, step, enc, gap, args
             )
         active_start = perf_counter()
-        for task in args.tasks:
-            policy.perform(task)
+        if performance:
+            policy.configure(performance)
+            for segment, item in enumerate(performance["moves"]):
+                policy.play(item)
+        else:
+            for task in args.tasks:
+                policy.perform(task)
     finally:
         if record:
             result = {
@@ -316,12 +372,19 @@ def execute(app, args):
                 "frames": record,
                 "initial": layout.initial,
             }
+            if performance:
+                result["performance"] = performance
             (args.out / "episode.json").write_text(json.dumps(result))
-            summary = grade(result)
+            if performance:
+                from performance_audio import evaluate
+
+                summary = evaluate(result, args.out, args.tracks)
+            else:
+                summary = grade(result)
             (args.out / "score.json").write_text(json.dumps(summary, indent=2))
             print("RESULT", summary)
         sim.detach_stage()
-        if record and args.booth:
+        if record and args.booth and not performance:
             from music import mix
 
             mix(args.out / "mix.wav", record + record[-1:] * 150, 30, args.tracks)

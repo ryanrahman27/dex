@@ -1,0 +1,91 @@
+{
+  "checks": [
+    {
+      "control": "playB",
+      "value": 0,
+      "measured": 9.0,
+      "passed": true
+    },
+    {
+      "control": "syncA",
+      "value": 0,
+      "measured": 9.0,
+      "passed": true
+    },
+    {
+      "control": "pitchA",
+      "value": 4,
+      "measured": 4.184,
+      "passed": true
+    },
+    {
+      "control": "loopA",
+      "value": 0,
+      "measured": 9.0,
+      "passed": true
+    },
+    {
+      "control": "jogA",
+      "value": 2,
+      "measured": 128.46,
+      "passed": true
+    },
+    {
+      "control": "echoA",
+      "value": 0,
+      "measured": 9.0,
+      "passed": true
+    },
+    {
+      "control": "cueA",
+      "value": 0,
+      "measured": 8.398,
+      "passed": true
+    },
+    {
+      "control": "playA",
+      "value": 0,
+      "measured": 9.0,
+      "passed": true
+    }
+  ],
+  "buttons_match": true,
+  "passed": true,
+  "audio": {
+    "events": [
+      {
+        "tick": 50,
+        "control": "playB"
+      },
+      {
+        "tick": 175,
+        "control": "syncA"
+      },
+      {
+        "tick": 369,
+        "control": "loopA"
+      },
+      {
+        "tick": 604,
+        "control": "echoA"
+      },
+      {
+        "tick": 710,
+        "control": "cueA"
+      },
+      {
+        "tick": 796,
+        "control": "playA"
+      }
+    ],
+    "matched_seconds": 2.567,
+    "max_grid_error_beats": 3.375077994860476e-14,
+    "max_bpm_error": 0.0,
+    "overlap_seconds": 0.0,
+    "reverse_ticks": {
+      "A": 35,
+      "B": 0
+    },
+    "final_percent": 0.0
+  }
+}

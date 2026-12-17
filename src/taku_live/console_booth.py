@@ -22,10 +22,10 @@ PHOTO = ROOT / "benchmarks/booth/plan.jpg"
 WORKER = "experiments/isaac/booth_worker.py"
 
 
-def command(args):
+def command(args, worker=WORKER):
     if args.isaac_python:
         # Preserve the venv symlink so Python loads the Isaac packages.
-        return [str(args.isaac_python.absolute()), WORKER]
+        return [str(args.isaac_python.absolute()), worker]
     if not args.vm:
         return None
     if not re.fullmatch(r"(?:[a-zA-Z0-9_][a-zA-Z0-9_.-]*@)?[a-zA-Z0-9][a-zA-Z0-9_.-]*", args.vm):
@@ -53,12 +53,17 @@ def command(args):
     return [
         *cmd,
         args.vm,
-        f"cd {args.remote_root} && . {args.remote_env} && PYTHONPATH=src python {WORKER}",
+        f"cd {args.remote_root} && . {args.remote_env} && PYTHONPATH=src python {worker}",
     ]
 
 
-def execute(cmd, receipt, video, update):
-    validate_receipt(receipt, receipt["plan"])
+def execute(cmd, receipt, video, update, *, sensors=None):
+    if sensors is None:
+        validate_receipt(receipt, receipt["plan"])
+    else:
+        from .console_performance import receipt_ok
+
+        receipt_ok(receipt)
     env = {k: v for k, v in os.environ.items() if not k.startswith("OPENAI_")}
     env["PYTHONPATH"] = str(ROOT / "src")
     env.update(OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="2")
@@ -83,6 +88,10 @@ def execute(cmd, receipt, video, update):
                     if dest.tell() > 128 * 1024 * 1024:
                         raise ValueError("Video too large")
                     dest.write(base64.b64decode(msg["video"], validate=True))
+                elif "sensors" in msg and sensors is not None:
+                    if len(sensors) + len(msg["sensors"]) > 6500:
+                        raise ValueError("Oversized recording")
+                    sensors.extend({"score": s} for s in msg["sensors"])
                 elif msg.get("complete"):
                     done = True
                 else:
@@ -93,6 +102,28 @@ def execute(cmd, receipt, video, update):
         if proc.wait() or (done and dest.tell() == 0):
             raise RuntimeError("Worker error")
     return done
+
+
+def protect_session(app, token):
+    @app.middleware("http")
+    async def protect(request: Request, call_next):
+        from fastapi.responses import PlainTextResponse
+
+        host = request.headers.get("host", "")
+        if not re.fullmatch(r"(127\.0\.0\.1|localhost)(:\d+)?", host):
+            return PlainTextResponse("Loopback only", status_code=403)
+        if request.method == "POST" and (
+            request.headers.get("origin") != "http://" + host
+            or request.headers.get("x-booth") != token
+        ):
+            return PlainTextResponse("Invalid origin", status_code=403)
+        res = await call_next(request)
+        res.headers["Cache-Control"] = "no-store"
+        res.headers["Content-Security-Policy"] = (
+            "default-src 'self'; style-src 'unsafe-inline'; "
+            f"script-src 'nonce-{token}'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+        )
+        return res
 
 
 class Prompt(BaseModel):
@@ -113,25 +144,7 @@ def app_for(cmd=None, client=None):
         with lock:
             state.update(items)
 
-    @app.middleware("http")
-    async def protect(request: Request, call_next):
-        from fastapi.responses import PlainTextResponse
-
-        host = request.headers.get("host", "")
-        if not re.fullmatch(r"(127\.0\.0\.1|localhost)(:\d+)?", host):
-            return PlainTextResponse("Loopback only", status_code=403)
-        if request.method == "POST" and (
-            request.headers.get("origin") != "http://" + host
-            or request.headers.get("x-booth") != token
-        ):
-            return PlainTextResponse("Invalid origin", status_code=403)
-        res = await call_next(request)
-        res.headers["Cache-Control"] = "no-store"
-        res.headers["Content-Security-Policy"] = (
-            "default-src 'self'; style-src 'unsafe-inline'; "
-            f"script-src 'nonce-{token}'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
-        )
-        return res
+    protect_session(app, token)
 
     @app.get("/")
     def home():
@@ -197,7 +210,7 @@ def app_for(cmd=None, client=None):
     return app
 
 
-def options():
+def arguments():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--vm", help="SSH alias or user@host")
@@ -207,7 +220,11 @@ def options():
     parser.add_argument("--control-path")
     parser.add_argument("--port-ssh", type=int)
     parser.add_argument("--port", type=int, default=8790)
-    return parser.parse_args()
+    return parser
+
+
+def options():
+    return arguments().parse_args()
 
 
 if __name__ == "__main__":

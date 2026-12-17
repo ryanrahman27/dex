@@ -1,0 +1,35 @@
+{
+  "model": "gpt-6.3-astra",
+  "instruction": "Play B, beatmatch it to A, blend to 45% B, scratch B twice, turn A's filter to +32 degrees, then crossfade all the way to B.",
+  "moves": [
+    {
+      "control": "playB",
+      "value": 0
+    },
+    {
+      "control": "syncB",
+      "value": 0
+    },
+    {
+      "control": "cross",
+      "value": 45
+    },
+    {
+      "control": "jogB",
+      "value": 2
+    },
+    {
+      "control": "filterA",
+      "value": 32
+    },
+    {
+      "control": "cross",
+      "value": 100
+    }
+  ],
+  "photo": "53379396f5db7bcf0730efef59ae1801244b691833d2efb09540020d5c5bb580",
+  "bpm": [
+    120,
+    128
+  ]
+}

@@ -35,13 +35,14 @@ def loop(path, n):
     return np.broadcast_to(x[np.arange(n) % len(x)] / 32768.0, (n, 2))
 
 
-def records(n):
+def records(n, tempo=120.0, transpose=0):
     """Original 120 BPM instrumental. Felt keys, delayed plucks, sub and percussion."""
+    period = 60.0 / tempo
     a, b, drums = [np.zeros((n, 2)) for _ in range(3)]
     rng = np.random.default_rng(319)
 
     def voice(dest, beat, length, midi, volume, pan=0, kind="pluck"):
-        i = round(beat * BEAT * RATE)
+        i = round(beat * period * RATE)
         t = np.arange(min(n - i, round(RATE * length))) / RATE
         if not len(t):
             return
@@ -73,8 +74,8 @@ def records(n):
         (36, 55, 59, 62, 64, 67),
         (31, 53, 57, 59, 62, 69),
     ]
-    for beat in range(0, int(n / RATE / BEAT) + 1, 4):
-        root, *chord = harmony[(beat // 4) % 4]
+    for beat in range(0, int(n / RATE / period) + 1, 4):
+        root, *chord = [v + transpose for v in harmony[(beat // 4) % 4]]
         for j, m in enumerate(chord):
             voice(a, beat, 3.6, m, 0.055, (-1) ** j * 0.34, "chord")
             voice(b, beat + 0.5, 1.45, m, 0.046, (-1) ** j * 0.25, "chord")

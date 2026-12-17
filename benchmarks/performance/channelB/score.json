@@ -1,0 +1,77 @@
+{
+  "checks": [
+    {
+      "control": "playB",
+      "value": 0,
+      "measured": 9.0,
+      "passed": true
+    },
+    {
+      "control": "pitchB",
+      "value": -5,
+      "measured": -4.835,
+      "passed": true
+    },
+    {
+      "control": "cross",
+      "value": 65,
+      "measured": 66.215,
+      "passed": true
+    },
+    {
+      "control": "filterB",
+      "value": -30,
+      "measured": -29.892,
+      "passed": true
+    },
+    {
+      "control": "loopB",
+      "value": 0,
+      "measured": 9.0,
+      "passed": true
+    },
+    {
+      "control": "echoB",
+      "value": 0,
+      "measured": 9.0,
+      "passed": true
+    },
+    {
+      "control": "cueB",
+      "value": 0,
+      "measured": 9.0,
+      "passed": true
+    }
+  ],
+  "buttons_match": true,
+  "passed": true,
+  "audio": {
+    "events": [
+      {
+        "tick": 50,
+        "control": "playB"
+      },
+      {
+        "tick": 467,
+        "control": "loopB"
+      },
+      {
+        "tick": 581,
+        "control": "echoB"
+      },
+      {
+        "tick": 687,
+        "control": "cueB"
+      }
+    ],
+    "matched_seconds": 0.0,
+    "max_grid_error_beats": null,
+    "max_bpm_error": null,
+    "overlap_seconds": 14.5,
+    "reverse_ticks": {
+      "A": 0,
+      "B": 0
+    },
+    "final_percent": 66.215
+  }
+}

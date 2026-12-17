@@ -1,5 +1,7 @@
 # The listening room
 
+This page covers the original four-control experiment. The [two-deck version](performance.md) adds track loading, physical jog wheels, Sync, loops and effects.
+
 [Watch the set](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-astra.mp4) · [Watch the side-by-side](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-compare.mp4) · [Trial recordings](../benchmarks/booth) · [Code](../experiments/isaac)
 
 > Patch in the deck, set the level to 72 percent, turn the filter dial to +18 degrees, then press the record key to start the mix.

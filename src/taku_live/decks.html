@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taku · Two decks, one arm</title>
+<style>
+:root{color-scheme:dark;--a:#83e6d5;--b:#ffb16d;--line:#304145;--gray:#a6b6b9;--ink:#0c151a}
+*{box-sizing:border-box}body{margin:0;background:#0a1114;color:#f8f5ec;font:16px/1.5 system-ui,sans-serif}
+main{margin:auto;width:min(1510px,94vw);padding:23px 0}
+header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding-bottom:17px;border-bottom:1px solid var(--line)}
+strong{letter-spacing:.06em;font-size:22px}.logo{display:inline-block;width:33px;height:22px;background:var(--b);clip-path:polygon(0 100%,0 21%,21% 21%,21% 100%,36% 100%,36% 0,58% 0,58% 100%,73% 100%,73% 42%,95% 42%,95% 100%);margin-right:10px;vertical-align:-1px}
+small,.tag,header span,footer,dt{font:12px/1.55 ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--gray)}
+h1{font-size:clamp(31px,4vw,61px);line-height:1;letter-spacing:-.05em;font-weight:520;margin:23px 0}
+h2{font-size:25px;margin:7px 0 12px;font-weight:520;letter-spacing:-.03em}
+p{color:var(--gray);font-size:14px;line-height:1.45;margin:10px 0}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,30%);gap:2.3vw}
+video{display:block;aspect-ratio:16/9;width:100%;border-radius:10px;background:#020608}
+audio{width:100%;height:40px;margin:10px 0}
+button,input,select,textarea{font:inherit;color:inherit;background:#121e22;border:1px solid var(--line);border-radius:6px;padding:10px}
+button,summary{cursor:pointer}
+button{font-size:14px;padding:9px 15px}
+button:disabled{opacity:.55;cursor:default}
+button:hover:not(:disabled),button[aria-pressed=true]{color:var(--a);background:#142725;border-color:#4f9287}
+button:focus-visible,textarea:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--b)}
+#run{background:var(--a);color:#102021;border:none;width:100%;font-size:16px;font-weight:650;padding:13px;margin-top:11px}
+textarea{width:100%;padding:15px;resize:vertical;min-height:144px;display:block}
+.tabs{display:flex;gap:8px;margin:14px 0 0;flex-wrap:wrap}
+dl{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0}
+dl div{border-top:1px solid var(--line);padding:10px 0}
+dd{font-size:clamp(22px,2vw,32px);font-variant-numeric:tabular-nums;margin:1px 0;letter-spacing:-.03em}
+aside{border-top:2px solid var(--a);padding-top:16px}
+.a,a{color:var(--a)}.b{color:var(--b)}
+.sources{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.channel{padding:12px;background:#101b1e;border:1px solid #263639;border-radius:7px;min-width:0}
+.channel input{width:100%;font-size:13px;padding:7px 0;border:0;background:none}
+.channel input[type=number]{width:68px;color:white;border-bottom:1px solid var(--line);padding-left:5px}
+.channel button{padding:6px 10px}
+.channel input::file-selector-button{background:#25373b;color:white;padding:7px 8px;border-radius:4px;border:0;margin-right:6px;cursor:pointer}
+#example,#reset{padding:5px 10px}
+#status{display:block;font-weight:510;font-size:17px;margin-top:14px}
+#queue{padding:0;list-style:none;margin:9px 0}
+li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #213036;font-size:15px}
+li span{font-size:14px;font-family:Consolas,monospace}
+details{border-top:1px solid var(--line);padding:15px 0}summary{font-size:16px}summary::marker{color:var(--a)}
+select{max-width:53%}#value{width:76px}#builder{padding-top:12px}
+footer{border-top:1px solid var(--line);padding-top:17px;margin-top:20px}
+[hidden]{display:none!important}
+@media(max-width:965px){.grid{display:flex;flex-direction:column;gap:15px}aside{margin-top:12px}.grid>*{width:100%}}
+@media(max-width:530px){header .tag{display:none}.sources{grid-template-columns:1fr}dl{grid-template-columns:repeat(2,1fr);gap:4px}}
+</style>
+</head>
+<body><main>
+<header><strong><i class="logo"></i>TAKU</strong><span class="tag">ISAAC SIM 6 &nbsp; / &nbsp; TWO-CHANNEL MIXER</span><span class="a" id="mode">Local session</span></header>
+<h1>Two decks, one arm</h1>
+<div class="grid">
+<section aria-label="Deck playback">
+<video id="player" controls playsinline preload="auto" src="/media/set#t=0.2" aria-label="Taku performance"></video>
+<div class="tabs"><button data-clip="set" aria-pressed="true">DJ set</button><button data-clip="trial" aria-pressed="false">Earlier skills vs. code</button><button id="own" hidden>Your set</button></div>
+<dl id="metrics"></dl>
+<div class="row"><h2>Source tracks</h2><button id="reset">Restore originals</button></div>
+<div class="sources" id="sources"></div>
+<p>Load two 48 kHz PCM16 WAV files. Leave BPM blank to estimate it, or enter the tempo before loading. Audio stays on this computer.</p>
+<div id="output" hidden><div class="row"><small class="b">Your stereo mix</small><a id="save" download="taku-mix.wav">Save WAV</a></div><audio id="audio" controls></audio></div>
+</section>
+<aside>
+<div class="row"><small class="a">ASTRA 6.3 &nbsp; / &nbsp; RGB SKILLS</small><button id="example">Next example ↗</button></div>
+<h2><label for="goal">Direct the set</label></h2>
+<textarea id="goal" maxlength="360" readonly></textarea>
+<button id="run" disabled>Loading</button>
+<p id="cost"></p>
+<div role="status" id="status" class="a"></div>
+<ol id="queue"></ol>
+<details id="manual" hidden>
+<summary>Build a set without an API call</summary>
+<div id="builder" class="row"><select id="part" aria-label="Control"></select><input id="value" type="number" value="0" aria-label="Control value"><button id="add">Add</button></div>
+<p id="limits"></p><p id="list"></p>
+<div class="row"><button id="undo">Undo</button><button id="send">Run sequence</button></div>
+</details>
+<details>
+<summary>What can the robot do?</summary>
+<p>Each deck has Play/Pause, Cue, Sync, a four-beat loop, Echo, a pitch fader, a filter and a jog wheel. The shared crossfader runs from A at 0% to B at 100%.</p>
+<p>Start with A playing and B cued. Sync matches the other deck's grid. Scratching the jog spindle reverses playback, then resumes in time. Try up to 20 operations per take.</p>
+</details>
+</aside>
+</div>
+<footer><span>TAKU LIVE &nbsp; / &nbsp; 30 Hz control &nbsp; · &nbsp; 48 kHz stereo</span><a href="https://github.com/ryanrahman27/taku-live/blob/main/docs/performance.md" target="_blank" rel="noopener noreferrer">Methods &amp; results ↗</a></footer>
+</main>
+<script nonce="SESSION_TOKEN">
+const el=id=>document.getElementById(id),headers={"X-Booth":"SESSION_TOKEN"};
+const examples=["","Play B and sync it to A, bring B to 65%, turn its filter to -30 degrees and switch on echo.",
+"Start B, engage Sync on A, then scratch A twice and turn on echo for A.",
+"Play B, pitch it down 5%, crossfade to 65% B, set B's filter to -30 degrees, and engage its four-beat loop."];
+let state,selected="set",previous="",lastAudio="",idx=0,custom=[],working=false;
+const limits={play:[0,0,"Toggle playback"],cue:[0,0,"Stop and return to the start"],sync:[0,0,"Match the other deck"],loop:[0,0,"Toggle four beats"],echo:[0,0,"Toggle delay"],filter:[-65,65,"degrees"],pitch:[-10,10,"% pitch"],jog:[1,6,"scratch cycles"],cross:[0,100,"% B"],wait:[1,16,"beats"]};
+const kind=k=>k.replace(/[AB]$/,"");
+const title=k=>({play:"Play",cue:"Cue",sync:"Beat sync",loop:"Loop",echo:"Echo",filter:"Filter",pitch:"Pitch",jog:"Scratch",cross:"Blend",wait:"Wait"})[kind(k)]+(k===kind(k)?"":" "+k.slice(-1));
+const desc=m=>title(m.control)+(limits[kind(m.control)][1]?"  "+m.value+({filter:"°",pitch:"%",jog:"×",cross:"% B",wait:" beats"})[kind(m.control)]:"");
+function message(text){el("status").textContent=text}
+function metrics(){
+ const details=state.score?.audio,items=selected==="trial"?[["Skills","4 / 4"],["Code","3 / 4"],["Skills","32.39 s"],["Code","68.12 s"]]:
+ selected==="set"?[["Actions","6 / 6"],["Sync","120 BPM"],["Scratch B","2 cycles"],["Final mix","100% B"]]:
+ [["Actions",state.score?.checks?.length||"—"],["Synced",details?details.matched_seconds.toFixed(1)+" s":"—"],["Overlap",details?details.overlap_seconds.toFixed(1)+" s":"—"],["Final mix",details?details.final_percent.toFixed(1)+"% B":"—"]];
+ el("metrics").replaceChildren();
+ for(const [key,value] of items){const box=document.createElement("div");for(const [name,text] of [["dt",key],["dd",value]]){const item=document.createElement(name);item.textContent=text;box.append(item)}el("metrics").append(box)}
+}
+function select(key){
+ selected=key;el("player").src="/media/"+key+"#t=0.2";
+ for(const b of document.querySelectorAll(".tabs button"))b.setAttribute("aria-pressed",b.dataset.clip===key);
+ metrics();
+}
+for(const b of document.querySelectorAll(".tabs button"))b.onclick=()=>select(b.dataset.clip);
+async function post(url,body,json=false){
+ const res=await fetch(url,{method:"POST",headers:json?{...headers,"Content-Type":"application/json"}:headers,body:json?JSON.stringify(body):body});
+ if(!res.ok){const e=await res.json().catch(()=>({}));throw Error(typeof e.detail==="string"?e.detail:"Check the controls and try again.")}
+ return res.json();
+}
+async function act(f){
+ if(working||state?.busy)return;
+ working=true;el("run").disabled=true;
+ try{await f();await tick()}catch(e){message(e.message);el("run").disabled=false}finally{working=false}
+}
+for(const side of ["A","B"]){
+ const box=document.createElement("div");box.className="channel";
+ box.innerHTML='<div class="row"><strong class="'+side.toLowerCase()+'">Deck '+side+'</strong><small id="bpm'+side+'"></small></div><input aria-label="Source '+side+'" id="file'+side+'" type="file" accept=".wav"><div class="row"><input aria-label="BPM override '+side+'" id="tempo'+side+'" type="number" step="0.1" min="60" max="190" placeholder="BPM"><button id="load'+side+'">Load '+side+'</button></div>';
+ el("sources").append(box);
+ el("load"+side).onclick=()=>act(async()=>{
+  const file=el("file"+side).files[0];if(!file)throw Error("Select a WAV file first.");
+  message("Finding the beat…");const bpm=el("tempo"+side).value;
+  await post("/tracks/"+side+(bpm?"?bpm="+encodeURIComponent(bpm):""),file);
+ });
+}
+el("reset").onclick=()=>act(async()=>{await post("/tracks/reset");for(const k of ["A","B"]){el("file"+k).value="";el("tempo"+k).value=""}});
+el("example").onclick=()=>{idx=(idx+1)%examples.length;el("goal").value=examples[idx]};
+el("run").onclick=()=>act(()=>post("/take",state.connected?{goal:el("goal").value}:{},true));
+for(const k in limits)for(const side of ["cross","wait"].includes(k)?[""]:["A","B"]){
+ const o=document.createElement("option");o.value=k+side;o.textContent=title(k+side);el("part").append(o);
+}
+el("part").onchange=()=>{
+ const [lo,hi,hint]=limits[kind(el("part").value)],v=el("value");
+ v.disabled=!hi;v.min=lo;v.max=hi;v.value=hi?Math.max(lo,1):0;el("limits").textContent=hi?lo+" to "+hi+" "+hint:hint;
+};el("part").onchange();
+function list(){el("list").textContent=custom.map(desc).join(" → ");el("send").disabled=!custom.length||state?.busy}
+el("add").onclick=()=>{if(custom.length===20||!el("value").checkValidity())return;custom.push({control:el("part").value,value:Number(el("value").value)});list()};
+el("undo").onclick=()=>{custom.pop();list()};
+el("send").onclick=()=>act(()=>post("/take",{moves:custom},true));
+async function tick(){
+ try{
+ state=await(await fetch("/state")).json();
+ if(!examples[0]){examples[0]=state.goal;el("goal").value=state.goal}
+ el("goal").readOnly=!state.astra||state.busy;
+ el("manual").hidden=!state.connected;
+ el("example").disabled=state.busy;
+ el("mode").textContent=state.astra?"Astra connected":state.connected?"Manual session":"Studio replay";
+ for(const [i,k] of ["A","B"].entries())el("bpm"+k).textContent=(state.loaded[i]?"Loaded · ":"")+state.bpm[i]+" BPM";
+ el("run").hidden=state.connected&&!state.astra;
+ el("run").disabled=state.busy;
+ el("run").textContent=state.busy?"Working…":state.connected?"Run in Isaac Sim ↗":"Remix the recorded set";
+ el("cost").textContent=state.astra?"One paid API call sends the prompt, tempos and booth photo to OpenAI. Watch the recording after the arm finishes.":state.connected?"Use the manual controls to run on the GPU.":"The video shows the original set. Remix its measured movements with your music below. To run new prompts, start a live Isaac session.";
+ message(state.phase);el("queue").replaceChildren();
+ for(const [i,m] of state.moves.entries()){
+  const line=document.createElement("li"),text=document.createElement("span"),c=state.score?.checks[i];
+  line.append(document.createTextNode(String(i+1).padStart(2,"0")+"   "+desc(m)));
+  text.textContent=c?(c.passed?"✓ ":"Miss ")+Number(c.measured).toFixed(1)+({cross:"%",jog:"°",pitch:"%",filter:"°",wait:" ticks"}[kind(m.control)]||" mm"):"Queued";
+  text.className=c?.passed?"a":"b";line.append(text);el("queue").append(line);
+ }
+ if(state.video!=="set"&&state.video!==previous){previous=state.video;el("own").hidden=false;el("own").dataset.clip=previous;select(previous)}
+ if(state.audio&&state.audio!==lastAudio){lastAudio=state.audio;el("output").hidden=false;el("audio").src=el("save").href="/audio/"+lastAudio}
+ metrics();list();if(state.busy)setTimeout(tick,1400)
+ }catch{message("Player offline. Reload to reconnect.")}
+}
+el("audio").onplay=()=>el("player").pause();el("player").onplay=()=>el("audio").pause();tick();
+</script></body></html>

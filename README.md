@@ -1,6 +1,18 @@
 # Taku Live
 
-**Give an agent a robot with reusable skills. Tune an instrument, connect a cable, assemble a console or sort moving trays.**
+**Give an agent a robot with reusable skills. Mix two records, tune an instrument, connect a cable, assemble a console or sort moving trays.**
+
+## Two decks | Astra 6.3 and Taku in Isaac Sim 6
+
+> Play B, beatmatch it to A, blend to 45% B, scratch B twice, turn A's filter to +32 degrees, then crossfade all the way to B.
+
+[![Taku mixing two tracks in Isaac Sim](docs/media/taku-decks.jpg)](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-decks.mp4)
+
+[Watch in 1080p with sound](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-decks.mp4) · [Load your own tracks or prompt Astra](docs/performance.md) · [Astra plan](benchmarks/performance/plan.json) · [Measured results](benchmarks/performance/tuned/score.json)
+
+Astra chose six moves. The arm pressed Sync to align 128 BPM with 120, moved the crossfader, scratched the incoming track and finished on B. The mixer reads the physical controls at 30 Hz. All 17 worked across three recorded sequences. The [guide](docs/performance.md#what-is-learned) explains the learned RGB and motor skills, fixed panel layout and automatic beat grid.
+
+Run `uv run python -m taku_live.console_decks` from the checkout and open [the player](http://127.0.0.1:8792) to remix the recorded gestures with two WAV files. New arm motion requires Isaac Sim.
 
 ## The listening room | Astra 6.3 and RGB skills in Isaac Sim 6
 

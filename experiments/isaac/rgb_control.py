@@ -47,6 +47,9 @@ class RGBController:
         q = np.clip(self.q + dq, *self.arm.limits[:7].T)
         self.q, self.gap = self.step(q, float(gap), self.task, stage)
 
+    def refine(self, point):
+        return point
+
     def reach(self, retreat=False, reacquiring=False):
         steady = 0
         close = 0
@@ -76,6 +79,7 @@ class RGBController:
                     self.updates += 1
                     gain = 0.70 if self.updates < 4 else 0.48
                     self.goal_point = p + (1 - gain) * diff + gain * correction
+                    self.goal_point = self.refine(self.goal_point)
                     if abs(correction[2]) < 0.038:
                         self.widths.append(out[3])
                         self.slopes.append((r @ np.r_[out[6:8], 1.0])[1])
