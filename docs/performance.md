@@ -1,5 +1,7 @@
 # Two decks, one Taku
 
+This page describes the original Sync-button performance and its recorded results. For ongoing audio feedback, the physical pitch slider and the learned scratch actor, see [Mix by ear](listening.md). New runs also use the new scratch actor in this older interface. To reproduce its original scripted strokes, use the historical revision `d6d44fa`.
+
 [Watch the set with sound](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-decks.mp4) · [Astra's six moves](../benchmarks/performance/plan.json) · [Score](../benchmarks/performance/tuned/score.json) · [Wrist observations](../benchmarks/performance/tuned/observations.zip)
 
 ![Taku operating a two-channel DJ controller in Isaac Sim 6](media/taku-decks.jpg)

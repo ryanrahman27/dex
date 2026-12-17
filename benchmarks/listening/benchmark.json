@@ -1,0 +1,401 @@
+{
+  "reference": {
+    "seconds": 25.25,
+    "offset_ms": {
+      "median": 1.242,
+      "p95": 3.035,
+      "max": 3.358
+    }
+  },
+  "variations": {
+    "seed": 88,
+    "trials": 32,
+    "passed": 32,
+    "cases": [
+      {
+        "truth": [
+          109.882,
+          118.144
+        ],
+        "estimated": [
+          109.87,
+          118.141
+        ],
+        "median_ms": 1.41,
+        "passed": true
+      },
+      {
+        "truth": [
+          128.329,
+          135.139
+        ],
+        "estimated": [
+          128.319,
+          135.145
+        ],
+        "median_ms": 1.506,
+        "passed": true
+      },
+      {
+        "truth": [
+          116.564,
+          123.331
+        ],
+        "estimated": [
+          116.565,
+          123.338
+        ],
+        "median_ms": 0.888,
+        "passed": true
+      },
+      {
+        "truth": [
+          123.444,
+          132.1
+        ],
+        "estimated": [
+          123.451,
+          132.104
+        ],
+        "median_ms": 1.148,
+        "passed": true
+      },
+      {
+        "truth": [
+          134.281,
+          142.808
+        ],
+        "estimated": [
+          134.28,
+          142.808
+        ],
+        "median_ms": 1.607,
+        "passed": true
+      },
+      {
+        "truth": [
+          106.499,
+          113.68
+        ],
+        "estimated": [
+          106.505,
+          113.676
+        ],
+        "median_ms": 2.285,
+        "passed": true
+      },
+      {
+        "truth": [
+          122.028,
+          129.305
+        ],
+        "estimated": [
+          122.011,
+          129.321
+        ],
+        "median_ms": 1.464,
+        "passed": true
+      },
+      {
+        "truth": [
+          119.107,
+          128.508
+        ],
+        "estimated": [
+          119.075,
+          128.521
+        ],
+        "median_ms": 1.501,
+        "passed": true
+      },
+      {
+        "truth": [
+          118.994,
+          124.829
+        ],
+        "estimated": [
+          118.981,
+          124.836
+        ],
+        "median_ms": 0.98,
+        "passed": true
+      },
+      {
+        "truth": [
+          109.079,
+          116.656
+        ],
+        "estimated": [
+          109.092,
+          116.662
+        ],
+        "median_ms": 1.936,
+        "passed": true
+      },
+      {
+        "truth": [
+          127.844,
+          135.964
+        ],
+        "estimated": [
+          127.821,
+          135.974
+        ],
+        "median_ms": 1.871,
+        "passed": true
+      },
+      {
+        "truth": [
+          125.477,
+          131.936
+        ],
+        "estimated": [
+          125.484,
+          131.949
+        ],
+        "median_ms": 0.966,
+        "passed": true
+      },
+      {
+        "truth": [
+          132.2,
+          141.465
+        ],
+        "estimated": [
+          132.187,
+          141.436
+        ],
+        "median_ms": 0.76,
+        "passed": true
+      },
+      {
+        "truth": [
+          103.372,
+          108.569
+        ],
+        "estimated": [
+          103.354,
+          108.582
+        ],
+        "median_ms": 1.703,
+        "passed": true
+      },
+      {
+        "truth": [
+          113.289,
+          120.747
+        ],
+        "estimated": [
+          113.295,
+          120.743
+        ],
+        "median_ms": 1.583,
+        "passed": true
+      },
+      {
+        "truth": [
+          115.233,
+          121.673
+        ],
+        "estimated": [
+          115.224,
+          121.663
+        ],
+        "median_ms": 1.455,
+        "passed": true
+      },
+      {
+        "truth": [
+          113.521,
+          120.273
+        ],
+        "estimated": [
+          113.538,
+          120.274
+        ],
+        "median_ms": 1.604,
+        "passed": true
+      },
+      {
+        "truth": [
+          128.961,
+          139.193
+        ],
+        "estimated": [
+          128.959,
+          139.192
+        ],
+        "median_ms": 1.237,
+        "passed": true
+      },
+      {
+        "truth": [
+          133.255,
+          140.279
+        ],
+        "estimated": [
+          133.241,
+          140.281
+        ],
+        "median_ms": 1.232,
+        "passed": true
+      },
+      {
+        "truth": [
+          135.403,
+          143.238
+        ],
+        "estimated": [
+          135.376,
+          143.248
+        ],
+        "median_ms": 1.551,
+        "passed": true
+      },
+      {
+        "truth": [
+          114.194,
+          123.594
+        ],
+        "estimated": [
+          114.194,
+          123.612
+        ],
+        "median_ms": 1.424,
+        "passed": true
+      },
+      {
+        "truth": [
+          121.965,
+          131.701
+        ],
+        "estimated": [
+          121.966,
+          131.694
+        ],
+        "median_ms": 1.432,
+        "passed": true
+      },
+      {
+        "truth": [
+          105.663,
+          113.651
+        ],
+        "estimated": [
+          105.657,
+          113.647
+        ],
+        "median_ms": 0.985,
+        "passed": true
+      },
+      {
+        "truth": [
+          126.944,
+          135.777
+        ],
+        "estimated": [
+          126.954,
+          135.764
+        ],
+        "median_ms": 1.168,
+        "passed": true
+      },
+      {
+        "truth": [
+          112.755,
+          121.359
+        ],
+        "estimated": [
+          112.753,
+          121.369
+        ],
+        "median_ms": 1.458,
+        "passed": true
+      },
+      {
+        "truth": [
+          117.594,
+          126.309
+        ],
+        "estimated": [
+          117.596,
+          126.301
+        ],
+        "median_ms": 1.681,
+        "passed": true
+      },
+      {
+        "truth": [
+          120.104,
+          127.117
+        ],
+        "estimated": [
+          120.129,
+          127.125
+        ],
+        "median_ms": 1.073,
+        "passed": true
+      },
+      {
+        "truth": [
+          109.462,
+          115.247
+        ],
+        "estimated": [
+          109.486,
+          115.253
+        ],
+        "median_ms": 1.333,
+        "passed": true
+      },
+      {
+        "truth": [
+          106.361,
+          113.411
+        ],
+        "estimated": [
+          106.37,
+          113.414
+        ],
+        "median_ms": 1.001,
+        "passed": true
+      },
+      {
+        "truth": [
+          110.181,
+          119.587
+        ],
+        "estimated": [
+          110.169,
+          119.597
+        ],
+        "median_ms": 1.291,
+        "passed": true
+      },
+      {
+        "truth": [
+          121.951,
+          129.677
+        ],
+        "estimated": [
+          121.955,
+          129.693
+        ],
+        "median_ms": 1.483,
+        "passed": true
+      },
+      {
+        "truth": [
+          120.775,
+          129.212
+        ],
+        "estimated": [
+          120.776,
+          129.199
+        ],
+        "median_ms": 1.117,
+        "passed": true
+      }
+    ]
+  }
+}

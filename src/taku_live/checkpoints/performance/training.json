@@ -1,0 +1,17 @@
+{
+  "scratch": {
+    "rollouts": 4096,
+    "successes": 4096,
+    "end_abs_degrees": 0.29339995980262756,
+    "min_degrees": -31.58846664428711,
+    "max_degrees": 31.964815139770508
+  },
+  "ears": {
+    "windows": 192000,
+    "final_bce": 0.21820107102394104
+  },
+  "follow": {
+    "episodes": 778240,
+    "final_cost": 1.8800932168960571
+  }
+}

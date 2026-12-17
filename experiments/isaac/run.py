@@ -135,6 +135,7 @@ def execute(app, args):
         domain(layout, args.seed)
     elif args.style in ("loft", "gallery"):
         raise ValueError("These scenes require --rgb")
+    live = getattr(args, "live", None)
     performance = getattr(args, "performance", None)
     if performance:
         from performance_board import build, position
@@ -262,6 +263,8 @@ def execute(app, args):
                 "poses": {k: [p.tolist(), r.tolist()] for k, (p, r) in data.items()},
             }
         )
+        if live is not None:
+            live.observe(record[-1], rig, segment)
         if len(record) == 1 or record[-2]["skill"] != skill or len(record) % 12 == 0:
             if performance:
                 print(
@@ -349,13 +352,23 @@ def execute(app, args):
         active_start = perf_counter()
         if performance:
             policy.configure(performance)
-            for segment, item in enumerate(performance["moves"]):
-                policy.play(item)
+            if live is None:
+                for segment, item in enumerate(performance["moves"]):
+                    policy.play(item)
+            else:
+                performance["moves"].clear()
+                args.tasks.clear()
+                live.ready(survey)
+                for segment, item in enumerate(live.moves()):
+                    performance["moves"].append(item)
+                    args.tasks.append(item["control"])
+                    policy.play(item)
+                    live.complete(performance, record)
         else:
             for task in args.tasks:
                 policy.perform(task)
     finally:
-        if record:
+        if record and (not live or live.started):
             result = {
                 "execution_seconds": perf_counter() - active_start if active_start else None,
                 "seed": args.seed,
@@ -376,9 +389,14 @@ def execute(app, args):
                 result["performance"] = performance
             (args.out / "episode.json").write_text(json.dumps(result))
             if performance:
-                from performance_audio import evaluate
+                if live is not None:
+                    from taku_live.console_mix import assess
 
-                summary = evaluate(result, args.out, args.tracks)
+                    summary = assess(result)
+                else:
+                    from performance_audio import evaluate
+
+                    summary = evaluate(result, args.out, args.tracks)
             else:
                 summary = grade(result)
             (args.out / "score.json").write_text(json.dumps(summary, indent=2))

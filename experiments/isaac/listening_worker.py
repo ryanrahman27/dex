@@ -1,0 +1,108 @@
+"""One continuous Isaac process. Framed observations out and bounded gestures in over SSH."""
+
+import base64
+import json
+import os
+import sys
+import time
+from io import BytesIO
+from pathlib import Path
+from uuid import uuid4
+
+from performance import execute, launch, settings
+
+from taku_live.console_mix import assess
+from taku_live.console_performance import local, validate
+
+
+def image(rgb):
+    from PIL import Image
+
+    buf = BytesIO()
+    Image.fromarray(rgb).save(buf, format="JPEG", quality=86)
+    return base64.b64encode(buf.getvalue()).decode()
+
+
+class Stream:
+    def __init__(self, output, job):
+        self.output = output
+        self.job = job
+        self.started = False
+        self.last = 0
+        self.clock = 0
+        self.wrist = None
+
+    def send(self, **state):
+        self.output.write(json.dumps(state, separators=(",", ":")) + "\n")
+        self.output.flush()
+
+    def ready(self, survey):
+        self.send(ready=self.job, scene=image(survey))
+
+    def moves(self):
+        for _ in range(20):
+            line = sys.stdin.buffer.readline(1024)
+            if not line:
+                break
+            item = json.loads(line)
+            if item is None:
+                break
+            validate([item])
+            if item["control"] in ("syncA", "syncB"):
+                raise ValueError("Sync unavailable")
+            self.started = True
+            self.clock = time.monotonic()
+            yield item
+
+    def observe(self, frame, rig, segment):
+        if not self.started:
+            return
+        self.clock += 1 / 30
+        time.sleep(max(0, self.clock - time.monotonic()))
+        self.clock = max(self.clock, time.monotonic() - 0.05)
+        keys = {}
+        now = time.monotonic()
+        # Render a new overview independently of wrist inferences.
+        if now - self.last > 0.72:
+            fresh, _ = rig.camera.read(rig.survey, frames=2)
+            keys["scene"] = image(fresh)
+            self.last = now
+        name = frame["rgb"]
+        if name and name != self.wrist and "hand" in name:
+            self.wrist = name
+            keys["wrist"] = base64.b64encode((rig.root / name).read_bytes()).decode()
+        self.send(score=frame["score"], skill=frame["skill"], segment=segment, **keys)
+
+    def complete(self, performance, record):
+        result = assess({"performance": performance, "frames": record})
+        self.send(done=result["checks"][-1], passed=result["passed"])
+        if not result["passed"]:
+            raise RuntimeError("Incomplete motion")
+
+
+if __name__ == "__main__":
+    config = json.loads(sys.stdin.buffer.readline(1024))
+    doc = local(bpm=config["bpm"])
+    seed = config["seed"]
+    if type(seed) is not int or not 0 <= seed < 1000000:
+        raise ValueError("Bad seed")
+    out = Path("runs/radio") / uuid4().hex
+    out.mkdir(parents=True)
+    # Keep Kit and native diagnostics off the wire.
+    pipe = os.fdopen(os.dup(1), "w", encoding="ascii")
+    log = (out / "worker.log").open("w")
+    os.dup2(log.fileno(), 1)
+    os.dup2(log.fileno(), 2)
+    stream = Stream(pipe, out.name)
+    try:
+        args = settings(doc, seed, out)
+        args.live = stream
+        app = launch()
+        try:
+            execute(app, args)
+            stream.send(closed=True)
+        finally:
+            app.close()
+    except Exception as exc:
+        stream.send(error=type(exc).__name__, job=out.name)
+        raise

@@ -1,0 +1,278 @@
+"""Coordinate a single robot, a wall-clock audio stream and an asynchronous conductor."""
+
+import base64
+import json
+import os
+import queue
+import subprocess
+import threading
+import time
+import wave
+from collections import deque
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
+from pathlib import Path
+
+import numpy as np
+from openai import APIConnectionError, OpenAIError
+
+from .console_conductor import MANUAL, decide, valid
+from .console_radio import HZ, RATE, Radio, monitor
+
+
+@contextmanager
+def remote(cmd, config):
+    env = {k: v for k, v in os.environ.items() if not k.startswith("OPENAI_")}
+    env["PYTHONPATH"] = str(Path(__file__).resolve().parents[1])
+    env.update(OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="2")
+    with subprocess.Popen(
+        cmd,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        env=env,
+        cwd=Path(__file__).resolve().parents[2],
+    ) as proc:
+        inbox = queue.Queue(maxsize=512)
+
+        def reader():
+            try:
+                while line := proc.stdout.readline(140000):
+                    inbox.put(json.loads(line))
+            except (ValueError, OSError):
+                pass
+            finally:
+                inbox.put({"eof": True})
+
+        def send(item):
+            proc.stdin.write(json.dumps(item).encode() + b"\n")
+            proc.stdin.flush()
+
+        threading.Thread(target=reader, daemon=True).start()
+        try:
+            send(config)
+            yield inbox, send
+        finally:
+            try:
+                if proc.poll() is None:
+                    send(None)
+                    proc.stdin.close()
+                    proc.wait(timeout=20)
+            except (BrokenPipeError, OSError, subprocess.TimeoutExpired):
+                if proc.poll() is None:
+                    proc.kill()
+
+
+def perform(
+    cmd, sources, folder, emit, stop, *, client=None, goal="", manual=None, limit=10, seed=226
+):
+    folder.mkdir(parents=True, exist_ok=True)
+    if client is None:
+        manual = MANUAL if manual is None else manual
+        if not 1 <= len(manual) <= 18:
+            raise ValueError("Expected 1 to 18 gestures")
+        for item in manual:
+            if valid(item)["control"] in ("listen", "end"):
+                raise ValueError("Expected a physical action")
+    elif not (1 <= limit <= 20 and 0 < len(goal.strip()) <= 360):
+        raise ValueError("Invalid live request")
+    started = time.monotonic()
+    emit({"stage": "Listening to the cue channels"})
+    mixer = Radio(sources)
+    config = {"seed": seed, "bpm": mixer.bpm}
+    report = {
+        **config,
+        "instruction": goal,
+        "decisions": [],
+        "completed": [],
+        "source": "astra" if client else "manual",
+    }
+
+    def save():
+        tmp = folder / "report.tmp"
+        tmp.write_text(json.dumps(report, indent=2))
+        tmp.replace(folder / "report.json")
+
+    def finish(status):
+        report.update(result=status, final=mixer.status(), buttons=mixer.events)
+        save()
+        emit({"stage": status, "finished": True, "ticks": mixer.tick})
+
+    emit({"stage": "Opening Isaac Sim on the GPU", "tempo": mixer.bpm})
+    with remote(cmd, config) as (inbox, send):
+        while True:
+            if stop.is_set():
+                return finish("Stopped")
+            if time.monotonic() - started > 120:
+                raise TimeoutError("Isaac startup timeout")
+            try:
+                msg = inbox.get(timeout=0.25)
+            except queue.Empty:
+                continue
+            if "ready" in msg:
+                break
+            raise RuntimeError("Isaac failed to start")
+        report["job"] = msg["ready"]
+        views = {"scene": msg["scene"]}
+        latest = views.copy()
+        skill = "ready"
+        active = planned = pending = hearing = None
+        past = []
+        blocked = False
+        stop_reason = "Set complete"
+        calls = 0
+        last_heard = last_call = 0
+        done_at = None
+        rolling = deque(maxlen=HZ * 24)
+        frame_events = []
+        clock = time.monotonic()
+        latencies = []
+        with (
+            wave.open(str(folder / "master.wav"), "wb") as audio,
+            (folder / "timeline.jsonl").open("w") as log,
+            ThreadPoolExecutor(max_workers=2) as pool,
+        ):
+            audio.setparams((2, 2, RATE, 0, "NONE", "NONE"))
+            while not stop.is_set():
+                if mixer.tick > 300 * HZ:
+                    return finish("Time limit")
+                if done_at is not None and mixer.tick >= done_at:
+                    return finish(stop_reason)
+                wait = clock + mixer.tick / HZ - time.monotonic()
+                if wait > 0:
+                    time.sleep(wait)
+                latencies.append(max(0, time.monotonic() - clock - mixer.tick / HZ))
+                while not inbox.empty():
+                    msg = inbox.get_nowait()
+                    if any(k in msg for k in ("eof", "error", "closed")):
+                        raise RuntimeError("Isaac disconnected")
+                    if "score" in msg:
+                        skill = msg["skill"]
+                        mixer.apply(msg["score"])
+                        frame_events.append(msg["score"])
+                        for k in ("scene", "wrist"):
+                            if k in msg:
+                                latest[k] = views[k] = msg[k]
+                    elif "done" in msg:
+                        if not msg["passed"]:
+                            report["miss"] = msg["done"]
+                            return finish("Motion check failed")
+                        mixer.finish(active)
+                        past.append(active)
+                        report["completed"].append(
+                            {"move": active, "reading": msg["done"], "t": mixer.tick / HZ}
+                        )
+                        active = None
+                        save()
+                        skill = "ready"
+                if hearing and hearing.done():
+                    mixer.correct(hearing.result())
+                    hearing = None
+                if mixer.tick % HZ == 0 and hearing is None:
+                    hearing = pool.submit(monitor, sources, mixer.heads)
+                if pending is not None and pending.done():
+                    decision = report["decisions"][-1]
+                    try:
+                        nxt, proof = pending.result()
+                        decision.update(proof, action=nxt, received=mixer.tick / HZ)
+                        last_heard = last_call
+                        planned = None if nxt["control"] == "listen" else nxt
+                    except (OpenAIError, ValueError, TypeError, KeyError, AttributeError) as exc:
+                        decision.update(error=type(exc).__name__, received=mixer.tick / HZ)
+                        if (
+                            isinstance(exc, APIConnectionError)
+                            and calls < limit
+                            and sum("error" in x for x in report["decisions"]) <= 1
+                        ):
+                            last_call = mixer.tick - 3 * HZ
+                        else:
+                            stop_reason = "Astra unavailable"
+                            blocked = True
+                    pending = None
+                    save()
+                if done_at is None and mixer.tick >= 2 * HZ:
+                    if blocked:
+                        if active is None:
+                            done_at = mixer.tick + 4 * HZ
+                    elif not client:
+                        if active is None and not planned:
+                            planned = (
+                                manual[len(past)]
+                                if len(past) < len(manual)
+                                else {"control": "end", "value": 0}
+                            )
+                    elif (
+                        pending is None
+                        and planned is None
+                        and (not calls or mixer.tick - last_call >= 5 * HZ)
+                    ):
+                        if calls >= limit:
+                            stop_reason = "Request limit"
+                            blocked = True
+                        else:
+                            offset = min(len(rolling), mixer.tick - last_heard + HZ)
+                            recent = b"".join(list(rolling)[-offset:])
+                            context = {
+                                "completed": past.copy(),
+                                "active": active,
+                                "meters": mixer.status(),
+                                "skill": skill,
+                            }
+                            report["decisions"].append({"at": mixer.tick / HZ, **context})
+                            calls += 1
+                            last_call = mixer.tick
+                            pending = pool.submit(
+                                decide, client, goal, context, recent, list(views.items())
+                            )
+                    if active is None and planned:
+                        key = planned["control"]
+                        if key == "end":
+                            done_at = mixer.tick + 4 * HZ
+                            planned = None
+                        elif len(past) >= 18:
+                            return finish("Gesture limit")
+                        elif (
+                            key == "cross"
+                            and mixer.matched
+                            and planned["value"] > 0
+                            and (
+                                not mixer.fresh
+                                or mixer.tick - mixer.evidence > HZ * 3
+                                or abs(mixer.drift()) > 0.055
+                            )
+                        ):
+                            skill = "listening"
+                            if mixer.tick / HZ - report["completed"][-1]["t"] > 15:
+                                return finish("Could not verify alignment")
+                        else:
+                            active = planned
+                            planned = None
+                            action = mixer.motion(active)
+                            send(action)
+                            skill = "approach"
+                pcm = mixer.render().tobytes()
+                audio.writeframesraw(pcm)
+                rolling.append(pcm)
+                item = {
+                    "meters": mixer.status(),
+                    "active": active,
+                    "skill": skill,
+                    "calls": calls,
+                    "thinking": pending is not None,
+                    "api_errors": sum("error" in x for x in report["decisions"]),
+                    "completed": len(past),
+                    "stage": "On air",
+                    **latest,
+                }
+                log.write(
+                    json.dumps({**item, "inputs": frame_events}, separators=(",", ":")) + "\n"
+                )
+                latest = {}
+                frame_events = []
+                emit({**item, "pcm": base64.b64encode(pcm).decode()})
+                if mixer.tick % HZ == 0:
+                    report["audio_late_ms"] = {
+                        "p99": round(1000 * float(np.percentile(latencies, 99)), 2),
+                        "max": round(1000 * max(latencies), 2),
+                    }
+            finish("Stopped")

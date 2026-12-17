@@ -1,0 +1,211 @@
+"""Browser monitor for the live listening controller and recorded sessions."""
+
+import base64
+import gzip
+import json
+import os
+import queue
+import secrets
+import threading
+import time
+import wave
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse, HTMLResponse, StreamingResponse
+from pydantic import BaseModel, Field
+
+from .console_booth import ROOT, arguments, command, protect_session
+from .console_conductor import DEFAULT
+from .console_radio import HZ, N
+from .console_session import perform
+
+WORKER = "experiments/isaac/listening_worker.py"
+RECORDS = [ROOT / "assets" / "records" / (k + ".mp3") for k in ("USUAN1100240", "USUAN1500026")]
+
+
+class RequestSet(BaseModel):
+    goal: str = Field(default="", max_length=360)
+
+
+def replay(folder, emit, stop):
+    timeline = folder / "timeline.jsonl"
+    with (
+        (
+            timeline.open() if timeline.exists() else gzip.open(folder / "timeline.jsonl.gz", "rt")
+        ) as trace,
+        wave.open(str(folder / "master.wav"), "rb") as audio,
+    ):
+        started = time.monotonic()
+        for i, line in enumerate(trace):
+            if stop.wait(max(0.0, started + i / HZ - time.monotonic())):
+                break
+            packet = json.loads(line)
+            packet.pop("inputs", None)
+            packet["pcm"] = base64.b64encode(audio.readframes(N)).decode()
+            packet["stage"] = "Replay"
+            emit(packet)
+    emit({"finished": True, "stage": "Replay ended"})
+
+
+def app_for(cmd=None, sources=None, client=None, limit=10, recording=None, seed=226, original=True):
+    if not cmd and recording is None:
+        raise ValueError("Select an Isaac worker or recording")
+    app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+    token = secrets.token_hex(24)
+    protect_session(app, token)
+    guard = threading.Lock()
+    current = []
+    downloads = {}
+
+    @app.get("/")
+    def page():
+        html = Path(__file__).with_name("live.html").read_text(encoding="utf-8")
+        mode = "astra" if client else "manual" if cmd else "replay"
+        return HTMLResponse(
+            html.replace("SESSION_TOKEN", token)
+            .replace("SESSION_MODE", mode)
+            .replace("SESSION_GOAL", DEFAULT)
+            .replace("SESSION_LIMIT", str(limit))
+            .replace("SESSION_CREDIT", "true" if original else "false")
+        )
+
+    @app.get("/audio/{name}")
+    def audio(name: str):
+        if name not in downloads:
+            raise HTTPException(404)
+        return FileResponse(downloads[name], media_type="audio/wav", filename="taku-live.wav")
+
+    @app.post("/stop")
+    def stop():
+        if current:
+            current[-1].set()
+        return {"ok": True}
+
+    @app.post("/session")
+    def start(take: RequestSet):
+        if (client and not take.goal.strip()) or (not client and take.goal):
+            raise HTTPException(422, "Check the session mode and prompt")
+        if not guard.acquire(blocking=False):
+            raise HTTPException(409, "A set is already playing")
+        name = secrets.token_hex(12)
+        folder = ROOT / "runs" / "radio" / name if cmd else recording
+        live = threading.Event()
+        current[:] = [live]
+        packets = queue.Queue(maxsize=160)
+
+        def emit(msg):
+            if not live.is_set():
+                try:
+                    packets.put_nowait(msg)
+                except queue.Full:
+                    live.set()
+
+        def run():
+            try:
+                if cmd:
+                    perform(
+                        cmd,
+                        sources,
+                        folder,
+                        emit,
+                        live,
+                        client=client,
+                        goal=take.goal,
+                        limit=limit,
+                        seed=seed,
+                    )
+                else:
+                    replay(folder, emit, live)
+            except (OSError, RuntimeError, ValueError, KeyError, TypeError, wave.Error) as exc:
+                emit(
+                    {
+                        "stage": "Session interrupted. Check the SSH connection, music and worker logs. "
+                        + type(exc).__name__,
+                        "finished": True,
+                    }
+                )
+            finally:
+                if not live.is_set():
+                    try:
+                        packets.put(None, timeout=0.2)
+                    except queue.Full:
+                        live.set()
+                guard.release()
+
+        def feed():
+            try:
+                while not live.is_set():
+                    try:
+                        item = packets.get(timeout=0.3)
+                    except queue.Empty:
+                        continue
+                    if item is None:
+                        break
+                    if item.get("finished") and (folder / "master.wav").exists():
+                        downloads[name] = folder / "master.wav"
+                        item["save"] = "/audio/" + name
+                    yield json.dumps(item, separators=(",", ":")) + "\n"
+            finally:
+                live.set()
+
+        threading.Thread(target=run, daemon=True).start()
+        return StreamingResponse(
+            feed(), media_type="application/x-ndjson", headers={"X-Accel-Buffering": "no"}
+        )
+
+    return app
+
+
+def main():
+    from getpass import getpass
+
+    import uvicorn
+
+    parser = arguments()
+    parser.set_defaults(port=8794)
+    parser.add_argument("--astra", action="store_true")
+    parser.add_argument("--limit", type=int, default=10, choices=range(1, 21))
+    parser.add_argument("--seed", type=int, default=226)
+    parser.add_argument("--replay", type=Path)
+    parser.add_argument("--tracks", type=Path, nargs=2)
+    args = parser.parse_args()
+    cmd = command(args, WORKER)
+    if not cmd and not args.replay:
+        args.replay = ROOT / "benchmarks" / "listening"
+    if bool(cmd) == bool(args.replay) or (args.astra and not cmd):
+        parser.error("Use --vm HOST, --isaac-python PATH or --replay SESSION_DIR")
+    sources = client = None
+    if cmd:
+        from experiments.isaac.performance_sound import decode
+
+        tracks = args.tracks or RECORDS
+        if not all(t.is_file() for t in tracks):
+            parser.error("Run python scripts/fetch_records.py or pass --tracks A B")
+        sources = [decode(p) for p in tracks]
+    if args.astra:
+        from openai import OpenAI
+
+        print(
+            f"Each set can send up to {args.limit} paid requests with music excerpts, camera images and the goal to OpenAI."
+        )
+        key = (
+            os.getenv("OPENAI_API_KEY", "").strip()
+            or getpass("OpenAI API key (session only) ").strip()
+        )
+        if not key:
+            raise SystemExit("No key entered")
+        client = OpenAI(
+            api_key=key, base_url="https://api.openai.com/v1", max_retries=0, timeout=45
+        )
+        del key
+    uvicorn.run(
+        app_for(cmd, sources, client, args.limit, args.replay, args.seed, not args.tracks),
+        host="127.0.0.1",
+        port=args.port,
+        access_log=False,
+    )
+
+
+if __name__ == "__main__":
+    main()

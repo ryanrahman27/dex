@@ -2,7 +2,21 @@
 
 **Give an agent a robot with reusable skills. Mix two records, tune an instrument, connect a cable, assemble a console or sort moving trays.**
 
-## Two decks | Astra 6.3 and Taku in Isaac Sim 6
+## Mix by ear | Astra 6.3, audio feedback and a learned scratch
+
+> Start B, match it to A by ear with the pitch slider, crossfade to 50% B once aligned, scratch B twice, then finish at 100% B.
+
+[![Taku controlling two decks from audio and vision](docs/media/taku-listening.jpg)](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-listening.mp4)
+
+[Watch with sound](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-listening.mp4) · [Listen to the WAV](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/benchmarks/listening/master.wav) · [Run a live set](docs/listening.md) · [Decisions and physical readings](benchmarks/listening/report.json)
+
+Astra received rolling audio clips, live cameras and meter readings. It asked for two more listens while Taku adjusted the tempo. A trained wrist policy reversed the platter twice. The arm completed all five gestures in Isaac Sim 6. The mixer streamed 48 kHz stereo throughout. The film re-renders the recorded poses on the audio clock.
+
+Run `uv run python -m taku_live.console_live` from the repository and open [the replay monitor](http://127.0.0.1:8794). For a new performance, see [live setup and limitations](docs/listening.md#play-a-new-set).
+
+“Enter the Party” and “EDM Detection Mode” by [Kevin MacLeod](https://incompetech.com/) are used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The excerpts were repitched, scratched and mixed.
+
+## Earlier two-deck demo | Hardware Sync
 
 > Play B, beatmatch it to A, blend to 45% B, scratch B twice, turn A's filter to +32 degrees, then crossfade all the way to B.
 

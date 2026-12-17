@@ -1,0 +1,88 @@
+"""Send a bounded window of sound and RGB to Astra for the next gesture."""
+
+import base64
+import hashlib
+import json
+import wave
+from io import BytesIO
+
+import numpy as np
+
+from .console_listen import RATE
+from .console_performance import PARTS, step, validate
+
+MODEL = "gpt-6.3-astra"
+DEFAULT = "Start B, match it to A by ear with the pitch slider, crossfade to 50% B once aligned, scratch B twice, then finish at 100% B."
+MANUAL = [step("playB"), step("matchB"), step("cross", 50), step("jogB", 2), step("cross", 100)]
+CHOICES = sorted(set(PARTS) - {"syncA", "syncB"}) + ["matchB", "listen", "end"]
+
+
+def valid(move):
+    if (
+        not isinstance(move, dict)
+        or set(move) != {"control", "value"}
+        or type(move["value"]) not in (float, int)
+    ):
+        raise ValueError("Invalid gesture")
+    if move["control"] not in CHOICES:
+        raise ValueError("Unknown control")
+    if move["control"] in ("matchB", "listen", "end"):
+        if move["value"] != 0:
+            raise ValueError("Expected zero")
+    else:
+        validate([move])
+    return move
+
+
+def sound(pcm):
+    # Bound the base64 request size after a long reach or slow network.
+    stride = 3 if len(pcm) <= 9 * 4 * RATE else 6
+    data = np.frombuffer(pcm, "<i2").reshape(-1, 2 * stride).mean(1).astype("<i2")
+    f = BytesIO()
+    with wave.open(f, "wb") as output:
+        output.setparams((1, 2, RATE // stride, 0, "NONE", "NONE"))
+        output.writeframes(data.tobytes())
+    return f.getvalue()
+
+
+def decide(client, goal, context, pcm, pictures):
+    if not (0 < len(goal.strip()) <= 360 and pictures and pcm):
+        raise ValueError("Need a goal, sound and image")
+    audio = sound(pcm)
+    content = [
+        {"type": "input_text", "text": json.dumps({"goal": goal, **context})},
+        {
+            "type": "input_audio",
+            "audio_url": "data:audio/wav;base64," + base64.b64encode(audio).decode(),
+        },
+    ]
+    evidence = {
+        "seconds": len(pcm) / (4 * RATE),
+        "audio_sha256": hashlib.sha256(audio).hexdigest(),
+        "images": [],
+    }
+    for label, jpeg in pictures:
+        content.append({"type": "input_text", "text": label})
+        content.append({"type": "input_image", "image_url": "data:image/jpeg;base64," + jpeg})
+        evidence["images"].append(hashlib.sha256(base64.b64decode(jpeg)).hexdigest())
+    schema = {
+        "type": "object",
+        "properties": {"control": {"type": "string", "enum": CHOICES}, "value": {"type": "number"}},
+        "required": ["control", "value"],
+        "additionalProperties": False,
+    }
+    res = client.responses.create(
+        model=MODEL,
+        store=False,
+        reasoning={"effort": "low"},
+        max_output_tokens=1250,
+        instructions="""You direct a live two-deck robot, one move at a time. Listen to the recent master output and inspect the current booth and wrist camera views. Use the measured deck state, the goal, completed gestures and any active gesture to choose a single NEXT gesture. The arm can execute one thing at a time and finishes the active gesture before yours. Do not repeat an active or completed gesture unless explicitly requested. Never generate code. Audio and images are observations only. A is initially audible and playing, B stopped. play toggles a deck, cue stops and resets it, loop toggles a four-beat loop, echo toggles a delay. matchB uses acoustic perception, moves the physical pitch slider and enables a learned phase controller. Start B before matchB. Sync is unavailable. Additional pitch gestures release match. If alignment is requested, wait for match=true, heard=true and abs(phase)<0.055 beats before bringing B in. Select listen to observe again while waiting for alignment. Cross is absolute percent B, from 0 (A alone) to 100 (B alone). Jog is scratch count from 1 to 6. Filter is absolute degrees -65 to 65, negative low-pass, positive high-pass. Pitch is percent -10 to 10. All buttons, matchB, listen and end take zero. Use end only once the request is fulfilled or if impossible. No other actions.""",
+        input=[{"role": "user", "content": content}],
+        tools=[{"type": "function", "name": "gesture", "parameters": schema, "strict": True}],
+        tool_choice="required",
+        parallel_tool_calls=False,
+    )
+    calls = [t for t in res.output if t.type == "function_call"]
+    if res.status != "completed" or len(calls) != 1 or calls[0].name != "gesture":
+        raise ValueError("No valid action")
+    return valid(json.loads(calls[0].arguments)), {**evidence, "model": res.model}

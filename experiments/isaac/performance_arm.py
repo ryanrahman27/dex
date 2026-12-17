@@ -1,7 +1,7 @@
 """A DJ score addresses a control. The RGB and contact policies drive the joints."""
 
 import numpy as np
-from rgb_control import RGBController, wrap
+from rgb_control import RGBController
 from taku import OPEN
 
 from taku_live.console_performance import PANEL, PARTS, SLIDE, kind
@@ -42,25 +42,27 @@ class DeckArm(RGBController):
         )
 
     def scratch(self, cycles):
-        # Alternate terminal wrist angles. Never set a platter position.
-        for i in range(2 * cycles + 1):
-            target = 0 if i == cycles * 2 else np.deg2rad(-32 if i % 2 == 0 else 32)
+        from taku_live.console_listen import wrist
+
+        # One policy rollout per requested stroke. The learned action directly
+        # sets wrist velocity, including its direction and reversal times.
+        for _ in range(cycles):
+            speed = travel = 0.0
             for tick in range(32):
                 _, r = self.arm.pose(self.q)
                 yaw = np.arctan2(r[1, 0], r[0, 0])
-                error = wrap(target - yaw)
-                if tick % 4 == 0:
-                    hand = self.see("hand")
-                    if hand[3] < 0.010 or not 0.010 < self.gap < 0.030:
-                        raise ValueError("Lost the jog spindle")
-                delta, jaw, _ = self.contact(0.034 * error, self.gap, self.effort, self.width)
-                self.yaw = yaw + delta / 0.034
+                if not 0.010 < self.gap < 0.030 or abs(yaw) > 0.83:
+                    raise ValueError("Unsafe spindle grasp")
+                if tick % 8 == 0 and self.see("hand")[3] < 0.010:
+                    raise ValueError("Lost the jog spindle")
+                delta = wrist(yaw, speed, travel, tick, self.gap)
+                _, jaw, _ = self.contact(0, self.gap, self.effort, self.width)
+                self.yaw = yaw + delta
                 dq, _ = self.brain.motion(self.q, r, rz(self.yaw), np.zeros(3), False)
-                self.send(dq, jaw, "scratch" if error < 0 else "return")
-                if abs(error) < 0.036:
-                    break
-            else:
-                raise ValueError("Scratch timed out")
+                self.send(dq, jaw, "scratch" if delta < 0 else "return")
+                _, after = self.arm.pose(self.q)
+                speed = np.arctan2(after[1, 0], after[0, 0]) - yaw
+                travel += abs(speed)
         self.goal_point = self.arm.pose(self.q)[0]
 
     def play(self, item):

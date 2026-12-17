@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taku • Listening room</title>
+<style>
+:root{color-scheme:dark;--ink:#eff6f3;--blue:#70e4cf;--line:#284044;--amber:#ffab6c}
+*{box-sizing:border-box}
+body{margin:0;background:#081114;color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:1190px;margin:auto;padding:28px clamp(16px,4vw,58px)}
+header,.line,.transport,.stats,.foot{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header,.foot{padding:18px 0;border-bottom:1px solid var(--line)}
+header b{letter-spacing:.24em}header b::before{content:"▂▆▄";color:var(--amber);margin-right:12px}
+small,.info,dt,header span,.stats,output,figcaption{font:12px/1.45 ui-monospace,Consolas,monospace;letter-spacing:.055em;text-transform:uppercase}
+h1{font-size:clamp(32px,4.9vw,62px);letter-spacing:-.055em;font-weight:550;margin:19px 0 22px}
+.grid{display:grid;grid-template-columns:1.64fr 1fr;gap:32px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+figure{position:relative;margin:0;aspect-ratio:1;background:repeating-linear-gradient(0deg,#0d1c20 0 2px,#102126 2px 4px);overflow:hidden}
+figure canvas{width:100%;height:100%;display:block}
+figure span{position:absolute;top:45%;text-align:center;width:100%;color:#92a5a9;font-size:14px}
+figcaption{position:absolute;bottom:10px;left:10px;background:#071418e8;color:#fff;padding:5px 8px}
+#scope{display:block;width:100%;height:82px;margin-top:9px;background:#0d1e21}
+.decks{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.deck{border-top:2px solid currentColor;padding:12px 0;display:grid;gap:5px}
+.deck b{font-size:clamp(22px,3vw,34px);letter-spacing:-.04em;font-weight:550;font-variant-numeric:tabular-nums}
+.a,#save,a{color:var(--blue)}.b{color:var(--amber)}
+#rail{height:7px;margin:6px 5px 16px;background:linear-gradient(90deg,var(--blue),var(--amber));position:relative}
+#knob{position:absolute;width:12px;height:24px;background:#fff;border:2px solid #0a161c;top:-9px;transform:translateX(-50%)}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:16px;border-block:1px solid var(--line);padding:18px 0}dd{margin:4px 0 0;font-size:21px}
+p,.foot,dt,.hint{font-size:13px;color:#a4b9b9}
+textarea{width:100%;resize:vertical;background:#122328;border:1px solid #325155;padding:13px;margin:10px 0;font:inherit;border-radius:6px;color:var(--ink);min-height:120px}
+button{border:1px solid var(--line);background:#15272b;color:#fff;font:600 15px system-ui;padding:13px 18px;border-radius:6px;cursor:pointer}
+#start{background:var(--blue);color:#071919;flex:1}
+button:disabled{cursor:default;opacity:.45}
+#feed{max-height:185px;overflow:auto;padding:0;margin:14px 0;list-style:none;font:14px monospace}
+li{margin:8px 0;padding-bottom:7px;border-bottom:1px solid var(--line)}
+.foot{align-items:flex-start;margin-top:24px;border-top:1px solid var(--line);border-bottom:0}
+@media(max-width:800px){.grid{grid-template-columns:1fr;gap:18px}.foot,.stats{flex-wrap:wrap}}
+</style>
+</head>
+<body><main>
+<header><b>TAKU</b><span id="mode" class="a"></span></header>
+<div class="line"><h1>Mix by ear</h1><output id="time">00:00</output></div>
+<div class="grid">
+<section aria-label="Cameras and deck levels">
+<div class="pair">
+<figure><canvas id="scene" width="160" height="160" aria-label="Live overhead RGB camera"></canvas><span id="sceneWait">Waiting for the booth</span><figcaption>01 / Booth</figcaption></figure>
+<figure><canvas id="wrist" width="160" height="160" aria-label="Arm wrist camera"></canvas><span id="wristWait">Waiting for a grasp</span><figcaption>02 / Wrist RGB</figcaption></figure>
+</div>
+<canvas id="scope" height="108" width="780" aria-label="Master waveform"></canvas>
+<div class="decks">
+<div class="deck a"><small id="A">A · Play</small><b id="bpm0">— BPM</b><span id="song0">Deck A</span></div>
+<div class="deck b"><small id="B">B · Cue</small><b id="bpm1">— BPM</b><span id="song1">Deck B</span></div>
+</div>
+<div id="rail"><div id="knob"></div></div>
+<div class="stats"><span id="mix">0% B</span><span id="pitch">Pitch —</span><span id="bend">Bend —</span></div>
+</section>
+<aside>
+<label for="goal" class="info a">Direction</label>
+<textarea id="goal" maxlength="360">SESSION_GOAL</textarea>
+<div class="transport"><button id="start">Play</button><button disabled id="stop">Stop</button></div>
+<p id="cost"></p>
+<output id="status" role="status" class="a">Ready</output>
+<dl><div><dt>Current move</dt><dd id="active">—</dd></div><div><dt>Estimated phase</dt><dd id="phase">—</dd></div>
+<div><dt>Arm</dt><dd id="skill">Idle</dd></div><div><dt>Model calls</dt><dd id="calls">0</dd></div></dl>
+<ol id="feed"></ol>
+<a id="save" hidden>Save stereo WAV</a>
+</aside>
+</div>
+<div class="foot"><span id="credit">“Enter the Party” and “EDM Detection Mode” by <a href="https://incompetech.com/">Kevin MacLeod</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Excerpted, repitched, scratched and mixed.</span><a href="https://github.com/ryanrahman27/taku-live/blob/main/docs/listening.md">How it works ↗</a></div>
+</main>
+<script nonce="SESSION_TOKEN">
+const $=id=>document.getElementById(id),mode="SESSION_MODE",headers={"X-Booth":"SESSION_TOKEN","Content-Type":"application/json"};
+const replay=mode==="replay",astra=mode==="astra",ctx=$("scope").getContext("2d");
+$("mode").textContent=replay?"Recorded set / Isaac Sim 6":astra?"Astra 6.3 / Live":"Manual sequence / Live";
+$("goal").readOnly=!astra;$("start").textContent=replay?"Play the session":"Start the set";
+$("cost").textContent=replay?"Recorded sound and RGB at the original pace. No API calls.":astra?"Up to SESSION_LIMIT paid calls per set. The prompt, music clips, meters and simulated camera views go to OpenAI.":"Runs the displayed five gestures on the GPU without a model call.";
+if(SESSION_CREDIT){$("song0").textContent="Enter the Party";$("song1").textContent="EDM Detection Mode"}else{$("credit").hidden=true}
+let audio,next,controller,previous,cycle=0;
+function schedule(p){
+ const raw=atob(p.pcm),bytes=Uint8Array.from(raw,c=>c.charCodeAt(0)),pcm=new Int16Array(bytes.buffer);
+ const buf=audio.createBuffer(2,pcm.length/2,48000);
+ for(let k=0;k<2;k++){const wave=buf.getChannelData(k);for(let i=0;i<wave.length;i++)wave[i]=pcm[i*2+k]/32768}
+ const src=audio.createBufferSource();src.buffer=buf;src.connect(audio.destination);
+ if(next<audio.currentTime+.02)next=audio.currentTime+.27;
+ const lag=next-audio.currentTime;
+ src.start(next);next+=buf.duration;
+ const id=cycle;
+ setTimeout(()=>{if(cycle!==id)return;
+ const m=p.meters;
+ $("status").textContent=p.stage+(p.thinking?" · Listening":"")+(p.api_errors?" · "+p.api_errors+" failed request(s)":"");
+ for(const k of ["scene","wrist"])if(p[k]){
+   const rawImage=Uint8Array.from(atob(p[k]),c=>c.charCodeAt(0));
+   createImageBitmap(new Blob([rawImage],{type:"image/jpeg"})).then(img=>{
+    if(cycle===id){$(k).getContext("2d").drawImage(img,0,0,160,160);$(k+"Wait").hidden=true}
+    img.close()
+   });
+ }
+ $("time").textContent=new Date(m.t*1000).toISOString().slice(14,19);
+ for(const [i,k] of ["A","B"].entries()){$("bpm"+i).textContent=m.bpm[i].toFixed(2)+" BPM";$(k).textContent=k+" · "+(m.playing[i]?"Play":"Cue")}
+ $("knob").style.left=m.mix+"%";$("mix").textContent=m.mix.toFixed(1)+"% B";
+ $("pitch").textContent="Pitch B "+m.pitch.toFixed(2)+"%";$("bend").textContent="Bend "+m.bend.toFixed(2)+"%";
+ $("phase").textContent=m.playing.every(Boolean)&&m.heard?(m.phase*60000/m.bpm[0]).toFixed(1)+" ms":"—";
+ $("calls").textContent=p.calls;$("skill").textContent=p.skill;
+ const k=p.active?.control,label=k?({playB:"Play B",matchB:"Match B",jogB:"Scratch B",cross:"Blend",jogA:"Scratch A"}[k]||k)+(p.active.value?" "+p.active.value+(k==="cross"?"% B":k.startsWith("jog")?"×":""):""):"—";
+ $("active").textContent=label;
+ if(label!==previous&&k){const item=document.createElement("li");item.textContent=$("time").textContent+"   "+label;$("feed").prepend(item)}
+ previous=label;
+ ctx.drawImage($("scope"),-10,0);ctx.clearRect(770,0,10,108);
+ for(let i=0;i<10;i++){let peak=0;for(let j=0;j<480;j++)peak=Math.max(peak,Math.abs(pcm[i*480+j])/32768);ctx.fillStyle=m.mix>50?"#ffab6c":"#70e4cf";ctx.fillRect(770+i,54-peak*50,1,Math.max(1,peak*100))}
+ },lag*1000)
+}
+$("stop").onclick=()=>{cycle++;controller.abort();audio.close();fetch("/stop",{method:"POST",headers});$("status").textContent="Stopped"};
+$("start").onclick=async()=>{
+ $("start").disabled=true;$("stop").disabled=false;$("save").hidden=true;$("feed").replaceChildren();$("status").textContent="Starting";
+ cycle++;next=0;previous=null;controller=new AbortController();
+ for(const k of ["wrist","scene"]){$(k+"Wait").hidden=false;$(k).getContext("2d").clearRect(0,0,160,160)}
+ ctx.clearRect(0,0,780,108);
+ try{
+ audio=new AudioContext({sampleRate:48000});await audio.resume();
+ const res=await fetch("/session",{method:"POST",headers,signal:controller.signal,body:JSON.stringify({goal:astra?$("goal").value:""})});
+ if(!res.ok)throw Error(res.status===409?"Session busy":"Check the prompt");
+ let tail="",end="Session ended";
+ const reader=res.body.pipeThrough(new TextDecoderStream()).getReader();
+ for(;;){const {done,value}=await reader.read();if(done)break;const rows=(tail+value).split("\n");tail=rows.pop();
+ for(const row of rows)if(row){const p=JSON.parse(row);if(p.pcm)schedule(p);else if(p.finished){end=p.stage;if(p.save){$("save").href=p.save;$("save").hidden=false}}else $("status").textContent=p.stage}}
+ await new Promise(ok=>setTimeout(ok,Math.max(0,(next-audio.currentTime)*1000)+35));
+ if(!controller.signal.aborted)$("status").textContent=end;
+ }catch(e){if(!controller.signal.aborted)$("status").textContent=e.message}
+ finally{if(audio&&audio.state!=="closed")await audio.close();$("start").disabled=false;$("stop").disabled=true}
+}
+</script></body></html>

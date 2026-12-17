@@ -1,0 +1,546 @@
+{
+  "seed": 226,
+  "bpm": [
+    119.99862040588543,
+    127.9877073130599
+  ],
+  "instruction": "Start B, match it to A by ear with the pitch slider, crossfade to 50% B once aligned, scratch B twice, then finish at 100% B.",
+  "decisions": [
+    {
+      "at": 2.0,
+      "completed": [],
+      "active": null,
+      "meters": {
+        "t": 2.0,
+        "bpm": [
+          120.0,
+          127.99
+        ],
+        "phase": -0.2,
+        "playing": [
+          true,
+          false
+        ],
+        "pitch": 0.0,
+        "bend": 0.0,
+        "match": false,
+        "heard": true,
+        "mix": 0.0,
+        "reverse": [
+          0,
+          0
+        ]
+      },
+      "skill": "ready",
+      "seconds": 2.0,
+      "audio_sha256": "c1e0e10e6528692116b0832827782c62723f0a1ebf5eaf4e5334774bb90640a9",
+      "images": [
+        "a033cd772d930b8190c49a832b8dce951bc16a81e3ba9e943f3ebc9fe76d1a70"
+      ],
+      "model": "gpt-6.3-astra",
+      "action": {
+        "control": "playB",
+        "value": 0
+      },
+      "received": 4.7
+    },
+    {
+      "at": 7.0,
+      "completed": [],
+      "active": {
+        "control": "playB",
+        "value": 0
+      },
+      "meters": {
+        "t": 7.0,
+        "bpm": [
+          120.0,
+          127.99
+        ],
+        "phase": -0.192,
+        "playing": [
+          true,
+          false
+        ],
+        "pitch": 0.0,
+        "bend": 0.0,
+        "match": false,
+        "heard": true,
+        "mix": 0.0,
+        "reverse": [
+          0,
+          0
+        ]
+      },
+      "skill": "reach",
+      "seconds": 6.0,
+      "audio_sha256": "bf433f7ba18f7e4c8d111fe65416572094780fc4b819ad568e4b00eefcdd2197",
+      "images": [
+        "c49d79f0c2bb64fbc48030f2d3d663e3902b49222f121c0c6f7f91c6cd7ec0cf",
+        "13e17e485b2203bffc2ea7918b8e4380ae8121c8622d9cfd82ddbd6dc28d41a9"
+      ],
+      "model": "gpt-6.3-astra",
+      "action": {
+        "control": "matchB",
+        "value": 0
+      },
+      "received": 9.35
+    },
+    {
+      "at": 13.15,
+      "completed": [
+        {
+          "control": "playB",
+          "value": 0
+        }
+      ],
+      "active": {
+        "control": "matchB",
+        "value": 0
+      },
+      "meters": {
+        "t": 13.15,
+        "bpm": [
+          120.0,
+          127.99
+        ],
+        "phase": 0.1514,
+        "playing": [
+          true,
+          true
+        ],
+        "pitch": 0.0,
+        "bend": 0.0,
+        "match": false,
+        "heard": true,
+        "mix": 0.0,
+        "reverse": [
+          0,
+          0
+        ]
+      },
+      "skill": "approach",
+      "seconds": 7.15,
+      "audio_sha256": "6df14a48b6751c3b510921ae77404fe1cf6a804acac5ac0631b684a149541148",
+      "images": [
+        "39b3c1cb2fae2c7c19382730421a7a855789f0fbc0c43a42ca517c4af34c71f3",
+        "80a20dc5d4169c2ad80d3c665cb45ffc0a90285fee407348e535cf2d77aa2184"
+      ],
+      "model": "gpt-6.3-astra",
+      "action": {
+        "control": "listen",
+        "value": 0
+      },
+      "received": 15.55
+    },
+    {
+      "at": 18.15,
+      "completed": [
+        {
+          "control": "playB",
+          "value": 0
+        }
+      ],
+      "active": {
+        "control": "matchB",
+        "value": 0
+      },
+      "meters": {
+        "t": 18.15,
+        "bpm": [
+          120.0,
+          128.2
+        ],
+        "phase": -0.1728,
+        "playing": [
+          true,
+          true
+        ],
+        "pitch": 0.165,
+        "bend": 0.0,
+        "match": false,
+        "heard": true,
+        "mix": 0.0,
+        "reverse": [
+          0,
+          0
+        ]
+      },
+      "skill": "grasp",
+      "seconds": 6.0,
+      "audio_sha256": "e8ebc298ae0e63fa582b77afee4c18979e5f3d8a18dc52014e77df9f05e3c028",
+      "images": [
+        "784212797aac8b6389ff1368c63bc5f2e0f3e9b57bc2d8d23930f55f0b30f45e",
+        "d1a7260ceb1408b24abf896ede4950a1a60776692cecb38992b17715ab1024db"
+      ],
+      "model": "gpt-6.3-astra",
+      "action": {
+        "control": "listen",
+        "value": 0
+      },
+      "received": 20.25
+    },
+    {
+      "at": 23.15,
+      "completed": [
+        {
+          "control": "playB",
+          "value": 0
+        },
+        {
+          "control": "matchB",
+          "value": 0
+        }
+      ],
+      "active": null,
+      "meters": {
+        "t": 23.15,
+        "bpm": [
+          120.0,
+          120.0
+        ],
+        "phase": 0.0001,
+        "playing": [
+          true,
+          true
+        ],
+        "pitch": -6.105,
+        "bend": -0.14,
+        "match": true,
+        "heard": true,
+        "mix": 0.0,
+        "reverse": [
+          0,
+          0
+        ]
+      },
+      "skill": "ready",
+      "seconds": 6.0,
+      "audio_sha256": "af538577b1c55ae529d6e80a977e9a41c34f371c69edaff38f1a6d0ad36cfcc2",
+      "images": [
+        "e159a1ea9fd8c237caa56e0e54f15447b21faeae211cd685b4db28e2b6f61f0a",
+        "d708f5bf72bd72bbf09a0fad72a0e3a28ac2a5770fefd301335bab486188193e"
+      ],
+      "model": "gpt-6.3-astra",
+      "action": {
+        "control": "cross",
+        "value": 50
+      },
+      "received": 25.05
+    },
+    {
+      "at": 28.15,
+      "completed": [
+        {
+          "control": "playB",
+          "value": 0
+        },
+        {
+          "control": "matchB",
+          "value": 0
+        }
+      ],
+      "active": {
+        "control": "cross",
+        "value": 50
+      },
+      "meters": {
+        "t": 28.15,
+        "bpm": [
+          119.99,
+          119.98
+        ],
+        "phase": -0.0037,
+        "playing": [
+          true,
+          true
+        ],
+        "pitch": -6.105,
+        "bend": -0.158,
+        "match": true,
+        "heard": true,
+        "mix": 0.0,
+        "reverse": [
+          0,
+          0
+        ]
+      },
+      "skill": "reach",
+      "seconds": 6.0,
+      "audio_sha256": "235a29db16485364c6d20aeb628930ad837b5d72182dd72cc5ac8d63f87dfff8",
+      "images": [
+        "6a0b981ce5228923342a3f92dc16d1f78c22ec30c05432602a858c0f642e9f38",
+        "1431b905e49a222ed67027491dc7be6c43852e8f82108daf4a08f9e5d60591ce"
+      ],
+      "model": "gpt-6.3-astra",
+      "action": {
+        "control": "jogB",
+        "value": 2
+      },
+      "received": 30.2
+    },
+    {
+      "at": 35.9,
+      "completed": [
+        {
+          "control": "playB",
+          "value": 0
+        },
+        {
+          "control": "matchB",
+          "value": 0
+        },
+        {
+          "control": "cross",
+          "value": 50
+        }
+      ],
+      "active": {
+        "control": "jogB",
+        "value": 2
+      },
+      "meters": {
+        "t": 35.9,
+        "bpm": [
+          120.0,
+          120.01
+        ],
+        "phase": -0.0005,
+        "playing": [
+          true,
+          true
+        ],
+        "pitch": -6.105,
+        "bend": -0.141,
+        "match": true,
+        "heard": true,
+        "mix": 51.0,
+        "reverse": [
+          0,
+          0
+        ]
+      },
+      "skill": "approach",
+      "seconds": 8.75,
+      "audio_sha256": "b7b308ed9e32efccf9ad4c50a60a6eb419e3eda66fbfd7e125b11e651021509c",
+      "images": [
+        "f3c36ca63bcb9ea496c809e416b1e9e1872d836b78adab16e0f954b046f457cf",
+        "e2977cf0cca2c7896e9d8fe736d12acc54e18cb3b1c3725749f2ccf8c480f037"
+      ],
+      "model": "gpt-6.3-astra",
+      "action": {
+        "control": "cross",
+        "value": 100
+      },
+      "received": 38.25
+    },
+    {
+      "at": 47.8,
+      "completed": [
+        {
+          "control": "playB",
+          "value": 0
+        },
+        {
+          "control": "matchB",
+          "value": 0
+        },
+        {
+          "control": "cross",
+          "value": 50
+        },
+        {
+          "control": "jogB",
+          "value": 2
+        }
+      ],
+      "active": {
+        "control": "cross",
+        "value": 100
+      },
+      "meters": {
+        "t": 47.8,
+        "bpm": [
+          120.0,
+          119.97
+        ],
+        "phase": -0.0003,
+        "playing": [
+          true,
+          true
+        ],
+        "pitch": -6.105,
+        "bend": -0.166,
+        "match": true,
+        "heard": true,
+        "mix": 51.0,
+        "reverse": [
+          0,
+          30
+        ]
+      },
+      "skill": "approach",
+      "error": "APIConnectionError",
+      "received": 48.05
+    },
+    {
+      "at": 50.05,
+      "completed": [
+        {
+          "control": "playB",
+          "value": 0
+        },
+        {
+          "control": "matchB",
+          "value": 0
+        },
+        {
+          "control": "cross",
+          "value": 50
+        },
+        {
+          "control": "jogB",
+          "value": 2
+        }
+      ],
+      "active": {
+        "control": "cross",
+        "value": 100
+      },
+      "meters": {
+        "t": 50.05,
+        "bpm": [
+          120.0,
+          120.0
+        ],
+        "phase": -0.0034,
+        "playing": [
+          true,
+          true
+        ],
+        "pitch": -6.105,
+        "bend": -0.148,
+        "match": true,
+        "heard": true,
+        "mix": 51.0,
+        "reverse": [
+          0,
+          30
+        ]
+      },
+      "skill": "reach",
+      "seconds": 6.0,
+      "audio_sha256": "79a7278e291f2f47407456d8ec0b27029d5667f2af365a0bf2aa45b3cfa35bee",
+      "images": [
+        "507326fe0618cf11d3cff711f8153aa2b32be2f4512ec51eb1c73e9062bcb3a6",
+        "cd89a8962e50ce39c26768665eae41194621f2c0a3553a2bf97c529aa6f038e4"
+      ],
+      "model": "gpt-6.3-astra",
+      "action": {
+        "control": "end",
+        "value": 0
+      },
+      "received": 52.05
+    }
+  ],
+  "completed": [
+    {
+      "move": {
+        "control": "playB",
+        "value": 0
+      },
+      "reading": {
+        "control": "playB",
+        "value": 0,
+        "measured": 9.0,
+        "passed": true
+      },
+      "t": 13.1
+    },
+    {
+      "move": {
+        "control": "matchB",
+        "value": 0
+      },
+      "reading": {
+        "control": "pitchB",
+        "value": -6.26,
+        "measured": -6.105,
+        "passed": true
+      },
+      "t": 21.75
+    },
+    {
+      "move": {
+        "control": "cross",
+        "value": 50
+      },
+      "reading": {
+        "control": "cross",
+        "value": 50,
+        "measured": 51.0,
+        "passed": true
+      },
+      "t": 35.85
+    },
+    {
+      "move": {
+        "control": "jogB",
+        "value": 2
+      },
+      "reading": {
+        "control": "jogB",
+        "value": 2,
+        "measured": 104.567,
+        "passed": true
+      },
+      "t": 47.75
+    },
+    {
+      "move": {
+        "control": "cross",
+        "value": 100
+      },
+      "reading": {
+        "control": "cross",
+        "value": 100,
+        "measured": 100.0,
+        "passed": true
+      },
+      "t": 58.95
+    }
+  ],
+  "source": "astra",
+  "audio_late_ms": {
+    "p99": 0.0,
+    "max": 196.99
+  },
+  "result": "Set complete",
+  "final": {
+    "t": 62.95,
+    "bpm": [
+      120.0,
+      120.02
+    ],
+    "phase": -0.0005,
+    "playing": [
+      true,
+      true
+    ],
+    "pitch": -6.105,
+    "bend": -0.13,
+    "match": true,
+    "heard": true,
+    "mix": 100.0,
+    "reverse": [
+      0,
+      30
+    ]
+  },
+  "buttons": [
+    [
+      210,
+      "playB"
+    ]
+  ]
+}
