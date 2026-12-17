@@ -2,6 +2,16 @@
 
 **Give an agent a robot with reusable skills. Tune an instrument, connect a cable, assemble a console or sort moving trays.**
 
+## The listening room | Astra 6.3 and RGB skills in Isaac Sim 6
+
+Ask Taku to patch in a deck, blend two tracks, tune a filter and hit record. Astra planned this take from one instruction and a survey image. The arm used RGB feedback to operate four physical controls. Their measured motion drives the stereo mix.
+
+[![Taku at the DJ booth](docs/media/taku-astra.jpg)](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-astra.mp4)
+
+[Watch the set](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-astra.mp4) · [Skills vs. generated code](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-compare.mp4) · [Prompt your own take](docs/booth.md) · [Recordings](benchmarks/booth)
+
+In one matched comparison the RGB skills passed all four checks. Astra's direct motion program passed three and missed the dial. [See the timing and limitations](docs/booth.md#one-comparison-two-interfaces). Run `uv run python -m taku_live.console_booth` and open [the replay dashboard](http://127.0.0.1:8790) to hear both clips without a GPU or API key.
+
 ## Signal chain | RGB control in Isaac Sim 6
 
 A Taku arm seats a guided plug, sets the fader, turns the dial and presses record. Watch the wrist images and seven joint commands beside the RTX footage. The released take uses a local plan. The [Astra adapter](docs/rgb.md#give-astra-a-request) can select the sequence and targets from language and an optional photograph.

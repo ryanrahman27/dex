@@ -1,0 +1,15 @@
+{
+  "model": "gpt-6.3-astra",
+  "instruction": "Patch in the deck, set the level to 72 percent, turn the filter dial to +18 degrees, then press the record key to start the mix.",
+  "plan": {
+    "tasks": [
+      "patch",
+      "level",
+      "dial",
+      "key"
+    ],
+    "level": 72,
+    "angle": 18
+  },
+  "image_sha256": "a9c12bf242cbdd1e30b93759adfaa56ad9255e42d5d703aa38a92394a8382def"
+}

@@ -1,0 +1,10 @@
+{
+  "tasks": [
+    "patch",
+    "level",
+    "dial",
+    "key"
+  ],
+  "level": 72,
+  "angle": 18
+}

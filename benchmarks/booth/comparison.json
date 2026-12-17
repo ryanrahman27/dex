@@ -1,0 +1,33 @@
+{
+  "model": "gpt-6.3-astra",
+  "seed": 226,
+  "style": "loft",
+  "instruction": "Patch in the deck, set the level to 72 percent, turn the filter dial to +18 degrees, then press the record key to start the mix.",
+  "timing": "One API response plus one initialized control loop per path. Excludes setup, transfer and film.",
+  "policies": {
+    "response_seconds": 3.456560899998294,
+    "control_seconds": 28.935849683126435,
+    "combined_seconds": 32.39241058312473,
+    "simulated_seconds": 12.9,
+    "passed": true,
+    "checks": {
+      "patch": true,
+      "level": true,
+      "dial": true,
+      "key": true
+    }
+  },
+  "servo": {
+    "response_seconds": 32.664928600002895,
+    "control_seconds": 35.45656507392414,
+    "combined_seconds": 68.12149367392703,
+    "simulated_seconds": 22.133333333333333,
+    "passed": false,
+    "checks": {
+      "patch": true,
+      "level": true,
+      "dial": false,
+      "key": true
+    }
+  }
+}

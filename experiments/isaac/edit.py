@@ -166,7 +166,36 @@ def titles(im, i, frame, episode, total, source=None, prev=None):
     if episode.get("rgb"):
         ice = (140, 228, 218)
         plan = planner_name(episode)
-        if i < 84:
+        if episode.get("booth") and i < 84:
+            import textwrap
+
+            summary = "    /    ".join(operation(t, episode) for t in episode["tasks"])
+            goal = (episode.get("planner") or {}).get("instruction", summary)
+            label((72, 710), plan + "    /    RGB SKILL POLICIES", 25, color=amber)
+            label((68, 813), "The listening room", 83, "display")
+            for line, text in enumerate(
+                textwrap.wrap(" ".join(goal.split()), width=76, max_lines=2)
+            ):
+                label((73, 903 + line * 56), text, 39, "light")
+        elif episode.get("booth") and i >= total - 110:
+            active = "key" in episode["tasks"]
+            label((72, 792), "ON AIR" if active else "CUE MIX", 28, color=ice)
+            label((68, 888), "Now playing", 77, "display")
+            report = grade(episode)
+            label(
+                (72, 968),
+                f"Level  {report['level_percent']:.1f}%     /     Filter  {report['dial_degrees']:+.1f}\u00b0",
+                36,
+                "light",
+            )
+            label(
+                (1848, 968),
+                f"{len(episode['tasks'])} OF {len(episode['tasks'])} PASSED",
+                28,
+                color=ice,
+                anchor="rs",
+            )
+        elif i < 84:
             label((72, 803), plan, 24, color=amber)
             label((67, 899), "RGB skill policies", 80, "display")
             caption = "    /    ".join(operation(t, episode) for t in episode["tasks"])
@@ -266,7 +295,7 @@ def architecture(im, episode):
     return im
 
 
-def edit(source, folder, out):
+def edit(source, folder, out, tracks=None):
     episode = load_take(source)
     if not grade(episode)["passed"]:
         raise ValueError("Episode failed")
@@ -274,7 +303,12 @@ def edit(source, folder, out):
     frames = [episode["frames"][idx] for _, _, idx in shots]
     wav = folder / "track.wav"
     hold = 86 if episode.get("rgb") else 0
-    sound(wav, frames + frames[-1:] * hold)
+    if episode.get("booth"):
+        from music import mix
+
+        mix(wav, frames + frames[-1:] * hold, FPS, tracks)
+    else:
+        sound(wav, frames + frames[-1:] * hold)
     size = Image.open(folder / "0000.jpg").size
     cmd = [
         "ffmpeg",
@@ -332,5 +366,6 @@ if __name__ == "__main__":
     parser.add_argument("--input", type=Path, default=Path("runs/isaac"))
     parser.add_argument("--frames", type=Path, default=Path("runs/film"))
     parser.add_argument("--out", type=Path, default=Path("runs/taku-isaac.mp4"))
+    parser.add_argument("--tracks", nargs=2, type=Path)
     args = parser.parse_args()
-    edit(args.input, args.frames, args.out)
+    edit(args.input, args.frames, args.out, args.tracks)

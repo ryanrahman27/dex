@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taku · The listening room</title>
+<style>
+:root{color-scheme:dark;--ice:#90efda;--orange:#ffb277;--line:#2c3839;--muted:#b2bfbd}
+*{box-sizing:border-box}body{margin:0;background:#0a1012;color:#fff8e9;font:16px/1.5 system-ui,sans-serif}
+main{width:min(1540px,94vw);margin:auto;padding:25px 0 38px}
+header,footer,.tabs,.row{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+header{padding:0 0 19px;border-bottom:1px solid var(--line)}
+header strong{font-size:21px;letter-spacing:.08em;display:flex;align-items:center}
+.brand{width:31px;height:21px;margin-right:12px;background:var(--orange);clip-path:polygon(0 100%,0 24%,22% 24%,22% 100%,36% 100%,36% 0,58% 0,58% 100%,74% 100%,74% 41%,96% 41%,96% 100%)}
+.mono,small,footer,dt{font:12px/1.55 ui-monospace,Consolas,monospace;letter-spacing:.075em;text-transform:uppercase}
+small,footer,dt,p{color:var(--muted)}small{display:block}
+h1{font-size:clamp(31px,4vw,62px);line-height:1;letter-spacing:-.05em;font-weight:540;margin:26px 0}
+h2{font-size:28px;letter-spacing:-.035em;margin:5px 0 12px;font-weight:550}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,28%);gap:2.3vw;align-items:start}
+video{width:100%;background:#050808;display:block;aspect-ratio:16/9;object-fit:contain;border-radius:9px}
+aside{border-top:2px solid var(--ice);padding:18px 0 0}
+button,textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:7px;background:#131e21}
+textarea{resize:vertical;width:100%;padding:14px;min-height:146px;display:block}
+button{cursor:pointer;padding:10px 16px;font-size:14px;background:transparent}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--orange)}
+button:hover:not(:disabled),[aria-pressed=true]{color:var(--ice);background:#172524;border-color:#50746e}
+button:disabled{opacity:.56;cursor:default}
+#play{background:var(--ice);color:#111b1d;border:none;width:100%;padding:13px;margin:12px 0;font-weight:660;font-size:16px}
+#play:disabled{background:#263436;color:#ebf0e6;opacity:1}
+#example{padding:3px 10px;font-size:13px}
+#mode,.good{color:var(--ice)}#mode:before{content:'● ';font-size:14px}.gold,.miss{color:var(--orange)}
+#status{font-size:17px;margin:20px 0 5px}p{font-size:14px;margin:4px 0 10px}
+#plan{margin:10px 0;line-height:1.75;overflow-wrap:anywhere}.tabs{justify-content:flex-start;margin:14px 0}
+dl{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:22px 0 4px}
+dl div{border-top:1px solid var(--line);padding:14px 0}
+dd{margin:5px 0;font-weight:450;font-size:clamp(23px,2.1vw,38px);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+footer{border-top:1px solid var(--line);margin-top:26px;padding-top:15px}a{color:var(--ice)}
+@media(max-width:880px){.grid{display:flex;flex-direction:column}.grid>*{width:100%}aside{margin-top:10px}.mono,small,dt,footer{font-size:11px}}
+</style></head>
+<body><main>
+<header><strong><span class="brand"></span>TAKU</strong><span class="mono">ISAAC SIM 6 &nbsp;/&nbsp; RGB SKILL POLICIES</span><span id="mode" class="mono">Loading</span></header>
+<h1>The listening room</h1>
+<div class="grid">
+<section aria-label="Recorded performances">
+<video controls playsinline preload="auto" id="screen" src="/media/set#t=0.2" aria-label="Robot performance with stereo mix"></video>
+<div class="tabs"><button data-id="set" aria-pressed="true">Studio take</button><button data-id="trial" aria-pressed="false">Skills vs. code</button><button id="mine" hidden>Your take</button></div>
+<dl id="meters"></dl>
+<small id="note"></small>
+</section>
+<aside>
+<div class="row"><small class="good">Astra 6.3</small><button id="example">Next example ↗</button></div>
+<h2><label for="goal">Cue a mix</label></h2>
+<textarea id="goal" maxlength="240" spellcheck="false">Patch in the deck, set the level to 72 percent, turn the filter dial to +18 degrees, then press the record key to start the mix.</textarea>
+<button id="play" disabled>Run in Isaac Sim</button>
+<p id="cost"></p>
+<div id="status" role="status"></div><div id="plan" class="mono gold"></div>
+<p id="checks"></p>
+<p>Patch the plug, blend the decks from 0 to 100%, set the filter from −75° to +75°, or press record. Use each control once per take.</p>
+</aside>
+</div>
+<footer><span>TAKU LIVE &nbsp;/&nbsp; 120 BPM &nbsp;·&nbsp; 48 kHz stereo</span><a href="https://github.com/ryanrahman27/taku-live/blob/main/docs/booth.md" target="_blank" rel="noopener noreferrer">Setup &amp; measurements ↗</a></footer>
+</main>
+<script nonce="BOOTH_TOKEN">
+const el=id=>document.getElementById(id), examples=[el("goal").value,
+"Patch in the second deck. Blend to 55%, set the filter to −10 degrees, then press record.",
+"Turn the filter to +12 degrees and press the record key.",
+"Press record, then set the filter dial to −25 degrees."];
+let example=0,current="set",last="",lastScore=null,data={};
+const values=(name,score)=>{
+ const a=name==="trial"?[["Skills","4 / 4"],["Code","3 / 4"],["Skills time","32.39 s"],["Code time","68.12 s"]]:
+ score?[["Plug",score.checks.patch===undefined?"—":score.checks.patch?"Seated":"Miss"],["Level",score.level_percent.toFixed(2)+"%"],["Filter",score.dial_degrees.toFixed(2)+"°"],["Key peak",score.press_mm.toFixed(1)+" mm"]]:
+ [["Plug","48 mm"],["Level","70.06%"],["Filter","+16.76°"],["Key peak","9 mm"]];
+ el("meters").replaceChildren();
+ for(const [key,v] of a){let block=document.createElement("div");for(const [tag,text] of [["dt",key],["dd",v]]){let item=document.createElement(tag);item.textContent=text;block.append(item)}el("meters").append(block)}
+ el("note").textContent=name==="trial"?"One matched trial • Response + control time • Code missed the dial":"Final physical measurements • Audio follows the controls";
+};
+function select(id){
+ current=id;
+ for(const b of document.querySelectorAll(".tabs button"))b.setAttribute("aria-pressed",b.dataset.id===id);
+ el("screen").src="/media/"+id+"#t=0.2";
+ values(id,id===last?lastScore:null);
+}
+for(const b of document.querySelectorAll(".tabs button"))b.onclick=()=>select(b.dataset.id);
+values("set");
+el("example").onclick=()=>{example=(example+1)%examples.length;el("goal").value=examples[example]};
+async function tick(){
+ try{
+  const r=await fetch("/state");data=await r.json();
+  el("mode").textContent=data.live?"Live session":"Replay";
+  el("goal").readOnly=!data.live||data.busy;
+  el("example").disabled=data.busy;
+  el("play").disabled=data.busy;
+  el("play").textContent=data.busy?"Working…":data.live?"Run in Isaac Sim ↗":"Play studio take";
+  el("cost").textContent=data.live?"One paid request sends this text and the survey photo to OpenAI. The GPU renders the result after the run.":"Examples are read-only. Launch with --vm or --isaac-python to send your own prompt.";
+  el("status").textContent=data.live?data.phase:"";
+  el("plan").textContent=data.plan?data.plan.tasks.map(k=>({level:"Blend "+data.plan.level+"%",dial:"Filter "+data.plan.angle+"°",patch:"Patch",key:"Record"})[k]).join("  →  "):"";
+  el("checks").textContent=data.score?Object.entries(data.score.checks).map(([k,v])=>k+" "+(v?"✓":"miss")).join("   ·   "):"";
+  if(data.video&&last!==data.video){last=data.video;lastScore=data.score;el("mine").hidden=false;el("mine").dataset.id=last;select(last)}
+  if(data.busy)setTimeout(tick,1400);
+ }catch{el("status").textContent="Server unavailable. Reload to reconnect.";el("play").disabled=true}
+}
+el("play").onclick=async()=>{
+ if(!data.live){if(current!=="set")select("set");el("screen").play();return}
+ el("play").disabled=true;
+ try{
+ const res=await fetch("/take",{method:"POST",headers:{"Content-Type":"application/json","X-Booth":"BOOTH_TOKEN"},body:JSON.stringify({goal:el("goal").value})});
+ if(!res.ok)throw Error();await tick();
+ }catch{el("status").textContent="Request declined. Check the instruction or reload.";el("play").disabled=false}
+};tick();
+</script></body></html>

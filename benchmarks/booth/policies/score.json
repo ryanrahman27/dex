@@ -1,0 +1,28 @@
+{
+  "seed": 226,
+  "style": "loft",
+  "steps": 388,
+  "goal_degrees": 18,
+  "goal_percent": 72,
+  "initial_degrees": -46.779,
+  "initial_percent": 7.978,
+  "height_after_retract_mm": {
+    "patch": 81.65,
+    "level": 84.69,
+    "dial": 80.08,
+    "key": 106.61
+  },
+  "patch_shortfall_mm": 0.0,
+  "level_percent": 69.689,
+  "dial_degrees": 16.706,
+  "dial_error_degrees": 1.294,
+  "press_mm": 9.0,
+  "key_return_mm": -0.0,
+  "checks": {
+    "patch": true,
+    "level": true,
+    "dial": true,
+    "key": true
+  },
+  "passed": true
+}

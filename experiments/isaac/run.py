@@ -18,12 +18,21 @@ def options():
     parser.add_argument("--level", type=float, default=78.0)
     parser.add_argument("--preview", action="store_true")
     parser.add_argument(
+        "--tracks", type=Path, nargs=2, help="Pair of synchronized 48 kHz PCM16 wave loops"
+    )
+    parser.add_argument(
+        "--booth", action="store_true", help="Twin DJ decks and physics-driven stereo mix"
+    )
+    parser.add_argument(
         "--tasks",
         nargs="+",
         choices=("patch", "level", "dial", "key"),
         default=["patch", "level", "dial", "key"],
     )
     parser.add_argument("--plan", type=Path)
+    parser.add_argument(
+        "--program", type=Path, help="Direct control baseline using a bounded Astra motion program"
+    )
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument(
         "--rgb", action="store_true", default=True, help="Learned RGB policy (default)"
@@ -63,6 +72,20 @@ def options():
             parser.error("Pass a plan with its receipt")
         args.planner = json.loads(args.receipt.read_text())
         validate_receipt(args.planner, plan)
+    if args.booth and not args.rgb:
+        parser.error("The booth requires RGB")
+    args.direct = None
+    if args.program:
+        if not args.rgb or not args.planner:
+            parser.error("Comparison requires RGB, a matching task plan and receipt")
+        from code_policy import parse
+
+        args.direct = json.loads(args.program.read_text())
+        if args.direct["status"] != "completed" or any(
+            args.direct[k] != args.planner[k] for k in ("instruction", "image_sha256", "model")
+        ):
+            parser.error("The direct and hierarchical requests must match")
+        args.code = parse(args.direct["program"], args.tasks)
     return args
 
 
@@ -116,12 +139,12 @@ def execute(app, args):
     stage = Stage(layout)
     stage.robot(arm, q)
     desk(stage)
-    studio(stage)
+    studio(stage, booth=args.booth)
     stage.lights()
     if args.rgb:
         from rgb_rig import Rig, decorate
 
-        decorate(stage, args.seed)
+        decorate(stage, args.seed, booth=args.booth)
         rig = Rig(app, stage, arm, args.seed, args.out)
         for _ in range(16):
             app.update()
@@ -178,6 +201,10 @@ def execute(app, args):
         gaps = [(r.T @ (data[f"link{i}"][0] - p) - arm.offsets[i])[1] for i in (7, 8)]
         return np.array(enc), float((gaps[1] - gaps[0]) / 2), data
 
+    from time import perf_counter
+
+    active_start = None
+
     def step(goal, gap, task, skill):
         nonlocal target, time
         end = np.r_[np.rad2deg(goal), -gap, gap]
@@ -201,6 +228,7 @@ def execute(app, args):
         record.append(
             {
                 "task": task,
+                "elapsed": perf_counter() - active_start if active_start is not None else 0.0,
                 "rgb": rig.index if args.rgb else None,
                 "skill": skill,
                 "score": score,
@@ -236,6 +264,12 @@ def execute(app, args):
     try:
         enc, gap = step(q, OPEN, args.tasks[0], "locate")
         print("RESET ERROR", enc - q)
+        if args.direct:
+            from code_policy import drive
+
+            active_start = perf_counter()
+            drive(arm, enc, gap, step, args.code)
+            return
         if args.rgb:
             from rgb_control import RGBController
             from rgb_net import ROOT, Vision
@@ -261,20 +295,24 @@ def execute(app, args):
             policy = Controller(
                 arm, brain, layout.origin, layout.axes, layout.lenses, cam, step, enc, gap, args
             )
+        active_start = perf_counter()
         for task in args.tasks:
             policy.perform(task)
     finally:
         if record:
             result = {
+                "execution_seconds": perf_counter() - active_start if active_start else None,
                 "seed": args.seed,
                 "style": args.style,
                 "angle": args.angle,
                 "level": args.level,
                 "tasks": args.tasks,
                 "rgb": args.rgb,
+                "booth": args.booth,
                 "profile": args.profile if args.rgb else "depth",
                 "recover_obstruction": args.rgb and args.recover_obstruction,
-                "planner": args.planner,
+                "planner": None if args.direct else args.planner,
+                "direct": args.direct,
                 "frames": record,
                 "initial": layout.initial,
             }
@@ -283,6 +321,10 @@ def execute(app, args):
             (args.out / "score.json").write_text(json.dumps(summary, indent=2))
             print("RESULT", summary)
         sim.detach_stage()
+        if record and args.booth:
+            from music import mix
+
+            mix(args.out / "mix.wav", record + record[-1:] * 150, 30, args.tracks)
 
 
 if __name__ == "__main__":

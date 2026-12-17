@@ -48,7 +48,7 @@ def validate_receipt(receipt, plan):
     return receipt
 
 
-def generate(client, model, goal, image=None, *, receipt=None):
+def generate(client, model, goal, image=None, *, receipt=None, booth=False):
     content = [{"type": "input_text", "text": goal}]
     if image is not None:
         content.append(
@@ -62,6 +62,13 @@ def generate(client, model, goal, image=None, *, receipt=None):
         "level": {"type": "number"},
         "angle": {"type": "number"},
     }
+    mapping = (
+        " The DJ booth has a guided patch cable, a deck blend fader (level), a filter dial "
+        "(angle), and a record key that starts the beat. There is no transport control, "
+        "song lookup, scratching or tempo change. Follow only supported requests."
+        if booth
+        else ""
+    )
     result = client.responses.create(
         model=model,
         store=False,
@@ -70,7 +77,8 @@ def generate(client, model, goal, image=None, *, receipt=None):
         0 to 100 percent, dial sets an absolute signed angle from -75 to 75 degrees, key presses
         the spring record switch. Use each at most once. Use 0 for unused numerical arguments.
         Return empty tasks if the request is ambiguous, out of range or unsupported.
-        Only select controls and goals. No motor or sensor commands.""",
+        Only select controls and goals. No motor or sensor commands."""
+        + mapping,
         input=[{"role": "user", "content": content}],
         tools=[
             {

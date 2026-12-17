@@ -61,7 +61,7 @@ def cable(stage, points, diameter=0.006):
     stage.paint(curve, "ink")
 
 
-def studio(stage):
+def studio(stage, booth=False):
     def add(p, s, c, r=None):
         return stage.shape("/World/Studio", p, s, c, r)
 
@@ -95,7 +95,7 @@ def studio(stage):
         x = -0.84 + i * 0.016
         add((x, 1.07, 0.692), (0.006, 0.143, 0.16), ["navy", "wall", "linen", "ink", "wood"][i % 5])
     # Near-field monitors, rubber isolators, twin cones, trim rings and screws.
-    for y in (-0.77, 0.46):
+    for y in (-0.863, 0.463) if booth else (-0.77, 0.46):
         r = turn((0, 1, 0), -np.pi / 2)
         add((0.512, y, 0.66), (0.093, 0.105, 0.01), "ink")
         add((0.512, y, 0.84), (0.113, 0.108, 0.17), "graphite")
@@ -114,6 +114,11 @@ def studio(stage):
                     r,
                 )
         add((0.39, y, 0.70), (0.002, 0.008, 0.0015), "teal")
+    if booth:
+        from decks import decks
+
+        decks(stage)
+        return
     # A second, stationary rack beside the task, with line jacks and a meter.
     add((0.32, 0.19, 0.687), (0.113, 0.095, 0.037), "navy")
     add((0.32, 0.19, 0.725), (0.109, 0.092, 0.001), "graphite")

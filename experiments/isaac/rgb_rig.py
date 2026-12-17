@@ -9,7 +9,7 @@ from rgb_domain import mount, survey, vary
 from taku_live.joint_vision import Lens
 
 
-def decorate(stage, seed):
+def decorate(stage, seed, booth=False):
     from pxr import UsdShade
     from stage import xyz
 
@@ -50,6 +50,8 @@ def decorate(stage, seed):
                 (0.052, 0.018, h),
                 rng.choice(["steel", "navy", "slate", "wood"]),
             )
+        if booth:
+            return
         for sign in (-1, 1):
             stage.shape(
                 "/World/Room", (0.446, sign * 0.4 - 0.2, 0.661), (0.116, 0.07, 0.011), "wall"
