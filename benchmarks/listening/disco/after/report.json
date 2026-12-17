@@ -1,0 +1,117 @@
+{
+  "seed": 402,
+  "bpm": [
+    125.00617089675455,
+    120.01386309760186
+  ],
+  "instruction": "",
+  "decisions": [],
+  "completed": [
+    {
+      "move": {
+        "control": "playB",
+        "value": 0
+      },
+      "reading": {
+        "control": "playB",
+        "value": 0,
+        "measured": 9.0,
+        "passed": true
+      },
+      "t": 10.0
+    },
+    {
+      "move": {
+        "control": "matchB",
+        "value": 0
+      },
+      "reading": {
+        "control": "pitchB",
+        "value": 4.155,
+        "measured": 4.05,
+        "passed": true
+      },
+      "t": 18.45
+    },
+    {
+      "move": {
+        "control": "cross",
+        "value": 50
+      },
+      "reading": {
+        "control": "cross",
+        "value": 50,
+        "measured": 50.534,
+        "passed": true
+      },
+      "t": 32.75
+    },
+    {
+      "move": {
+        "control": "jogB",
+        "value": 2
+      },
+      "reading": {
+        "control": "jogB",
+        "value": 2,
+        "measured": 104.6,
+        "passed": true
+      },
+      "t": 44.7
+    },
+    {
+      "move": {
+        "control": "cross",
+        "value": 100
+      },
+      "reading": {
+        "control": "cross",
+        "value": 100,
+        "measured": 100.0,
+        "passed": true
+      },
+      "t": 55.55
+    }
+  ],
+  "source": "manual",
+  "audio_late_ms": {
+    "p99": 0.49,
+    "max": 4.7
+  },
+  "result": "Set complete",
+  "final": {
+    "t": 59.55,
+    "bpm": [
+      125.0,
+      124.78
+    ],
+    "phase": 0.0011,
+    "playing": [
+      true,
+      true
+    ],
+    "pitch": 4.05,
+    "bend": -0.052,
+    "match": true,
+    "heard": true,
+    "mix": 100.0,
+    "reverse": [
+      0,
+      32
+    ]
+  },
+  "buttons": [
+    [
+      142,
+      "playB"
+    ]
+  ],
+  "reference": {
+    "seconds": 25.3,
+    "offset_ms": {
+      "median": 1.084,
+      "p95": 4.27,
+      "max": 4.576
+    }
+  }
+}

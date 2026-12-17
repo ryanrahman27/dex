@@ -151,11 +151,18 @@ class Radio:
         valid = True
         for d, head, reading in zip(self.decks, heads, predictions):
             if reading is None or abs(reading[0] - d.tempo) > 0.9:
+                d.outliers.clear()
                 valid = False
                 continue
             new = (reading[1] + (d.head - head) / RATE * d.tempo / 60) % 1
             error = wrap(new - d.phase)
             if abs(error) > 0.105:
+                # Adjacent estimates share eleven seconds of sound. A repeated
+                # weak offbeat can look like a persistent phase jump.
+                if reading[2] < 0.25:
+                    d.outliers.clear()
+                    valid = False
+                    continue
                 d.outliers = (d.outliers + [error])[-3:]
                 if len(d.outliers) < 3 or np.ptp(d.outliers) > 0.04:
                     valid = False

@@ -13,18 +13,20 @@ from taku_live.console_radio import HZ, wrap
 RECORDS = ["USUAN1100240", "USUAN1500026"]
 
 
-def reference(path):
+def reference(path, tempos=(120, 128), cues=(36.0, 36.0)):
     with gzip.open(path / "timeline.jsonl.gz", "rt") as f:
         rows = [json.loads(line) for line in f]
-    # Specific to this release's tracks, cue points and uninterrupted playback.
+    # Requires uninterrupted playheads and a common beat origin.
     # Score the hidden running clocks, including during temporary vinyl displacement.
-    heads = np.array([36.0, 36.0])
+    heads = np.array(cues, dtype=float)
     error = []
     for row in rows:
         m = row["meters"]
         heads += np.array(m["playing"]) * [1 / HZ, (1 + 0.01 * (m["pitch"] + m["bend"])) / HZ]
         if 5 < m["mix"] < 95 and all(m["playing"]):
-            error.append(abs(wrap(heads[1] * 128 / 60 - heads[0] * 120 / 60)) * 500)
+            error.append(
+                abs(wrap(heads[1] * tempos[1] / 60 - heads[0] * tempos[0] / 60)) * 60000 / tempos[0]
+            )
     return {
         "seconds": len(error) / HZ,
         "offset_ms": dict(

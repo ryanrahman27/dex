@@ -116,6 +116,22 @@ def test_bend_both_directions_and_no_sync():
     assert "syncB" not in CHOICES and "syncA" not in CHOICES
 
 
+def test_weak_subdivision_cannot_rephase_a_deck(monkeypatch):
+    monkeypatch.setattr("taku_live.console_radio.cue", lambda x: (125.0, 0, 0.0))
+    radio = Radio([np.zeros((RATE, 2))] * 2)
+
+    def estimate(quality):
+        return radio.correct((radio.heads, [(125.0, 0.24, quality), (125.0, 0.0, 0.4)]))
+
+    for confidence in [0.171, 0.185, 0.198, 0.44, 0.45, 0.15]:
+        assert not estimate(confidence)
+        assert radio.decks[0].phase == 0.0
+    assert not estimate(0.4)
+    assert not estimate(0.4)
+    assert estimate(0.4)
+    assert radio.decks[0].phase == pytest.approx(0.144)
+
+
 def test_stream_uses_physical_telemetry(monkeypatch):
     monkeypatch.setattr("taku_live.console_radio.cue", lambda x: (115.0, 0, 0.0))
     radio = Radio([np.zeros((RATE, 2), dtype=float)] * 2)

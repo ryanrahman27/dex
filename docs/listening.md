@@ -72,6 +72,12 @@ The [two-wheel trial](../benchmarks/listening/strokes/score.json) also passed tw
 
 The archive includes all sensor inputs, views, the exact WAV, poses, measured results and hashes of successful model inputs. [Tests](../tests/test_listening.py) reconstruct those hashes from the recording. A previous attempt lost its local tail after a connection failure. The released client records each decision as it arrives, preserves active motion on a failed request and reduces long audio payloads for retries.
 
+### A second pair exposed an offbeat
+
+After the first release, we ran the five gestures with seed 402 using [“Realizer”](https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1900024) and [“Your Call”](https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1500010) by Kevin MacLeod (incompetech.com), both [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). These tests used a manual sequence. The detector estimated 125.01 and 120.01 BPM, so this time Taku had to speed up B. During a weak passage in A, three overlapping audio windows favored an offbeat. Accepting the apparent jump moved the reference clocks 76.05 ms apart. Large jumps now require three consecutive consistent estimates with sufficient pulse strength. Weak beats during a breakdown no longer count toward that threshold.
+
+In a new live run with the same reset and songs, the maximum offset was 4.58 ms and the median was 1.08 ms during 25.3 seconds of overlap. These are individual runs and their contact times differ. Compare the [first trace](../benchmarks/listening/disco/before) with the [retest](../benchmarks/listening/disco/after). To regrade either meter trace, call `reference(path, tempos=(125,120), cues=(36,24))` in [listening_benchmark.py](../experiments/isaac/listening_benchmark.py). The original Astra recording predates this change. No additional model calls were used for this test.
+
 ## Reproduce the checks
 
 ```sh
