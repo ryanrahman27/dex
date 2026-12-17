@@ -1,0 +1,223 @@
+"""Run one continuous Isaac Sim episode and capture every rigid pose at 30 Hz."""
+
+import argparse
+import json
+from pathlib import Path
+
+
+def options():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--seed", type=int, default=36)
+    parser.add_argument(
+        "--style", choices=("studio", "night", "field", "prototype"), default="studio"
+    )
+    parser.add_argument("--out", type=Path, default=Path("runs/isaac"))
+    parser.add_argument("--angle", type=float, default=22.0)
+    parser.add_argument("--level", type=float, default=78.0)
+    parser.add_argument("--preview", action="store_true")
+    parser.add_argument(
+        "--tasks",
+        nargs="+",
+        choices=("patch", "level", "dial", "key"),
+        default=["patch", "level", "dial", "key"],
+    )
+    parser.add_argument("--plan", type=Path)
+    args = parser.parse_args()
+    from taku_live.console_plan import validate
+
+    plan = validate(
+        json.loads(args.plan.read_text())
+        if args.plan
+        else {"tasks": args.tasks, "level": args.level, "angle": args.angle}
+    )
+    args.tasks, args.level, args.angle = plan["tasks"], plan["level"], plan["angle"]
+    return args
+
+
+def launch(samples=0):
+    from isaacsim import SimulationApp
+
+    return SimulationApp(
+        {
+            "headless": True,
+            "renderer": "PathTracing" if samples else "RayTracedLighting",
+            "samples_per_pixel_per_frame": max(1, samples),
+            "denoiser": True,
+            "width": 640,
+            "height": 360,
+            "multi_gpu": False,
+            "extra_args": [
+                "--allow-root",
+                "--/rtx/verifyDriverVersion/enabled=false",
+                "--/plugins/carb.tasking.plugin/threadCount=12",
+                "--/persistent/physics/updateToUsd=true",
+                "--/crashreporter/enabled=false",
+            ],
+        }
+    )
+
+
+def execute(app, args):
+    import numpy as np
+    import omni.physx
+    from desk import desk
+    from PIL import Image
+    from sensor import Camera
+    from set_design import studio
+    from stage import Stage, pose
+    from taku import OPEN, Taku
+
+    from taku_live.console_scene import Layout
+    from taku_live.console_score import grade
+    from taku_live.console_vision import measure_handle
+    from taku_live.joint_policy import Actor
+
+    args.out.mkdir(parents=True, exist_ok=True)
+    arm = Taku()
+    brain = Actor()
+    layout = Layout(args.seed, args.style)
+    q = arm.reset(args.seed, brain.starts, layout.origin)
+    stage = Stage(layout)
+    stage.robot(arm, q)
+    desk(stage)
+    studio(stage)
+    stage.lights()
+    cam = Camera(app, stage, 512, 512)
+    cam.look(layout.lenses[0])
+    for _ in range(18):
+        app.update()
+    print("SCENE", args.seed, layout.initial, "start", arm.pose(q)[0])
+    for i, lens in enumerate(layout.lenses):
+        rgb, depth = cam.read(lens)
+        Image.fromarray(rgb).save(args.out / f"view{i}.jpg", quality=95)
+        for k in layout.initial:
+            try:
+                f, n = measure_handle(depth, lens, layout.origin, layout.axes, k)
+                print(
+                    "VIEW",
+                    i,
+                    k,
+                    ((f.top - layout.origin) @ layout.axes * 1000).round(2),
+                    round(f.radius * 1000, 2),
+                    n,
+                )
+            except ValueError as e:
+                print("VIEW", i, k, str(e))
+    if args.preview:
+        return
+    from pxr import UsdUtils
+
+    sim = omni.physx.get_physx_simulation_interface()
+    sim.attach_stage(UsdUtils.StageCache.Get().GetId(stage.s).ToLongInt())
+    record = []
+    substeps = 16
+    dt = 1 / (30 * substeps)
+    time = 0.0
+    target = np.r_[np.rad2deg(q), -OPEN, OPEN]
+
+    def read():
+        data = {k: pose(v) for k, v in stage.bodies.items()}
+        p, r = arm.base
+        enc = []
+        for i in range(7):
+            p, rot = data[f"link{i}"]
+            m = r.T @ rot
+            a = np.array([m[2, 1] - m[1, 2], m[0, 2] - m[2, 0], m[1, 0] - m[0, 1]])
+            enc.append(np.arctan2(a @ arm.axes[i], np.trace(m) - 1))
+            r = rot
+        gaps = [(r.T @ (data[f"link{i}"][0] - p) - arm.offsets[i])[1] for i in (7, 8)]
+        return np.array(enc), float((gaps[1] - gaps[0]) / 2), data
+
+    def step(goal, gap, task, skill):
+        nonlocal target, time
+        end = np.r_[np.rad2deg(goal), -gap, gap]
+        for j in range(1, substeps + 1):
+            for attr, v in zip(stage.targets, target + (end - target) * j / substeps):
+                attr.Set(float(v))
+            sim.simulate(dt, time)
+            sim.fetch_results()
+            time += dt
+        target = end
+        enc, aperture, data = read()
+        # This branch records ground truth only. No instrument state goes to the controller.
+        score = {}
+        for name, (x, y) in layout.centers.items():
+            p, r = data[name]
+            local = layout.axes.T @ (p - layout.origin) - [x, y, 0]
+            u = layout.axes.T @ r[:, 0]
+            score[name] = float(
+                np.arctan2(u[1], u[0]) if name == "dial" else local[2 if name == "key" else 1]
+            )
+        record.append(
+            {
+                "task": task,
+                "skill": skill,
+                "score": score,
+                "gap": aperture,
+                "q": enc.tolist(),
+                "poses": {k: [p.tolist(), r.tolist()] for k, (p, r) in data.items()},
+            }
+        )
+        if len(record) == 1 or record[-2]["skill"] != skill or len(record) % 12 == 0:
+            print(
+                "STEP",
+                len(record),
+                task,
+                skill,
+                "hand",
+                arm.pose(enc)[0].round(4),
+                "gap",
+                round(aperture * 1000, 1),
+                "plant",
+                np.round(
+                    [
+                        score["patch"] * 1000,
+                        score["level"] * 1000,
+                        np.degrees(score["dial"]),
+                        score["key"] * 1000,
+                    ],
+                    2,
+                ),
+            )
+        return enc, aperture
+
+    try:
+        from control import Controller
+
+        enc, gap = step(q, OPEN, args.tasks[0], "locate")
+        print("RESET ERROR", enc - q)
+        policy = Controller(
+            arm, brain, layout.origin, layout.axes, layout.lenses, cam, step, enc, gap, args
+        )
+        for task in args.tasks:
+            policy.perform(task)
+    finally:
+        if record:
+            result = {
+                "seed": args.seed,
+                "style": args.style,
+                "angle": args.angle,
+                "level": args.level,
+                "tasks": args.tasks,
+                "frames": record,
+                "initial": layout.initial,
+            }
+            (args.out / "episode.json").write_text(json.dumps(result))
+            summary = grade(result)
+            (args.out / "score.json").write_text(json.dumps(summary, indent=2))
+            print("RESULT", summary)
+        sim.detach_stage()
+
+
+if __name__ == "__main__":
+    args = options()
+    app = launch()
+    try:
+        execute(app, args)
+    except Exception:
+        import traceback
+
+        traceback.print_exc()
+        raise
+    finally:
+        app.close()

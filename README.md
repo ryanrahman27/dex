@@ -2,13 +2,23 @@
 
 **Give an agent a robot with reusable skills. Tune an instrument, connect a cable, assemble a console or sort moving trays.**
 
-Taku Live runs a simulated Dyna Taku in **MuJoCo 4.0.1**. Give the OpenAI API a task in plain language, use local controls, or hand the dashboard to Skydive on a supported desktop. The robot handles motion and contact checks locally.
+## Signal chain · Isaac Sim 6
+
+Watch a Dyna Taku use camera depth and joint feedback to seat a guided plug, move a fader, turn a dial and press record in one continuous PhysX run. The film uses RTX path tracing. The [Isaac guide](docs/isaac.md) explains the learned controllers, the calibrated vision system and the parts of the sequence specified by hand.
+
+[![The Taku arm at a studio console, with close-ups of the four controls](docs/media/taku-isaac.jpg)](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-isaac.mp4)
+
+[Watch the 1080p film](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-isaac.mp4) · [Run in Isaac](docs/isaac.md) · [Recorded poses and scores](benchmarks/isaac) · [Source](experiments/isaac)
+
+## Desktop experiments
+
+The earlier desktop dashboards use **MuJoCo 4.0.1**. Give the OpenAI API a task in plain language, use local controls, or hand the dashboard to Skydive on a supported desktop. The robot handles motion and contact checks locally.
 
 [![Taku Live sorting bench with live MuJoCo video and skill controls](docs/media/dashboard.png)](docs/media/sort-seed42.mp4)
 
 [Watch the adaptive pick film](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/adaptive-pick.mp4) · [OpenAI API](docs/openai.md) · [Skydive](docs/skydive.md) · [Architecture](docs/architecture.md) · [Train policies](docs/training.md) · [Results](benchmarks/README.md)
 
-## Run it
+## Run the desktop dashboard
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and Git. Run these commands from a terminal. The first setup downloads Python 3.12, the locked dependencies and approximately 68 MB of verified robot assets.
 

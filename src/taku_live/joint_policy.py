@@ -4,10 +4,14 @@ from pathlib import Path
 
 import numpy as np
 
-from .arm_kinematics import rz
 from .rotary import WEIGHTS, Locator, Rotary
 
 DIRECT = Path(__file__).parent / "checkpoints" / "joint"
+
+
+def rz(angle):
+    c, s = np.cos(angle), np.sin(angle)
+    return np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])
 
 
 class Network:
@@ -44,15 +48,26 @@ class Actor:
         offset = face.axes.T @ (face.grasp - position)
         features = np.r_[np.arcsinh(offset / 0.003), float(withdraw)]
         latent = self.reach(features)
-        relative = face.axes @ rz(yaw) @ rotation.T
+        return self.motion(
+            q,
+            rotation,
+            face.axes @ rz(yaw),
+            face.axes @ latent[:3] * 0.0375,
+            latent[3] > 0,
+            withdraw,
+        )
+
+    def motion(self, q, rotation, desired, translation, ready, withdraw=False):
+        """Shared learned seven-joint head for reaching and in-contact motion."""
+        relative = desired @ rotation.T
         angle = np.arccos(np.clip((np.trace(relative) - 1) * 0.5, -1.0, 1.0))
         omega = (relative - relative.T)[[2, 0, 1], [1, 2, 0]] * 0.5
         omega *= min(0.105, angle) / max(np.sin(angle), 1.0e-8)
-        features = np.r_[face.axes @ latent[:3] * 0.0375, omega]
+        features = np.r_[translation, omega]
         initial = self.joints(q).reshape(7, 6) @ features
         # Midpoint integration of the learned velocity field reduces curvature
         # error during fast wrist rotation.
         change = self.joints(q + 0.5 * initial).reshape(7, 6) @ features
         return change * min(1.0, 0.14 / max(np.max(np.abs(change)), 1.0e-8)), bool(
-            latent[3] > 0 and (withdraw or angle < 0.025)
+            ready and (withdraw or angle < 0.025)
         )
