@@ -16,7 +16,9 @@ from .workshop_media import view
 def detail(t):
     cam = mj.MjvCamera()
     mj.mjv_defaultCamera(cam)
-    cam.lookat[:] = [*(t.xy if t.xy is not None else CENTER), 0.705]
+    face = getattr(t, "face", None)
+    height = face.top[2] - 0.01 if face is not None else 0.705
+    cam.lookat[:] = [*(t.xy if t.xy is not None else CENTER), height]
     cam.distance = 0.251
     cam.elevation = -22
     cam.azimuth = 164
@@ -168,7 +170,18 @@ class Film:
                     pen.line(points, fill=mint, width=4)
                 x, y = points[-1]
                 pen.ellipse((x - 6, y - 6, x + 6, y + 6), fill=mint)
-                text(40, 852, "FULL ARM   /   PALM RGB   /   PPO", 15, dim)
+                if "tilt_deg" in trial.row:
+                    text(40, 844, "JOINT POLICY   /   RGB-D   /   PPO", 15, mint)
+                    x_tilt, y_tilt = trial.row["tilt_deg"]
+                    text(
+                        40,
+                        872,
+                        f"RAISE {trial.row['lift_mm']:.1f} mm    TILT {x_tilt:+.1f}°  {y_tilt:+.1f}°",
+                        15,
+                        dim,
+                    )
+                else:
+                    text(40, 852, "FULL ARM   /   PALM RGB   /   PPO", 15, dim)
                 if number == 1 and row["pads"] == 2 and best < 4:
                     best += 1
                     if best == 4:

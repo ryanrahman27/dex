@@ -48,6 +48,8 @@ input[type=checkbox]{accent-color:var(--mint)}
 #shuffle{margin-left:auto}
 .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;padding:20px 0}
 .stats b{display:block;margin-top:6px;font-size:clamp(17px,2.2vw,24px);font-weight:450}
+#layout{display:flex;gap:7px 20px;flex-wrap:wrap;color:var(--dim);font-size:12px;line-height:1.55;padding:12px 0 13px;border-top:1px solid var(--rule)}
+#layout b{font-weight:500;color:var(--fg)}
 canvas{width:100%;height:118px;display:block}
 .legend{color:var(--dim);font-size:13px}
 footer{line-height:1.65;color:var(--dim);font-size:13px;margin:15px 0 30px;border-top:1px solid var(--rule);padding-top:16px}
@@ -56,13 +58,13 @@ footer{line-height:1.65;color:var(--dim);font-size:13px;margin:15px 0 30px;borde
 </style>
 <main>
 <header><span class="brand">TAKU &nbsp; / &nbsp; ARM LAB</span><small>MUJOCO 4 &nbsp; • &nbsp; 7 DOF &nbsp; • &nbsp; 30 HZ</small></header>
-<div class="row"><h1>Dial control</h1><span id="state" class="mono" role="status">Ready</span></div>
+<div class="row"><h1>Visual joint policy</h1><span id="state" class="mono" role="status">Ready</span></div>
 <div class="cameras">
   <figure id="stage"><img id="view" alt="Full Taku right arm"><figcaption id="mainLabel">01 &nbsp; FULL ARM</figcaption></figure>
   <div class="shots">
     <figure id="macro"><img id="close" alt="Fingertip contact"><figcaption>02 &nbsp; GRIPPER</figcaption></figure>
     <div class="sensors">
-      <figure><img id="survey" alt="Initial survey image"><figcaption>SURVEY</figcaption></figure>
+      <figure><img id="survey" alt="Initial survey image"><figcaption id="viewpoint">RGB-D</figcaption></figure>
       <figure><img id="palm" alt="Last palm observation"><figcaption>PALM</figcaption></figure>
       <div class="angles"><small>TARGET</small><b id="target">—</b><small>MEASURED</small><b id="actual">—</b></div>
     </div>
@@ -97,9 +99,15 @@ footer{line-height:1.65;color:var(--dim);font-size:13px;margin:15px 0 30px;borde
 <div><small>GRASP TIME</small><b id="loaded">—</b></div>
 <div><small>TURN CYCLE</small><b id="cycle">—</b></div>
 </div>
+<div id="layout" class="mono">
+ <span>BASE LIFT &nbsp;<b id="lift">—</b></span>
+ <span>AXIS TILT &nbsp;<b id="tilt">—</b></span>
+ <span>CAMERA XYZ &nbsp;<b id="mount">—</b></span>
+ <span>PALM CORRECTIONS &nbsp;<b id="updates">—</b></span>
+</div>
 <div class="legend"><span style="color:var(--gold)">━ Goal</span> &nbsp; <span style="color:var(--mint)">━ Measured</span> &nbsp; <span style="color:white">━ Camera estimate</span></div>
 <canvas width="1080" height="155" id="plot" aria-label="Goal, simulator and camera angle timeline"></canvas>
-<footer>Randomize changes the arm pose, knob location, finish and starting angle. Enter a goal between −90° and +90° or leave it blank for a seeded target. Long turns use multiple grasps. Survey and palm show the last observations sent to the controller. Grasp time counts milliseconds with load on both fingers. Playback may pause while the local simulation catches up.</footer>
+<footer>Randomize changes the arm posture, fixture height, tilt, location, finish, starting angle and camera mounts. It keeps any goal you enter between −90° and +90°. The controller uses calibrated RGB-D for the initial survey, palm RGB during the reach and turn, and joint encoders. The large cameras and measured angle are for review. Grasp time counts load on both fingers. Playback may pause while the simulation catches up.</footer>
 </main>
 <script>
 const defaults=__DEFAULTS__,$=id=>document.getElementById(id),deg=x=>x==null?'—':x.toFixed(1)+'°';
@@ -125,6 +133,7 @@ function display(i){
  $('estimate').textContent=deg(f.estimate);$('timer').value=f.time.toFixed(2)+' s';
  $('gap').textContent=f.grip.toFixed(1)+' mm';$('pads').textContent=f.pads+' / 2';
  $('loaded').textContent=f.loaded_ms+' ms';$('cycle').textContent=f.cycle||'—';$('seek').value=i;
+ $('updates').textContent=f.palm_updates;
  $('state').classList.toggle('bad',!!done&&!result.passed);
  $('state').textContent=done?(result.passed?'Passed':'Missed'):stages[f.phase];
  $('summary').textContent=done?result.failure||('Final '+deg(result.final)+' · '+deg(result.error)+' error · '+result.cycles+' turn cycle'+(result.cycles===1?'':'s')+' · '+result.bilateral_ms+' ms loaded grip'):
@@ -153,7 +162,8 @@ async function run(){
  $('seek').disabled=$('play').disabled=true;$('seek').value=0;
  $('state').classList.remove('bad');$('state').textContent='Starting…';
  $('summary').textContent='Loading Taku and the camera models…';
- for(const k of ['target','actual','estimate','gap','pads','loaded','cycle'])$(k).textContent='—';
+ for(const k of ['target','actual','estimate','gap','pads','loaded','cycle','lift','tilt','mount','updates'])$(k).textContent='—';
+ $('viewpoint').textContent='RGB-D';
  $('timer').value='0.00 s';$('plot').getContext('2d').clearRect(0,0,1080,155);
  for(const k of ['palm','survey','close','view'])image(k,null);
  command={seed:Number($('seed').value),design:$('design').value,kick:$('kick').checked,noise:Number($('noise').value)};
@@ -173,6 +183,11 @@ async function run(){
     if(event.result){result=event.result;continue}
     frames.push(event);$('seek').max=frames.length-1;
     if(frames.length===1){
+      const setup=event.fixture,side=setup.view==='side';
+      $('viewpoint').textContent=side?'SIDE RGB-D':'RGB-D';
+      $('lift').textContent=setup.lift_mm.toFixed(1)+' mm';
+      $('tilt').textContent=setup.tilt_deg.map(deg).join(' / ');
+      $('mount').textContent=(side?setup.side:setup.overview).map(x=>x.toFixed(2)).join(' / ')+' m';
       image('survey',event.survey);display(0);$('seek').disabled=$('play').disabled=false;play();
     }
    }

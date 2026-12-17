@@ -13,16 +13,17 @@ from fastapi import FastAPI
 from fastapi.responses import HTMLResponse, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 
-from .arm_dial import Eyes, Trial
 from .arm_media import Film, detail, measure
-from .arm_scene import Bench
+from .joint_dial import JointTrial
+from .joint_policy import Actor
+from .joint_scene import Station
 from .server import jpeg
 from .workshop_media import view
 
 
 class Run(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    seed: int = Field(default=3011, ge=0, le=2147483647)
+    seed: int = Field(default=1134, ge=0, le=2147483647)
     design: Literal["graphite", "ceramic", "brass", "nickel"] = "graphite"
     start: float | None = Field(default=None, ge=-90, le=90)
     goal: float | None = Field(default=None, ge=-90, le=90)
@@ -31,9 +32,9 @@ class Run(BaseModel):
     blind: Literal["", "survey", "palm"] = ""
 
     def make(self, b, frame=None):
-        return Trial(
+        return JointTrial(
             b,
-            Eyes(),
+            Actor(),
             self.seed,
             goal=self.goal,
             start=self.start,
@@ -50,7 +51,7 @@ def encode(rgb):
 
 def simulate(req, send, stop):
     with (
-        Bench(req.design) as b,
+        Station(req.design) as b,
         mj.Renderer(b.m, 408, 600) as main,
         mj.Renderer(b.m, 260, 372) as zoom,
     ):
@@ -67,6 +68,11 @@ def simulate(req, send, stop):
             )
             if row["step"] == 0:
                 row["survey"] = encode(t.eye)
+                row["fixture"] = {
+                    k: t.row[k]
+                    for k in ("lift_mm", "tilt_deg", "view", "overview", "side", "palm_mm")
+                }
+            row["palm_updates"] = t.row["palm_updates"]
             if t.camera == "palm":
                 row["palm"] = encode(t.eye)
             send(row)
@@ -121,7 +127,7 @@ def run(args):
     if args.serve:
         uvicorn.run(app_for(req), host="127.0.0.1", port=args.port)
         return
-    with Bench(req.design) as b:
+    with Station(req.design) as b:
         t = req.make(b)
         if args.video:
             with Film(args.video) as film:

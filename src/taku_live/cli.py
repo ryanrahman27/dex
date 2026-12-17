@@ -51,7 +51,7 @@ def parser():
         "arm-dial", help="Find and turn a passive knob with the complete Taku right arm"
     )
     reach.add_argument("--design", choices=SELECTORS, default="graphite")
-    reach.add_argument("--seed", type=int, default=3011)
+    reach.add_argument("--seed", type=int, default=1134)
     reach.add_argument("--start", type=float)
     reach.add_argument("--goal", type=float)
     reach.add_argument("--noise", type=float, default=8.0)

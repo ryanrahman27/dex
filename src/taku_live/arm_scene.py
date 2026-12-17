@@ -27,7 +27,7 @@ OPEN = 0.034
 DESIGNS = {**TRAIN, "nickel": (0.0205, 0.84, ".135 .135 .135", ".66 .66 .66")}
 
 
-def build(design):
+def build(design, *, pedestal=False):
     r, mu, *_ = DESIGNS[design]
     template = fixture(design, DESIGNS)
 
@@ -41,6 +41,17 @@ def build(design):
         for mat in template.find("asset").findall("material"):
             asset.append(mat)
         panel = ET.SubElement(world, "body", name="panel", pos=vec([*CENTER, TABLE]))
+        if pedestal:
+            ET.SubElement(
+                world,
+                "geom",
+                name="stand",
+                type="box",
+                size=".058 .055 .02",
+                pos=vec([*CENTER, TABLE + 0.02]),
+                material="graphite",
+            )
+            camera(world, "side", (0.48, -0.95, 1.94), (*CENTER, 0.74), 20, (0, 1, 0))
         base = template.find("worldbody")
         for i, g in enumerate(base.findall("geom")):
             if i == 0:
@@ -129,9 +140,9 @@ def build(design):
 
 
 class Bench:
-    def __init__(self, design="graphite"):
+    def __init__(self, design="graphite", *, pedestal=False):
         self.design = design
-        self.m = build(design)
+        self.m = build(design, pedestal=pedestal)
         self.d = mj.MjData(self.m)
         self.arm = VerticalArm(self.m)
         self.pads = {self.m.body(name.replace("_joint", "_link")).id for name in FINGERS}
@@ -166,7 +177,7 @@ class Bench:
         self.set_pose(xyz, yaw)
 
     def image(self, cam):
-        r = self.rgb if cam == "survey" else self.hand
+        r = self.hand if cam == "palm" else self.rgb
         r.update_scene(self.d, camera=cam)
         return r.render()
 
@@ -230,11 +241,14 @@ class Motor:
         self.t = 0
 
     def step(self, xyz, yaw, gap):
-        b = self.b
-        m, d, a = b.m, b.d, b.arm
+        goal = self.b.arm.solve(xyz, self.q, yaw)
+        self.apply(goal, gap)
+
+    def apply(self, goal, gap):
         n = (33, 34, 33)[self.t % 3]
         self.t += 1
-        goal = a.solve(xyz, self.q, yaw)
+        b = self.b
+        m, d, a = b.m, b.d, b.arm
         diff = goal - self.q
         lead = self.feed * diff / (n * 0.001)
         opening = d.ctrl[a.a[-1]]

@@ -26,7 +26,7 @@ The dashboard, video export and RGB experiments need a working OpenGL context. S
 
 ### Find and turn a knob with the full arm
 
-[![Taku locates a knob with the survey camera, centers the gripper and turns the shaft](docs/media/taku-dial.jpg)](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-dial.mp4)
+[![Taku turning a raised, tilted knob with a learned seven-joint controller](docs/media/taku-joint.jpg)](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-joint.mp4)
 
 Start the [full-arm viewer](http://127.0.0.1:8018) after fetching the assets above.
 
@@ -36,7 +36,9 @@ uv run --locked taku arm-dial --serve --port 8018
 
 Set **Goal °** to **45** and click **Randomize**. The seven-joint right arm starts away from the knob. It finds the center in an overview image, refines the approach through its palm camera, grasps the knob and turns it by friction. Try **Long turn** for a 152° move with a regrasp. Use **Knock dial** and **Run arm** to test a disturbance.
 
-Two trained camera models guide a programmed reach. The learned angle reader and Isaac Lab PPO policy control the turn with fresh visual feedback at 30 Hz in simulation. The workcell uses calibrated cameras and a fixed knob height. [Watch the 22-second demo](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-dial.mp4) · [Controller, limits and training](docs/arm-dial.md) · [Trial results](benchmarks/arm/summary.json)
+The default controller predicts joint changes directly. It uses a calibrated RGB-D image, palm RGB and hand sensors. The reach and withdrawal networks run without waypoints or a runtime IK solver. A PPO policy controls the grasp and turn. Fixture height, shaft tilt and camera mounts vary with the seed. In 512 held-out simulated trials the arm finished within 5° every time, including 96 trials with a 5 mm fixture shift during approach.
+
+[Watch the 18-second demo](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-joint.mp4) · [What is learned, limits and training](docs/joint-dial.md) · [Trial results](benchmarks/joint/summary.json) · [Fixed-height baseline](docs/arm-dial.md)
 
 ### Markerless dial control with an isolated wrist
 

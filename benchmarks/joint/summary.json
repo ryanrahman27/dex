@@ -1,0 +1,517 @@
+{
+  "mujoco": "4.0.1",
+  "numpy": "2.5.5",
+  "noise": 8,
+  "sha256": {
+    "motor.npz": "e15dc92004d3dcc03f7addc80ea407fd9abba5b20d16b5cd8dcb055a0b1d615b",
+    "reach.npz": "378d63e902d608fde9bb29a0bd155917210bb225293490fca7185f553ffd144f",
+    "reader.npz": "5e8eeda8cfb36f4f601b9f25bcaba354e205a0d8faa534e830b1aaacfe77af95",
+    "starts.npz": "581fb0435b8462f4b07631b84638f8dce349e8d8e76d50093e8c41959e7b5987",
+    "survey.npz": "ed5b8883e9ec72ae955459e97dfaaf76eb247f94e56a75b84840365b86ab521e",
+    "weights.npz": "4b7e95890b38496df1d0d591784499758d3b15a5adb62681a1b1886806cc3c7d",
+    "palm.npz": "9b710d8ce83db27fa0fe89cc688e994e3179c2b222047b1071be6cb38543d609"
+  },
+  "cases": {
+    "random": {
+      "trials": 176,
+      "passed": 176,
+      "failures": [],
+      "grasped": 176,
+      "multiple_grasps": 6,
+      "side_camera": 8,
+      "by_design": {
+        "graphite": 44,
+        "ceramic": 44,
+        "brass": 44,
+        "nickel": 44
+      },
+      "median_p95_max": {
+        "error": [
+          0.793,
+          3.086,
+          4.072
+        ],
+        "survey_mm": [
+          0.5585,
+          0.802,
+          1.023
+        ],
+        "refined_mm": [
+          0.2275,
+          0.3328,
+          0.465
+        ],
+        "approach_mm": [
+          0.6315,
+          1.29,
+          1.829
+        ],
+        "read_mae": [
+          0.305,
+          0.497,
+          0.633
+        ],
+        "bilateral_ms": [
+          260.0,
+          365.5,
+          556.0
+        ],
+        "withdraw_mm": [
+          46.712,
+          47.7745,
+          48.75
+        ],
+        "palm_updates": [
+          8.0,
+          9.0,
+          9.0
+        ]
+      }
+    },
+    "long": {
+      "trials": 88,
+      "passed": 88,
+      "failures": [],
+      "grasped": 88,
+      "multiple_grasps": 88,
+      "side_camera": 8,
+      "by_design": {
+        "graphite": 22,
+        "ceramic": 22,
+        "brass": 22,
+        "nickel": 22
+      },
+      "median_p95_max": {
+        "error": [
+          0.762,
+          2.9391,
+          3.871
+        ],
+        "survey_mm": [
+          0.5735,
+          0.745,
+          0.941
+        ],
+        "refined_mm": [
+          0.231,
+          0.3563,
+          0.436
+        ],
+        "approach_mm": [
+          0.584,
+          1.1644,
+          1.473
+        ],
+        "read_mae": [
+          0.341,
+          0.4575,
+          0.482
+        ],
+        "bilateral_ms": [
+          673.5,
+          836.05,
+          873.0
+        ],
+        "withdraw_mm": [
+          46.7865,
+          47.575,
+          49.014
+        ],
+        "palm_updates": [
+          9.0,
+          9.0,
+          9.0
+        ]
+      }
+    },
+    "knock": {
+      "trials": 80,
+      "passed": 80,
+      "failures": [],
+      "grasped": 80,
+      "multiple_grasps": 4,
+      "side_camera": 4,
+      "by_design": {
+        "graphite": 20,
+        "ceramic": 20,
+        "brass": 20,
+        "nickel": 20
+      },
+      "median_p95_max": {
+        "error": [
+          0.9855,
+          3.1517,
+          4.159
+        ],
+        "survey_mm": [
+          0.562,
+          0.7523,
+          0.873
+        ],
+        "refined_mm": [
+          0.231,
+          0.3208,
+          0.399
+        ],
+        "approach_mm": [
+          0.808,
+          1.3272,
+          1.527
+        ],
+        "read_mae": [
+          0.3165,
+          0.4764,
+          0.583
+        ],
+        "bilateral_ms": [
+          310.5,
+          437.15,
+          623.0
+        ],
+        "withdraw_mm": [
+          46.815,
+          47.4248,
+          47.802
+        ],
+        "palm_updates": [
+          8.0,
+          9.0,
+          9.0
+        ]
+      }
+    },
+    "slide": {
+      "trials": 96,
+      "passed": 96,
+      "failures": [],
+      "grasped": 96,
+      "multiple_grasps": 7,
+      "side_camera": 7,
+      "by_design": {
+        "graphite": 24,
+        "ceramic": 24,
+        "brass": 24,
+        "nickel": 24
+      },
+      "median_p95_max": {
+        "error": [
+          0.8025,
+          3.0685,
+          4.225
+        ],
+        "survey_mm": [
+          0.5335,
+          0.73,
+          0.856
+        ],
+        "refined_mm": [
+          0.383,
+          0.6735,
+          0.928
+        ],
+        "approach_mm": [
+          0.975,
+          1.8825,
+          2.5
+        ],
+        "read_mae": [
+          0.3225,
+          0.4865,
+          0.522
+        ],
+        "bilateral_ms": [
+          193.5,
+          353.0,
+          388.0
+        ],
+        "withdraw_mm": [
+          46.8995,
+          47.7108,
+          49.401
+        ],
+        "palm_updates": [
+          8.0,
+          9.0,
+          9.0
+        ]
+      }
+    },
+    "fixed": {
+      "trials": 72,
+      "passed": 72,
+      "failures": [],
+      "grasped": 68,
+      "multiple_grasps": 16,
+      "side_camera": 4,
+      "by_design": {
+        "graphite": 18,
+        "ceramic": 18,
+        "brass": 18,
+        "nickel": 18
+      },
+      "median_p95_max": {
+        "error": [
+          1.0235,
+          3.0996,
+          3.684
+        ],
+        "survey_mm": [
+          0.5495,
+          0.7678,
+          0.886
+        ],
+        "refined_mm": [
+          0.233,
+          0.3417,
+          0.43
+        ],
+        "approach_mm": [
+          0.5605,
+          1.5198,
+          1.986
+        ],
+        "read_mae": [
+          0.319,
+          0.5002,
+          0.743
+        ],
+        "bilateral_ms": [
+          282.5,
+          449.45,
+          535.0
+        ],
+        "withdraw_mm": [
+          46.691,
+          47.0136,
+          47.067
+        ],
+        "palm_updates": [
+          8.0,
+          9.0,
+          9.0
+        ]
+      }
+    },
+    "blank-survey": {
+      "trials": 12,
+      "passed": 0,
+      "failures": [
+        [
+          173300,
+          "graphite"
+        ],
+        [
+          173301,
+          "graphite"
+        ],
+        [
+          173302,
+          "graphite"
+        ],
+        [
+          173300,
+          "ceramic"
+        ],
+        [
+          173301,
+          "ceramic"
+        ],
+        [
+          173302,
+          "ceramic"
+        ],
+        [
+          173300,
+          "brass"
+        ],
+        [
+          173301,
+          "brass"
+        ],
+        [
+          173302,
+          "brass"
+        ],
+        [
+          173300,
+          "nickel"
+        ],
+        [
+          173301,
+          "nickel"
+        ],
+        [
+          173302,
+          "nickel"
+        ]
+      ],
+      "grasped": 0,
+      "multiple_grasps": 0,
+      "side_camera": 0,
+      "by_design": {
+        "graphite": 0,
+        "ceramic": 0,
+        "brass": 0,
+        "nickel": 0
+      },
+      "median_p95_max": {
+        "error": [
+          51.699,
+          83.076,
+          83.076
+        ],
+        "bilateral_ms": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "palm_updates": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "blank-palm": {
+      "trials": 12,
+      "passed": 0,
+      "failures": [
+        [
+          173300,
+          "graphite"
+        ],
+        [
+          173301,
+          "graphite"
+        ],
+        [
+          173302,
+          "graphite"
+        ],
+        [
+          173300,
+          "ceramic"
+        ],
+        [
+          173301,
+          "ceramic"
+        ],
+        [
+          173302,
+          "ceramic"
+        ],
+        [
+          173300,
+          "brass"
+        ],
+        [
+          173301,
+          "brass"
+        ],
+        [
+          173302,
+          "brass"
+        ],
+        [
+          173300,
+          "nickel"
+        ],
+        [
+          173301,
+          "nickel"
+        ],
+        [
+          173302,
+          "nickel"
+        ]
+      ],
+      "grasped": 0,
+      "multiple_grasps": 0,
+      "side_camera": 4,
+      "by_design": {
+        "graphite": 0,
+        "ceramic": 0,
+        "brass": 0,
+        "nickel": 0
+      },
+      "median_p95_max": {
+        "error": [
+          51.699,
+          83.076,
+          83.076
+        ],
+        "survey_mm": [
+          0.5575,
+          0.6308,
+          0.639
+        ],
+        "bilateral_ms": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "palm_updates": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "overall": {
+    "trials": 512,
+    "passed": 512,
+    "failures": [],
+    "grasped": 508,
+    "multiple_grasps": 121,
+    "side_camera": 31,
+    "by_design": {
+      "graphite": 128,
+      "ceramic": 128,
+      "brass": 128,
+      "nickel": 128
+    },
+    "median_p95_max": {
+      "error": [
+        0.8455,
+        3.0996,
+        4.225
+      ],
+      "survey_mm": [
+        0.5565,
+        0.7854,
+        1.023
+      ],
+      "refined_mm": [
+        0.238,
+        0.4859,
+        0.928
+      ],
+      "approach_mm": [
+        0.709,
+        1.3908,
+        2.5
+      ],
+      "read_mae": [
+        0.318,
+        0.4829,
+        0.743
+      ],
+      "bilateral_ms": [
+        296.0,
+        708.9,
+        873.0
+      ],
+      "withdraw_mm": [
+        46.7415,
+        47.5854,
+        49.401
+      ],
+      "palm_updates": [
+        8.0,
+        9.0,
+        9.0
+      ]
+    }
+  }
+}

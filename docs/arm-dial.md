@@ -1,4 +1,6 @@
-# Visual dial control with the Taku right arm
+# Fixed-height baseline for the Taku right arm
+
+> This page records the original scripted approach and IK benchmark. The current `arm-dial` command runs the [visual joint policy](joint-dial.md). To reproduce the previous dashboard exactly, use [the baseline release](https://github.com/ryanrahman27/taku-live/tree/d3e4c3aa04b6715afccb3fa4b9de74499a212a5e). The baseline evaluation scripts remain available in this checkout.
 
 [Watch three trials](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-dial.mp4) · [Code](../src/taku_live/arm_dial.py) · [Evaluation](../benchmarks/arm/summary.json) · [Wrist policy training](../experiments/rotary/README.md)
 

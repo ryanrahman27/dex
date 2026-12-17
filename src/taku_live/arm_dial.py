@@ -201,9 +201,15 @@ class Trial:
         self.move("orient", self.xyz, origin, max(5, math.ceil(abs(origin - self.yaw) / 0.057)))
         self.move("settle", self.xyz, origin, 6)
         self.row["approach_mm"] = self.distance(b.sensors()[0][:2])
+        return self.rotate(origin, b.sensors()[1])
+
+    def drive_hand(self, drive):
+        self.motor.step(self.xyz, self.yaw, drive)
+
+    def rotate(self, origin, last):
+        b = self.b
         self.stage = "turn"
         self.eyes.policy.reset()
-        last = b.sensors()[1]
         previous = drive = OPEN
         fine = abs(self.local - self.estimate) < math.radians(20)
         for t in range(66):
@@ -231,11 +237,11 @@ class Trial:
             if self.kick and self.cycle == 1 and t == 22:
                 # A test disturbance, never an actuator command.
                 b.d.joint("dial").qvel[0] += 7.5 if self.row["start"] > self.row["goal"] else -7.5
-            self.motor.step(self.xyz, self.yaw, drive)
+            self.drive_hand(drive)
             self.log()
         self.stage = "hold"
         for _ in range(6):
-            self.motor.step(self.xyz, self.yaw, drive)
+            self.drive_hand(drive)
             self.log()
         self.read()
         return b.sensors()[2] > 0.028
