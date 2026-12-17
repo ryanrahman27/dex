@@ -8,7 +8,7 @@
 
 [![Taku operating the jog wheel and the crossfader together](docs/media/taku-duet.jpg)](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-duet.mp4)
 
-[Watch with sound](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-duet.mp4) · [Use your music](docs/duet.md) · [Astra decisions](benchmarks/duet/report.json) · [Six record pairs](benchmarks/duet/trials.json)
+[Watch with sound](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-duet.mp4) · [Use your music](docs/duet.md) · [Continuous Astra direction](docs/duet.md#continuous-astra-direction) · [Astra decisions](benchmarks/duet/report.json) · [Six record pairs](benchmarks/duet/trials.json)
 
 Astra directed a 108-second set from audio clips and live camera views. The left hand adjusted the pitch fader and nudged the incoming jog wheel. The right moved the crossfader. Playback follows measured controls with both Sync buttons disabled. Replaying those inputs reproduced the stereo samples exactly. The [benchmark](docs/duet.md#results) covers simultaneous motion, timing and two failures that changed the controller.
 

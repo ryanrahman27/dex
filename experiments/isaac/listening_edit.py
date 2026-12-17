@@ -15,6 +15,29 @@ from PIL import Image, ImageDraw
 from taku_live.console_radio import HZ
 
 
+def direction(report, row):
+    """Display only information available by the current audio tick."""
+    turn = report["decisions"][row["calls"] - 1]
+    prefix = f"ASTRA 6.3    /    {row['calls']:02d}"
+    if row["thinking"]:
+        return prefix + "    /    REVIEWING AUDIO + RGB"
+    if "error" in turn:
+        return prefix + "    /    REQUEST FAILED"
+    action = turn["action"]
+    key = action["control"]
+    value = f" {action['value']:g}%" if key == "cross" else ""
+    status = f"PROPOSED {key.upper()}{value}"
+    if key == "listen":
+        status = "KEEP LISTENING"
+    elif key == "end":
+        status = "END SET"
+    elif turn.get("accepted", float("inf")) < row["meters"]["t"]:
+        status = f"CALLED {key.upper()}{value}"
+    views = len(turn["images"])
+    unit = "VIEW" if views == 1 else "VIEWS"
+    return f"{prefix}    /    {turn['seconds']:g} s AUDIO + {views} {unit}    /    {status}"
+
+
 def overlay(im, row, report, wrist):
     w, h = im.size
     scale = w / 1600
@@ -67,9 +90,19 @@ def overlay(im, row, report, wrist):
             23,
         )
     elif ts > report["final"]["t"] - 4 and local:
-        label(50, 555, "PRIVATE SESSION     /     DECK B", 21, teal)
-        label(48, 626, "On the second record", 55, white, "display")
-        label(50, 675, "Two local tracks   /   Original performance audio", 20)
+        label(50, 555, "PRIVATE SESSION     /     " + actor, 21, teal)
+        label(
+            48,
+            626,
+            "On the second record" if tick["mix"] > 50 else "On the first record",
+            55,
+            white,
+            "display",
+        )
+        caption = "Two local tracks   /   Original performance audio"
+        if report.get("continuous"):
+            caption = f"{row['calls']} model calls   /   {len(report['completed'])} physical gestures   /   Original performance audio"
+        label(50, 675, caption, 20)
     elif ts > report["final"]["t"] - 4:
         label(50, 525, "MUSIC   /   KEVIN MACLEOD   /   INCOMPETECH.COM", 21, teal)
         label(48, 592, "Enter the Party   +   EDM Detection Mode", 51, white, "display")
@@ -82,6 +115,8 @@ def overlay(im, row, report, wrist):
             key = item["control"]
             title = {
                 "playB": "Start deck B",
+                "cueA": "Cue deck A",
+                "playA": "Toggle deck A",
                 "loopB": "Release the loop" if row["completed"] else "Loop the intro",
                 "matchB": "Match B by ear",
                 "matchA": "Match A by ear",
@@ -99,6 +134,8 @@ def overlay(im, row, report, wrist):
             if call
             else "MANUAL SEQUENCE    /    LEARNED ROBOT SKILLS"
         )
+        if call and report.get("continuous"):
+            director = direction(report, row)
         label(50, 550, director, 19, teal)
         label(48, 619, title, 60, white, "display")
         detail = (row.get("arm") or "arm").upper() + "    /    " + row["skill"].upper()

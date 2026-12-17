@@ -63,6 +63,16 @@ def remote(cmd, config):
                     proc.kill()
 
 
+def recent_views(history, start):
+    """Keep the sweep of booth motion and the most recent wrist close-up."""
+    scenes = [item for item in history if item[1] == "scene"]
+    recent = [item for item in scenes if item[0] >= start] or scenes[-1:]
+    if len(recent) > 4:
+        recent = [recent[i] for i in np.linspace(0, len(recent) - 1, 4).round().astype(int)]
+    wrist = [item for item in history if item[1] == "wrist"]
+    return [(f"{name} at {tick / HZ:.2f}s", data) for tick, name, data in recent + wrist[-1:]]
+
+
 def perform(
     cmd,
     sources,
@@ -78,8 +88,11 @@ def perform(
     demo_tracks=False,
     cue_b=None,
     tail=4,
+    continuous=False,
 ):
     folder.mkdir(parents=True, exist_ok=True)
+    if continuous and (client is None or manual is not None):
+        raise ValueError("Continuous direction requires a live model and no manual sequence")
     if client is None:
         manual = MANUAL if manual is None else manual
         if not 1 <= len(manual) <= 18:
@@ -98,6 +111,7 @@ def perform(
     report = {
         **config,
         "instruction": goal,
+        "continuous": continuous,
         "cue_seconds": [d.start / RATE for d in mixer.decks],
         "demo_tracks": demo_tracks,
         "loops": [],
@@ -134,6 +148,7 @@ def perform(
         report["job"] = msg["ready"]
         views = {"scene": msg["scene"]}
         latest = views.copy()
+        history = deque([(0, "scene", msg["scene"])], maxlen=256)
         skill = "ready"
         arm = None
         both = False
@@ -181,6 +196,7 @@ def perform(
                         for k in ("scene", "wrist"):
                             if k in msg:
                                 latest[k] = views[k] = msg[k]
+                                history.append((mixer.tick, k, msg[k]))
                     elif "adjust" in msg:
                         control = msg["adjust"]
                         value = mixer.advice(control)
@@ -227,8 +243,10 @@ def perform(
                             and calls < limit
                             and sum("error" in x for x in report["decisions"]) <= 1
                         ):
+                            planned = None
                             last_call = mixer.tick - 3 * HZ
                         else:
+                            planned = None
                             stop_reason = "Astra unavailable"
                             blocked = True
                     pending = None
@@ -246,8 +264,10 @@ def perform(
                             )
                     elif (
                         pending is None
-                        and planned is None
-                        and (not calls or mixer.tick - last_call >= 5 * HZ)
+                        and (
+                            planned is None or (continuous and active is not None and calls < limit)
+                        )
+                        and (not calls or mixer.tick - last_call >= (7 if continuous else 5) * HZ)
                     ):
                         if calls >= limit:
                             stop_reason = "Request limit"
@@ -261,15 +281,26 @@ def perform(
                                 "meters": mixer.status(),
                                 "skill": skill,
                             }
+                            pictures = list(views.items())
+                            if continuous:
+                                pictures = recent_views(history, mixer.tick - offset)
+                                context.update(
+                                    proposed=planned,
+                                    remaining_calls=limit - calls - 1,
+                                    hands="both" if both else arm,
+                                    view_times=[label for label, _ in pictures],
+                                )
                             report["decisions"].append({"at": mixer.tick / HZ, **context})
                             calls += 1
                             last_call = mixer.tick
-                            pending = pool.submit(
-                                decide, client, goal, context, recent, list(views.items())
-                            )
-                    if active is None and planned:
+                            pending = pool.submit(decide, client, goal, context, recent, pictures)
+                    # A fresh response can replace the queued gesture. Never start
+                    # the older proposal while the review is still in flight.
+                    if active is None and planned and pending is None and not blocked:
                         key = planned["control"]
                         if key == "end":
+                            if client:
+                                report["decisions"][-1]["accepted"] = mixer.tick / HZ
                             done_at = mixer.tick + round(tail * HZ)
                             planned = None
                         elif len(past) >= 18:
@@ -283,6 +314,8 @@ def perform(
                             if mixer.tick / HZ - report["completed"][-1]["t"] > 15:
                                 return finish("Could not verify alignment")
                         else:
+                            if client:
+                                report["decisions"][-1]["accepted"] = mixer.tick / HZ
                             active = planned
                             planned = None
                             action = mixer.motion(active)

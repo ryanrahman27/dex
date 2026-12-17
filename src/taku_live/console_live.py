@@ -58,10 +58,15 @@ def app_for(
     seed=226,
     original=True,
     intro_cue=None,
+    continuous=False,
 ):
     if not cmd and recording is None:
         raise ValueError("Select an Isaac worker or recording")
+    if continuous and client is None:
+        raise ValueError("Continuous direction requires Astra")
     goal = DEFAULT if intro_cue is None else INTRO_GOAL
+    if continuous:
+        goal = "Make a smooth two-handed transition from A into B. Keep the beats aligned and the vocals apart. Choose the gestures and timing. Finish on B alone with its loop off."
     if not cmd and (recording / "report.json").is_file():
         report = json.loads((recording / "report.json").read_text())
         if report.get("instruction"):
@@ -83,6 +88,7 @@ def app_for(
             html.replace("SESSION_TOKEN", token)
             .replace("SESSION_MODE", mode)
             .replace("SESSION_LIMIT", str(limit))
+            .replace("SESSION_CONTINUOUS", "true" if continuous else "false")
             .replace("SESSION_CREDIT", "true" if original else "false")
             .replace("SESSION_GOAL", markup.escape(goal))
         )
@@ -131,10 +137,11 @@ def app_for(
                         goal=take.goal,
                         limit=limit,
                         seed=seed,
-                        manual=INTRO if intro_cue is not None else None,
+                        manual=INTRO if client is None and intro_cue is not None else None,
+                        continuous=continuous,
                         demo_tracks=original,
                         cue_b=intro_cue,
-                        tail=26 if intro_cue is not None else 4,
+                        tail=10 if continuous else 26 if intro_cue is not None else 4,
                     )
                 else:
                     replay(folder, emit, live)
@@ -186,6 +193,11 @@ def main():
     parser = arguments()
     parser.set_defaults(port=8794)
     parser.add_argument("--astra", action="store_true")
+    parser.add_argument(
+        "--continuous",
+        action="store_true",
+        help="Keep reviewing the next gesture with overlapping audio and time-stamped camera views during arm motion",
+    )
     parser.add_argument("--limit", type=int, default=10, choices=range(1, 21))
     parser.add_argument("--seed", type=int, default=226)
     parser.add_argument("--replay", type=Path)
@@ -196,6 +208,8 @@ def main():
         help="Loop a bar on deck B at this cue in seconds, then blend and release",
     )
     args = parser.parse_args()
+    if args.continuous and not args.astra:
+        parser.error("--continuous requires --astra")
     cmd = command(args, WORKER)
     if not cmd and not args.replay:
         args.replay = ROOT / "benchmarks" / "duet"
@@ -244,6 +258,7 @@ def main():
                 in (ROOT / "benchmarks" / "listening", ROOT / "benchmarks" / "duet")
             ),
             args.intro_cue,
+            args.continuous,
         ),
         host="127.0.0.1",
         port=args.port,

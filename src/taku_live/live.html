@@ -73,8 +73,10 @@ li{margin:8px 0;padding-bottom:7px;border-bottom:1px solid var(--line)}
 const $=id=>document.getElementById(id),mode="SESSION_MODE",headers={"X-Booth":"SESSION_TOKEN","Content-Type":"application/json"};
 const replay=mode==="replay",astra=mode==="astra",ctx=$("scope").getContext("2d");
 $("mode").textContent=replay?"Recorded set / Isaac Sim 6":astra?"Astra 6.3 / Live":"Manual sequence / Live";
+if(astra&&SESSION_CONTINUOUS)$("mode").textContent="Astra 6.3 / Continuous";
 $("goal").readOnly=!astra;$("start").textContent=replay?"Play the session":"Start the set";
 $("cost").textContent=replay?"Recorded sound and RGB at the original pace. No API calls.":astra?"Up to SESSION_LIMIT paid calls per set. The prompt, music clips, meters and simulated camera views go to OpenAI.":"Runs the displayed five gestures on the GPU without a model call.";
+if(astra&&SESSION_CONTINUOUS)$("cost").textContent+=" Astra reviews the next move while the arms work.";
 if(SESSION_CREDIT){$("song0").textContent="Enter the Party";$("song1").textContent="EDM Detection Mode"}else{$("credit").hidden=true}
 let audio,next,controller,previous,cycle=0;
 function schedule(p){

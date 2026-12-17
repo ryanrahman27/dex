@@ -22,6 +22,23 @@ uv run python scripts/fetch_records.py
 uv run python -m taku_live.console_live --vm my-gpu --astra
 ```
 
+### Continuous Astra direction
+
+Use `--continuous` with `--astra` to let the model review its next move during long reaches and blends. Enter a musical goal in the monitor. The example below cues B on a drum intro and leaves every gesture to the model. Adjust the cue for your own track. Use recordings you have permission to send to OpenAI. The local key prompt masks input.
+
+```sh
+uv run python -m taku_live.console_live --vm my-gpu --astra --continuous \
+  --tracks "/music/first.mp3" "/music/second.mp3" --intro-cue 7.31 --limit 20
+```
+
+Try “Make a smooth two-handed transition from A into B. B has a short drum intro. Keep the beats aligned and the vocals apart. Choose the gestures and timing. Finish on B alone with its loop off.”
+
+- The local mixer runs continuously. Starting at two seconds, Astra gets separate requests approximately seven seconds apart. Each contains recent master audio with one second of overlap, up to four time-stamped booth views, the latest wrist view when available, the measured controls, the current gesture and any pending proposal. The camera refreshes during arm motion. Timestamps make repeated images visible. The 24-second audio buffer can leave gaps after a slow response.
+- Each response can confirm or replace a pending proposal, ask for another listen or end the set. A gesture already in progress finishes first. If a new review is in flight when the arm finishes, the controller waits for it. A model error or exhausted budget can end the session early. There is no manual fallback. The 20-request example is a paid ceiling for one set. The default is ten. After a normal end the mixer records another ten seconds.
+- The recorded decision log includes request and response times, SHA-256 digests for the supplied sound and images, and an `accepted` timestamp for dispatched choices. Run `uv run python -m experiments.isaac.verify_direction runs/radio/SESSION` against an unmodified recording. It recomputes input digests from the camera log and master WAV, measures audio coverage through the final request and checks accepted gestures against the execution log. This verifies local consistency. It cannot establish how much weight the model gave each input.
+
+### Local preset
+
 For a private mix from your own local files, omit `--astra`. With `--intro-cue` the default sequence presses Loop on the stopped incoming deck, starts it, matches it, fades over, then releases the loop. Pick a time in seconds with at least six seconds of pre-roll and four clean beats ahead. The loop length freezes at the physical button press. Playback continues for 26 seconds after the last gesture.
 
 ```sh
