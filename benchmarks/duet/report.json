@@ -1,0 +1,1294 @@
+{
+  "seed": 226,
+  "bpm": [
+    119.99862040588543,
+    127.9877073130599
+  ],
+  "instruction": "Start B, match it to A by ear with the pitch slider, crossfade to 50% B once aligned, scratch B twice, then finish at 100% B.",
+  "decisions": [
+    {
+      "at": 2.0,
+      "completed": [],
+      "active": null,
+      "meters": {
+        "t": 2.0,
+        "bpm": [
+          120.0,
+          127.99
+        ],
+        "phase": -0.2,
+        "playing": [
+          true,
+          false
+        ],
+        "pitch": 0.0,
+        "jog": 0.0,
+        "match": false,
+        "heard": true,
+        "mix": 0.0,
+        "reverse": [
+          0,
+          0
+        ]
+      },
+      "skill": "ready",
+      "seconds": 2.0,
+      "audio_sha256": "c1e0e10e6528692116b0832827782c62723f0a1ebf5eaf4e5334774bb90640a9",
+      "images": [
+        "70362311d5d6e0105843a27715474b70b4ebd1864a2dd6959055debb6725c29a"
+      ],
+      "model": "gpt-6.3-astra",
+      "action": {
+        "control": "playB",
+        "value": 0
+      },
+      "received": 5.5
+    },
+    {
+      "at": 7.0,
+      "completed": [],
+      "active": {
+        "control": "playB",
+        "value": 0
+      },
+      "meters": {
+        "t": 7.0,
+        "bpm": [
+          120.0,
+          127.99
+        ],
+        "phase": -0.192,
+        "playing": [
+          true,
+          false
+        ],
+        "pitch": -0.0,
+        "jog": 0.0,
+        "match": false,
+        "heard": true,
+        "mix": 0.0,
+        "reverse": [
+          0,
+          0
+        ]
+      },
+      "skill": "reach",
+      "seconds": 6.0,
+      "audio_sha256": "5d9f6627e09eeed5c4a5fdd39e5119267aead98d01b104973757e23827654714",
+      "images": [
+        "fc66b95be1e4a7764a053ca4b54da60077011c009a0a536495e5f6b80fc89021"
+      ],
+      "model": "gpt-6.3-astra",
+      "action": {
+        "control": "matchB",
+        "value": 0
+      },
+      "received": 9.3
+    },
+    {
+      "at": 13.8,
+      "completed": [
+        {
+          "control": "playB",
+          "value": 0
+        }
+      ],
+      "active": {
+        "control": "matchB",
+        "value": 0
+      },
+      "meters": {
+        "t": 13.8,
+        "bpm": [
+          120.0,
+          127.99
+        ],
+        "phase": -0.0412,
+        "playing": [
+          true,
+          true
+        ],
+        "pitch": -0.0,
+        "jog": 0.0,
+        "match": false,
+        "heard": true,
+        "mix": 0.0,
+        "reverse": [
+          0,
+          0
+        ]
+      },
+      "skill": "approach",
+      "seconds": 7.8,
+      "audio_sha256": "fa83505e0a579502b9991eed34d3566c2fa04a0f002f54270c83d14c451dd403",
+      "images": [
+        "c2389bd598ce881d88176a26d008574b40a663091908e165d64a969e5347c186",
+        "4d0f2af5ada3c054558405291bf54e47095e21cfe0c26a5ea74e195c33da282a"
+      ],
+      "model": "gpt-6.3-astra",
+      "action": {
+        "control": "listen",
+        "value": 0
+      },
+      "received": 15.9
+    },
+    {
+      "at": 18.8,
+      "completed": [
+        {
+          "control": "playB",
+          "value": 0
+        }
+      ],
+      "active": {
+        "control": "matchB",
+        "value": 0
+      },
+      "meters": {
+        "t": 18.8,
+        "bpm": [
+          120.0,
+          128.0
+        ],
+        "phase": -0.3686,
+        "playing": [
+          true,
+          true
+        ],
+        "pitch": -0.0,
+        "jog": 0.0,
+        "match": false,
+        "heard": true,
+        "mix": 0.0,
+        "reverse": [
+          0,
+          0
+        ]
+      },
+      "skill": "reach",
+      "seconds": 6.0,
+      "audio_sha256": "df708f61998128a8341219a9f2f27209a43c8e0ad12c498be9fb85d0bbde3942",
+      "images": [
+        "de7e2d8aad0a0d8396d55c32e6ca0cf3ead2e28a7662f18f32affe3e54aeea0b",
+        "10dc99d1aedb356105d95c76cf2d4d36b5b59b97f6dbbdf5ccaebc2e6fdb1646"
+      ],
+      "model": "gpt-6.3-astra",
+      "action": {
+        "control": "listen",
+        "value": 0
+      },
+      "received": 21.05
+    },
+    {
+      "at": 23.8,
+      "completed": [
+        {
+          "control": "playB",
+          "value": 0
+        }
+      ],
+      "active": {
+        "control": "matchB",
+        "value": 0
+      },
+      "meters": {
+        "t": 23.8,
+        "bpm": [
+          120.0,
+          120.0
+        ],
+        "phase": -0.084,
+        "playing": [
+          true,
+          true
+        ],
+        "pitch": -6.251,
+        "jog": 0.0,
+        "match": false,
+        "heard": true,
+        "mix": 0.0,
+        "reverse": [
+          0,
+          0
+        ]
+      },
+      "skill": "retract",
+      "seconds": 6.0,
+      "audio_sha256": "cbe0b1cf15656f0c78167c55bb7fc6e8e1d6ccfd3c9a8ec31a2e702ae5438abc",
+      "images": [
+        "8ca120cf97b59677f0ddcf9fa238a9622b5d8e059afad47d543d5b2e351d8647",
+        "2c6b9e42bf7a38c58ce08bfec8d5eb74a77229b85f9de23a6a0fd9bde2e5859a"
+      ],
+      "model": "gpt-6.3-astra",
+      "action": {
+        "control": "listen",
+        "value": 0
+      },
+      "received": 27.2
+    },
+    {
+      "at": 28.8,
+      "completed": [
+        {
+          "control": "playB",
+          "value": 0
+        }
+      ],
+      "active": {
+        "control": "matchB",
+        "value": 0
+      },
+      "meters": {
+        "t": 28.8,
+        "bpm": [
+          119.99,
+          120.0
+        ],
+        "phase": -0.0849,
+        "playing": [
+          true,
+          true
+        ],
+        "pitch": -6.251,
+        "jog": 0.0,
+        "match": false,
+        "heard": true,
+        "mix": 0.0,
+        "reverse": [
+          0,
+          0
+        ]
+      },
+      "skill": "reach",
+      "seconds": 6.0,
+      "audio_sha256": "9db885176601ed01104971f2ba3224c1a3714fce825145afae14417179a58b7f",
+      "images": [
+        "fc4f0652c259f114c3be92d923f24db8627b4f7209f3112d04d0c6014e09ff7c",
+        "c8c72379fc4557ec54ab7bd36117f64b23d54144955c372e5575dbbcd3c59e11"
+      ],
+      "model": "gpt-6.3-astra",
+      "action": {
+        "control": "listen",
+        "value": 0
+      },
+      "received": 31.35
+    },
+    {
+      "at": 33.8,
+      "completed": [
+        {
+          "control": "playB",
+          "value": 0
+        },
+        {
+          "control": "matchB",
+          "value": 0
+        }
+      ],
+      "active": null,
+      "meters": {
+        "t": 33.8,
+        "bpm": [
+          120.0,
+          120.0
+        ],
+        "phase": 0.0021,
+        "playing": [
+          true,
+          true
+        ],
+        "pitch": -6.251,
+        "jog": 7.759,
+        "match": true,
+        "heard": true,
+        "mix": 0.0,
+        "reverse": [
+          0,
+          0
+        ]
+      },
+      "skill": "ready",
+      "seconds": 6.0,
+      "audio_sha256": "b0207fce5770d92244d5bcfe08a3967151b7c02c6b9ea22af0e58fb8600df5c6",
+      "images": [
+        "35b8dc1f15a4904c9b14f0f4bdececff0163ab781a359f5b90a651221aafdc8b",
+        "aabfdd040320b9abbdffac0db71a957cd70f74832c639d7abe8cd898c24f9227"
+      ],
+      "model": "gpt-6.3-astra",
+      "action": {
+        "control": "cross",
+        "value": 50
+      },
+      "received": 35.85
+    },
+    {
+      "at": 38.8,
+      "completed": [
+        {
+          "control": "playB",
+          "value": 0
+        },
+        {
+          "control": "matchB",
+          "value": 0
+        }
+      ],
+      "active": {
+        "control": "cross",
+        "value": 50
+      },
+      "meters": {
+        "t": 38.8,
+        "bpm": [
+          120.0,
+          120.0
+        ],
+        "phase": -0.0017,
+        "playing": [
+          true,
+          true
+        ],
+        "pitch": -6.251,
+        "jog": 7.759,
+        "match": true,
+        "heard": true,
+        "mix": 0.0,
+        "reverse": [
+          0,
+          0
+        ]
+      },
+      "skill": "reach",
+      "seconds": 6.0,
+      "audio_sha256": "0dcfa6e19733ec97dab5c449514081d4b676336d4b1e5631c928765157b8f074",
+      "images": [
+        "1ee324f2cd9dfe32bb9c1e051aa7c877c2707091b14972723eec20ff546d44e4",
+        "d0c200f2b7f2b171a8b4159cf6fe142322b177976d34ef34c04a80cbf2d0ae89"
+      ],
+      "model": "gpt-6.3-astra",
+      "action": {
+        "control": "jogB",
+        "value": 2
+      },
+      "received": 40.9
+    },
+    {
+      "at": 65.15,
+      "completed": [
+        {
+          "control": "playB",
+          "value": 0
+        },
+        {
+          "control": "matchB",
+          "value": 0
+        },
+        {
+          "control": "cross",
+          "value": 50
+        }
+      ],
+      "active": {
+        "control": "jogB",
+        "value": 2
+      },
+      "meters": {
+        "t": 65.15,
+        "bpm": [
+          120.0,
+          120.0
+        ],
+        "phase": -0.0024,
+        "playing": [
+          true,
+          true
+        ],
+        "pitch": -6.251,
+        "jog": 7.726,
+        "match": true,
+        "heard": true,
+        "mix": 50.9,
+        "reverse": [
+          0,
+          0
+        ]
+      },
+      "skill": "approach",
+      "seconds": 24.0,
+      "audio_sha256": "2d93715f7654369091f04ef16faed75e2f3d2a7245c3ed333ac7f2a89797ba9f",
+      "images": [
+        "b364855e06941555d9a30e682822d841507ec9c111ee6fb57f3dde22bd902a26",
+        "4fa630a08daf8e2edf3dc999b82db5bc11329ff1eb018ad66ddaa89e1423a865"
+      ],
+      "model": "gpt-6.3-astra",
+      "action": {
+        "control": "cross",
+        "value": 100
+      },
+      "received": 67.9
+    },
+    {
+      "at": 78.05,
+      "completed": [
+        {
+          "control": "playB",
+          "value": 0
+        },
+        {
+          "control": "matchB",
+          "value": 0
+        },
+        {
+          "control": "cross",
+          "value": 50
+        },
+        {
+          "control": "jogB",
+          "value": 2
+        }
+      ],
+      "active": {
+        "control": "cross",
+        "value": 100
+      },
+      "meters": {
+        "t": 78.05,
+        "bpm": [
+          120.0,
+          119.99
+        ],
+        "phase": 0.0005,
+        "playing": [
+          true,
+          true
+        ],
+        "pitch": -6.251,
+        "jog": 7.726,
+        "match": true,
+        "heard": true,
+        "mix": 50.9,
+        "reverse": [
+          0,
+          32
+        ]
+      },
+      "skill": "approach",
+      "seconds": 13.9,
+      "audio_sha256": "a4dd5954b383433af5aeb3778a6fe087606cb95942f887f3c88dfa1e95aab80b",
+      "images": [
+        "d9c9503f87651617803e62640ff05f4185327ab7ed923b900fc54d9548d39d9d",
+        "f0f0e9e2d84e56ca6a3a09d81cfe4e9d52d863220779edd67964fefb19f889df"
+      ],
+      "model": "gpt-6.3-astra",
+      "action": {
+        "control": "end",
+        "value": 0
+      },
+      "received": 80.55
+    }
+  ],
+  "completed": [
+    {
+      "move": {
+        "control": "playB",
+        "value": 0
+      },
+      "reading": {
+        "control": "playB",
+        "value": 0,
+        "measured": 7.821,
+        "passed": true
+      },
+      "t": 13.75
+    },
+    {
+      "move": {
+        "control": "matchB",
+        "value": 0
+      },
+      "reading": {
+        "control": "pitchB",
+        "value": -6.261,
+        "measured": -6.251,
+        "passed": true
+      },
+      "t": 33.75
+    },
+    {
+      "move": {
+        "control": "cross",
+        "value": 50
+      },
+      "reading": {
+        "control": "cross",
+        "value": 50,
+        "measured": 50.89,
+        "passed": true
+      },
+      "t": 65.1
+    },
+    {
+      "move": {
+        "control": "jogB",
+        "value": 2
+      },
+      "reading": {
+        "control": "jogB",
+        "value": 2,
+        "measured": 104.394,
+        "passed": true
+      },
+      "t": 78.0
+    },
+    {
+      "move": {
+        "control": "cross",
+        "value": 100
+      },
+      "reading": {
+        "control": "cross",
+        "value": 100,
+        "measured": 100.0,
+        "passed": true
+      },
+      "t": 104.3
+    }
+  ],
+  "feedback": [
+    {
+      "axis": "pitch",
+      "delta": -0.18408613117921746,
+      "meters": {
+        "t": 21.85,
+        "bpm": [
+          120.0,
+          120.23
+        ],
+        "phase": -0.0857,
+        "playing": [
+          true,
+          true
+        ],
+        "pitch": -6.066,
+        "jog": 0.0,
+        "match": false,
+        "heard": true,
+        "mix": 0.0,
+        "reverse": [
+          0,
+          0
+        ]
+      },
+      "both": false
+    },
+    {
+      "axis": "pitch",
+      "delta": -0.002502779544366618,
+      "meters": {
+        "t": 22.95,
+        "bpm": [
+          120.0,
+          120.0
+        ],
+        "phase": -0.0819,
+        "playing": [
+          true,
+          true
+        ],
+        "pitch": -6.25,
+        "jog": 0.0,
+        "match": false,
+        "heard": true,
+        "mix": 0.0,
+        "reverse": [
+          0,
+          0
+        ]
+      },
+      "both": false
+    },
+    {
+      "axis": "jog",
+      "delta": 0.1354549690550093,
+      "meters": {
+        "t": 30.55,
+        "bpm": [
+          120.0,
+          120.0
+        ],
+        "phase": -0.0828,
+        "playing": [
+          true,
+          true
+        ],
+        "pitch": -6.251,
+        "jog": 0.011,
+        "match": false,
+        "heard": true,
+        "mix": 0.0,
+        "reverse": [
+          0,
+          0
+        ]
+      },
+      "both": false
+    },
+    {
+      "axis": "jog",
+      "delta": 0.0003066301035880887,
+      "meters": {
+        "t": 31.65,
+        "bpm": [
+          120.0,
+          120.0
+        ],
+        "phase": -0.0002,
+        "playing": [
+          true,
+          true
+        ],
+        "pitch": -6.251,
+        "jog": 7.781,
+        "match": false,
+        "heard": true,
+        "mix": 0.0,
+        "reverse": [
+          0,
+          0
+        ]
+      },
+      "both": false
+    },
+    {
+      "axis": "jog",
+      "delta": -0.0030541139984361395,
+      "meters": {
+        "t": 39.55,
+        "bpm": [
+          120.0,
+          120.0
+        ],
+        "phase": 0.0019,
+        "playing": [
+          true,
+          true
+        ],
+        "pitch": -6.251,
+        "jog": 7.755,
+        "match": true,
+        "heard": true,
+        "mix": 0.0,
+        "reverse": [
+          0,
+          0
+        ]
+      },
+      "both": false
+    },
+    {
+      "axis": "jog",
+      "delta": -0.0030028940043830723,
+      "meters": {
+        "t": 39.85,
+        "bpm": [
+          120.0,
+          120.0
+        ],
+        "phase": 0.0018,
+        "playing": [
+          true,
+          true
+        ],
+        "pitch": -6.251,
+        "jog": 7.754,
+        "match": true,
+        "heard": true,
+        "mix": 0.0,
+        "reverse": [
+          0,
+          0
+        ]
+      },
+      "both": false
+    },
+    {
+      "axis": "jog",
+      "delta": -0.0036369346912099405,
+      "meters": {
+        "t": 41.6,
+        "bpm": [
+          120.0,
+          119.99
+        ],
+        "phase": 0.0022,
+        "playing": [
+          true,
+          true
+        ],
+        "pitch": -6.251,
+        "jog": 7.58,
+        "match": true,
+        "heard": true,
+        "mix": 0.0,
+        "reverse": [
+          0,
+          0
+        ]
+      },
+      "both": true
+    },
+    {
+      "axis": "jog",
+      "delta": 0.003975812331652333,
+      "meters": {
+        "t": 43.35,
+        "bpm": [
+          120.0,
+          119.99
+        ],
+        "phase": -0.0024,
+        "playing": [
+          true,
+          true
+        ],
+        "pitch": -6.251,
+        "jog": 7.369,
+        "match": true,
+        "heard": true,
+        "mix": 0.0,
+        "reverse": [
+          0,
+          0
+        ]
+      },
+      "both": true
+    },
+    {
+      "axis": "jog",
+      "delta": 0.0037729067147805975,
+      "meters": {
+        "t": 45.65,
+        "bpm": [
+          120.0,
+          119.99
+        ],
+        "phase": -0.0023,
+        "playing": [
+          true,
+          true
+        ],
+        "pitch": -6.251,
+        "jog": 7.594,
+        "match": true,
+        "heard": true,
+        "mix": 0.0,
+        "reverse": [
+          0,
+          0
+        ]
+      },
+      "both": true
+    },
+    {
+      "axis": "jog",
+      "delta": -0.000370677469630199,
+      "meters": {
+        "t": 48.65,
+        "bpm": [
+          120.0,
+          120.0
+        ],
+        "phase": 0.0002,
+        "playing": [
+          true,
+          true
+        ],
+        "pitch": -6.251,
+        "jog": 7.807,
+        "match": true,
+        "heard": true,
+        "mix": 0.0,
+        "reverse": [
+          0,
+          0
+        ]
+      },
+      "both": true
+    },
+    {
+      "axis": "jog",
+      "delta": -0.003340813081434014,
+      "meters": {
+        "t": 50.8,
+        "bpm": [
+          120.0,
+          120.0
+        ],
+        "phase": 0.002,
+        "playing": [
+          true,
+          true
+        ],
+        "pitch": -6.251,
+        "jog": 7.784,
+        "match": true,
+        "heard": true,
+        "mix": 0.9,
+        "reverse": [
+          0,
+          0
+        ]
+      },
+      "both": true
+    },
+    {
+      "axis": "jog",
+      "delta": -0.0007927414336253198,
+      "meters": {
+        "t": 52.5,
+        "bpm": [
+          120.0,
+          120.0
+        ],
+        "phase": 0.0005,
+        "playing": [
+          true,
+          true
+        ],
+        "pitch": -6.251,
+        "jog": 7.59,
+        "match": true,
+        "heard": true,
+        "mix": 7.1,
+        "reverse": [
+          0,
+          0
+        ]
+      },
+      "both": true
+    },
+    {
+      "axis": "jog",
+      "delta": -0.000540285420483119,
+      "meters": {
+        "t": 54.15,
+        "bpm": [
+          120.0,
+          119.99
+        ],
+        "phase": 0.0003,
+        "playing": [
+          true,
+          true
+        ],
+        "pitch": -6.251,
+        "jog": 7.541,
+        "match": true,
+        "heard": true,
+        "mix": 21.6,
+        "reverse": [
+          0,
+          0
+        ]
+      },
+      "both": true
+    },
+    {
+      "axis": "jog",
+      "delta": -0.003159554614716164,
+      "meters": {
+        "t": 56.15,
+        "bpm": [
+          120.0,
+          119.99
+        ],
+        "phase": 0.0019,
+        "playing": [
+          true,
+          true
+        ],
+        "pitch": -6.251,
+        "jog": 7.508,
+        "match": true,
+        "heard": true,
+        "mix": 38.1,
+        "reverse": [
+          0,
+          0
+        ]
+      },
+      "both": true
+    },
+    {
+      "axis": "jog",
+      "delta": 0.008377851725575532,
+      "meters": {
+        "t": 57.95,
+        "bpm": [
+          120.0,
+          119.99
+        ],
+        "phase": -0.0051,
+        "playing": [
+          true,
+          true
+        ],
+        "pitch": -6.251,
+        "jog": 7.324,
+        "match": true,
+        "heard": true,
+        "mix": 49.1,
+        "reverse": [
+          0,
+          0
+        ]
+      },
+      "both": true
+    },
+    {
+      "axis": "jog",
+      "delta": -0.0004561442351124191,
+      "meters": {
+        "t": 59.65,
+        "bpm": [
+          120.0,
+          120.0
+        ],
+        "phase": 0.0003,
+        "playing": [
+          true,
+          true
+        ],
+        "pitch": -6.251,
+        "jog": 7.801,
+        "match": true,
+        "heard": true,
+        "mix": 50.9,
+        "reverse": [
+          0,
+          0
+        ]
+      },
+      "both": true
+    },
+    {
+      "axis": "jog",
+      "delta": -0.0007604265655060149,
+      "meters": {
+        "t": 61.9,
+        "bpm": [
+          120.0,
+          120.0
+        ],
+        "phase": 0.0005,
+        "playing": [
+          true,
+          true
+        ],
+        "pitch": -6.251,
+        "jog": 7.773,
+        "match": true,
+        "heard": true,
+        "mix": 50.9,
+        "reverse": [
+          0,
+          0
+        ]
+      },
+      "both": true
+    },
+    {
+      "axis": "jog",
+      "delta": -0.0035821764762812257,
+      "meters": {
+        "t": 82.35,
+        "bpm": [
+          120.0,
+          119.99
+        ],
+        "phase": 0.0022,
+        "playing": [
+          true,
+          true
+        ],
+        "pitch": -6.251,
+        "jog": 7.789,
+        "match": true,
+        "heard": true,
+        "mix": 50.9,
+        "reverse": [
+          0,
+          32
+        ]
+      },
+      "both": false
+    },
+    {
+      "axis": "jog",
+      "delta": -0.0034363845014355365,
+      "meters": {
+        "t": 82.75,
+        "bpm": [
+          120.0,
+          119.99
+        ],
+        "phase": 0.0021,
+        "playing": [
+          true,
+          true
+        ],
+        "pitch": -6.251,
+        "jog": 7.787,
+        "match": true,
+        "heard": true,
+        "mix": 50.9,
+        "reverse": [
+          0,
+          32
+        ]
+      },
+      "both": false
+    },
+    {
+      "axis": "jog",
+      "delta": 8.101963697754167e-05,
+      "meters": {
+        "t": 85.9,
+        "bpm": [
+          120.0,
+          119.99
+        ],
+        "phase": -0.0,
+        "playing": [
+          true,
+          true
+        ],
+        "pitch": -6.251,
+        "jog": 7.601,
+        "match": true,
+        "heard": true,
+        "mix": 50.9,
+        "reverse": [
+          0,
+          32
+        ]
+      },
+      "both": true
+    },
+    {
+      "axis": "jog",
+      "delta": -0.00886740347325523,
+      "meters": {
+        "t": 88.25,
+        "bpm": [
+          120.0,
+          120.0
+        ],
+        "phase": 0.0054,
+        "playing": [
+          true,
+          true
+        ],
+        "pitch": -6.251,
+        "jog": 7.615,
+        "match": true,
+        "heard": true,
+        "mix": 51.2,
+        "reverse": [
+          0,
+          32
+        ]
+      },
+      "both": true
+    },
+    {
+      "axis": "jog",
+      "delta": 0.001212550263422041,
+      "meters": {
+        "t": 90.05,
+        "bpm": [
+          120.0,
+          120.01
+        ],
+        "phase": -0.0007,
+        "playing": [
+          true,
+          true
+        ],
+        "pitch": -6.251,
+        "jog": 7.116,
+        "match": true,
+        "heard": true,
+        "mix": 56.6,
+        "reverse": [
+          0,
+          32
+        ]
+      },
+      "both": true
+    },
+    {
+      "axis": "jog",
+      "delta": -0.014860101037894972,
+      "meters": {
+        "t": 91.8,
+        "bpm": [
+          120.0,
+          120.02
+        ],
+        "phase": 0.0091,
+        "playing": [
+          true,
+          true
+        ],
+        "pitch": -6.251,
+        "jog": 7.192,
+        "match": true,
+        "heard": true,
+        "mix": 70.7,
+        "reverse": [
+          0,
+          32
+        ]
+      },
+      "both": true
+    },
+    {
+      "axis": "jog",
+      "delta": -0.005724163120919108,
+      "meters": {
+        "t": 93.55,
+        "bpm": [
+          120.0,
+          120.04
+        ],
+        "phase": 0.0035,
+        "playing": [
+          true,
+          true
+        ],
+        "pitch": -6.251,
+        "jog": 6.347,
+        "match": true,
+        "heard": true,
+        "mix": 87.3,
+        "reverse": [
+          0,
+          32
+        ]
+      },
+      "both": true
+    },
+    {
+      "axis": "jog",
+      "delta": -0.015230274573306338,
+      "meters": {
+        "t": 95.4,
+        "bpm": [
+          120.0,
+          120.05
+        ],
+        "phase": 0.0093,
+        "playing": [
+          true,
+          true
+        ],
+        "pitch": -6.251,
+        "jog": 6.025,
+        "match": true,
+        "heard": true,
+        "mix": 99.0,
+        "reverse": [
+          0,
+          32
+        ]
+      },
+      "both": true
+    },
+    {
+      "axis": "jog",
+      "delta": -0.004923058731041817,
+      "meters": {
+        "t": 97.4,
+        "bpm": [
+          120.0,
+          120.05
+        ],
+        "phase": 0.003,
+        "playing": [
+          true,
+          true
+        ],
+        "pitch": -6.251,
+        "jog": 5.158,
+        "match": true,
+        "heard": true,
+        "mix": 100.0,
+        "reverse": [
+          0,
+          32
+        ]
+      },
+      "both": true
+    },
+    {
+      "axis": "jog",
+      "delta": -0.0010584411675300279,
+      "meters": {
+        "t": 100.2,
+        "bpm": [
+          120.0,
+          120.05
+        ],
+        "phase": 0.0006,
+        "playing": [
+          true,
+          true
+        ],
+        "pitch": -6.251,
+        "jog": 4.879,
+        "match": true,
+        "heard": true,
+        "mix": 100.0,
+        "reverse": [
+          0,
+          32
+        ]
+      },
+      "both": true
+    }
+  ],
+  "source": "astra",
+  "audio_late_ms": {
+    "p99": 0.8,
+    "max": 30.47
+  },
+  "result": "Set complete",
+  "final": {
+    "t": 108.3,
+    "bpm": [
+      120.0,
+      120.01
+    ],
+    "phase": -0.0134,
+    "playing": [
+      true,
+      true
+    ],
+    "pitch": -6.251,
+    "jog": 4.819,
+    "match": true,
+    "heard": true,
+    "mix": 100.0,
+    "reverse": [
+      0,
+      32
+    ]
+  },
+  "buttons": [
+    [
+      222,
+      "playB"
+    ]
+  ]
+}

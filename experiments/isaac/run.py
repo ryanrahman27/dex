@@ -126,7 +126,13 @@ def execute(app, args):
     from taku_live.joint_policy import Actor
 
     args.out.mkdir(parents=True, exist_ok=True)
-    arm = Taku()
+    from duet import SIGNS, Duet, angles, start
+
+    live = getattr(args, "live", None)
+    dual = live is not None
+    duet = None
+    arm = Taku(dual=dual)
+    arms = {"right": arm}
     brain = Actor()
     layout = Layout(args.seed, args.style)
     if args.rgb:
@@ -135,15 +141,18 @@ def execute(app, args):
         domain(layout, args.seed)
     elif args.style in ("loft", "gallery"):
         raise ValueError("These scenes require --rgb")
-    live = getattr(args, "live", None)
     performance = getattr(args, "performance", None)
     if performance:
         from performance_board import build, position
 
-        position(layout, args.seed)
-    q = arm.reset(args.seed, brain.starts, layout.origin)
+        position(layout, args.seed, dual)
+    q = start(arm, brain, args.seed) if dual else arm.reset(args.seed, brain.starts, layout.origin)
     stage = Stage(layout)
     stage.robot(arm, q)
+    if dual:
+        arms["left"] = Taku(side="left", dual=True)
+        left_q = start(arm, brain, args.seed + 172) * SIGNS
+        stage.robot(arms["left"], left_q, "left_")
     if performance:
         build(stage)
     else:
@@ -159,7 +168,13 @@ def execute(app, args):
             from taku_live.joint_vision import Lens
 
             lens = rig.survey
-            rig.survey = Lens(lens.origin, lens.rotation, lens.tangent * 1.46)
+            scale = 1.46
+            if dual:
+                from performance_film import lens_for
+
+                lens = lens_for(layout, "full", 0.5)
+                scale = 1.38
+            rig.survey = Lens(lens.origin, lens.rotation, lens.tangent * scale)
         for _ in range(16):
             app.update()
         survey = rig("survey", q)
@@ -202,18 +217,15 @@ def execute(app, args):
     time = 0.0
     target = np.r_[np.rad2deg(q), -OPEN, OPEN]
 
-    def read():
+    if dual:
+        target = np.r_[target, np.rad2deg(left_q), -OPEN, OPEN]
+    readings = {}
+
+    def read(side):
         data = {k: pose(v) for k, v in stage.bodies.items()}
-        p, r = arm.base
-        enc = []
-        for i in range(7):
-            p, rot = data[f"link{i}"]
-            m = r.T @ rot
-            a = np.array([m[2, 1] - m[1, 2], m[0, 2] - m[2, 0], m[1, 0] - m[0, 1]])
-            enc.append(np.arctan2(a @ arm.axes[i], np.trace(m) - 1))
-            r = rot
-        gaps = [(r.T @ (data[f"link{i}"][0] - p) - arm.offsets[i])[1] for i in (7, 8)]
-        return np.array(enc), float((gaps[1] - gaps[0]) / 2), data
+        for name, model in arms.items():
+            readings[name] = angles(model, data)
+        return *readings[side], data
 
     from time import perf_counter
 
@@ -223,7 +235,13 @@ def execute(app, args):
 
     def step(goal, gap, task, skill):
         nonlocal target, time
-        end = np.r_[np.rad2deg(goal), -gap, gap]
+        side = duet.side if duet else "right"
+        end = target.copy()
+        offset = 9 if side == "left" else 0
+        end[offset : offset + 9] = np.r_[np.rad2deg(goal), -gap, gap]
+        if duet and duet.assisting:
+            other = 9 - offset
+            end[other : other + 9] = duet.accompany()
         for j in range(1, substeps + 1):
             for attr, v in zip(stage.targets, target + (end - target) * j / substeps):
                 attr.Set(float(v))
@@ -231,7 +249,7 @@ def execute(app, args):
             sim.fetch_results()
             time += dt
         target = end
-        enc, aperture, data = read()
+        enc, aperture, data = read(side)
         # This branch records ground truth only. No instrument state goes to the controller.
         score = {}
         for name, (x, y) in layout.centers.items():
@@ -252,6 +270,7 @@ def execute(app, args):
         record.append(
             {
                 "task": task,
+                **(duet.update(readings) if duet else {}),
                 **({"segment": segment} if performance else {}),
                 "elapsed": perf_counter() - active_start if active_start is not None else 0.0,
                 "rgb": rig.index if args.rgb else None,
@@ -273,7 +292,7 @@ def execute(app, args):
                     segment,
                     task,
                     skill,
-                    arm.pose(enc)[0].round(4),
+                    arms[side].pose(enc)[0].round(4),
                     round(aperture * 1000, 2),
                     round(score.get(task, 0), 5),
                 )
@@ -356,13 +375,14 @@ def execute(app, args):
                 for segment, item in enumerate(performance["moves"]):
                     policy.play(item)
             else:
+                duet = Duet(live, arms, brain, vision, rig, step, readings, performance)
                 performance["moves"].clear()
                 args.tasks.clear()
                 live.ready(survey)
                 for segment, item in enumerate(live.moves()):
                     performance["moves"].append(item)
                     args.tasks.append(item["control"])
-                    policy.play(item)
+                    duet.play(item)
                     live.complete(performance, record)
         else:
             for task in args.tasks:
@@ -370,6 +390,7 @@ def execute(app, args):
     finally:
         if record and (not live or live.started):
             result = {
+                **({"dual": True} if dual else {}),
                 "execution_seconds": perf_counter() - active_start if active_start else None,
                 "seed": args.seed,
                 "style": args.style,

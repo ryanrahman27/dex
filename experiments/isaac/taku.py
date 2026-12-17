@@ -46,7 +46,8 @@ def obj(path):
 
 
 class Taku:
-    def __init__(self, folder=Path("assets/dyna_taku")):
+    def __init__(self, folder=Path("assets/dyna_taku"), *, side="right", dual=False):
+        self.side, self.dual = side, dual
         self.root = ET.parse(folder / "taku.xml")
         self.meshes = {
             m.get("name"): folder / "assets" / m.get("file")
@@ -69,10 +70,12 @@ class Taku:
     def visit(self, b, p, r):
         p = p + r @ vec(b)
         j = b.find("joint")
-        if j is not None and j.get("name").startswith("right_"):
+        if j is not None and j.get("name").startswith(self.side + "_"):
             self.links.append(b)
             self.joints.append(j)
         else:
+            if self.dual and j is not None and j.get("name").startswith(("left_", "right_")):
+                return
             if j is not None:
                 r = r @ turn(vec(j, "axis"), POSTURE.get(j.get("name"), 0))
             if b.get("name") == "torso_body_link":

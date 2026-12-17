@@ -47,12 +47,30 @@ class Stream:
             item = json.loads(line)
             if item is None:
                 break
+            self.mode = item.pop("mode", "solo")
+            self.follower = item.pop("follower", "B")
+            if self.follower not in ("A", "B"):
+                raise ValueError("Bad deck")
+            if self.mode not in ("solo", "match", "ride") or (
+                self.mode == "match"
+                and item["control"] != "pitch" + self.follower
+                or self.mode == "ride"
+                and item["control"] != "cross"
+            ):
+                raise ValueError("Bad physical gesture")
             validate([item])
             if item["control"] in ("syncA", "syncB"):
                 raise ValueError("Sync unavailable")
             self.started = True
             self.clock = time.monotonic()
             yield item
+
+    def ask(self, control):
+        self.send(adjust=control)
+        delta = json.loads(sys.stdin.buffer.readline(128))
+        if type(delta) not in (float, int) or not -1 <= delta <= 1:
+            raise ValueError("Invalid adjustment")
+        return delta
 
     def observe(self, frame, rig, segment):
         if not self.started:
@@ -71,7 +89,15 @@ class Stream:
         if name and name != self.wrist and "hand" in name:
             self.wrist = name
             keys["wrist"] = base64.b64encode((rig.root / name).read_bytes()).decode()
-        self.send(score=frame["score"], skill=frame["skill"], segment=segment, **keys)
+        self.send(
+            score=frame["score"],
+            skill=frame["skill"],
+            segment=segment,
+            arm=frame["arm"],
+            both=frame["both"],
+            nudge=frame["nudge"],
+            **keys,
+        )
 
     def complete(self, performance, record):
         result = assess({"performance": performance, "frames": record})

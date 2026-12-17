@@ -33,6 +33,17 @@ def sequence(ep):
             else:
                 name = k
                 progress = (i - cut) / max(1, idx[-1] - cut)
+            if ep.get("dual"):
+                frame = frames[i]
+                progress = (i - idx[0]) / max(1, idx[-1] - idx[0])
+                if k == "cross":
+                    name = "pair" if frame.get("both") else "full"
+                    if seg in (2, 3) and frame.get("both") and frame["skill"] in ("reach", "clear"):
+                        name = "portrait"
+                elif k.startswith("pitch") and frame.get("task") == "jog" + k[-1]:
+                    name = "jog" + k[-1]
+                elif name == "wide":
+                    name = "portrait"
             shots.append((name, progress, i))
     return shots + [("full", i / OUTRO, len(frames) - 1) for i in range(OUTRO)]
 
@@ -43,8 +54,16 @@ def lens_for(l, name, u):
     if name == "wide":
         return shot(l, "wide", u)
     t = u - 0.5
-    if name == "full":
-        eye = np.array([0.84, -0.204 + 0.27 * t, 1.56 + t * 0.09])
+    if name == "portrait":
+        eye = np.array([1.45 - 0.18 * t, -0.31 + 0.40 * t, 1.32])
+        focus = np.array([0.10, 0.0, 1.034])
+        height = 1.19
+    elif name == "pair":
+        eye = np.array([0.837 - t * 0.16, 0.018 + 0.30 * t, 1.31 + t * 0.14])
+        focus = l.origin + [-0.010, 0.032, -0.008]
+        height = 0.434
+    elif name == "full":
+        eye = np.array([0.84, l.origin[1] + 0.27 * t, 1.56 + t * 0.09])
         focus = l.origin + [0.036, 0, 0.057]
         height = 0.50 + 0.07 * u
     else:
@@ -79,10 +98,15 @@ def render(app, args):
     ep = load_take(args.input)
     if not assess(ep)["passed"]:
         raise ValueError("Incomplete set")
-    l = position(Layout(ep["seed"], ep["style"]), ep["seed"])
+    dual = ep.get("dual", False)
+    l = position(Layout(ep["seed"], ep["style"]), ep["seed"], dual)
     stage = Stage(l)
-    arm = Taku()
+    arm = Taku(dual=dual)
     stage.robot(arm, np.array(ep["frames"][0]["q"]))
+    if dual:
+        stage.robot(
+            Taku(side="left", dual=True), np.array(ep["frames"][1]["joints"]["left"][0]), "left_"
+        )
     build(stage)
     studio(stage, booth=True, performance=True)
     stage.lights()

@@ -1,0 +1,359 @@
+[
+  {
+    "tracks": [
+      "Enter the Party",
+      "EDM Detection Mode"
+    ],
+    "source": "astra",
+    "initial_bpm": [
+      119.999,
+      127.988
+    ],
+    "follower": "B",
+    "final_mix": 100.0,
+    "pitch": -6.251,
+    "verified_before_cross": false,
+    "seed": 226,
+    "seconds": 108.3,
+    "matched_overlap_s": 42.45,
+    "estimated_ms": {
+      "median": 0.7,
+      "p95": 2.95,
+      "max": 6.9
+    },
+    "reference_ms": {
+      "median": 1.752,
+      "p95": 9.308,
+      "max": 11.059
+    },
+    "min_tip_distance_mm": 158.4,
+    "together_steps": 126,
+    "both_controls_moved": 19,
+    "frames": 752,
+    "mechanisms": [
+      {
+        "control": "playB",
+        "value": 0,
+        "measured": 7.821,
+        "passed": true
+      },
+      {
+        "control": "pitchB",
+        "value": -6.261,
+        "measured": -6.251,
+        "passed": true
+      },
+      {
+        "control": "cross",
+        "value": 50,
+        "measured": 50.89,
+        "passed": true
+      },
+      {
+        "control": "jogB",
+        "value": 2,
+        "measured": 104.394,
+        "passed": true
+      },
+      {
+        "control": "cross",
+        "value": 100,
+        "measured": 100.0,
+        "passed": true
+      }
+    ]
+  },
+  {
+    "tracks": [
+      "Cool Blast",
+      "Dances and Dames"
+    ],
+    "source": "manual",
+    "initial_bpm": [
+      123.968,
+      119.998
+    ],
+    "follower": "B",
+    "final_mix": 100.0,
+    "pitch": 3.331,
+    "verified_before_cross": false,
+    "seed": 498,
+    "seconds": 59.15,
+    "matched_overlap_s": 5.35,
+    "estimated_ms": {
+      "median": 0.968,
+      "p95": 3.968,
+      "max": 3.968
+    },
+    "min_tip_distance_mm": 159.5,
+    "together_steps": 61,
+    "both_controls_moved": 10,
+    "frames": 478,
+    "mechanisms": [
+      {
+        "control": "playB",
+        "value": 0,
+        "measured": 9.0,
+        "passed": true
+      },
+      {
+        "control": "pitchB",
+        "value": 3.292,
+        "measured": 3.331,
+        "passed": true
+      },
+      {
+        "control": "cross",
+        "value": 100,
+        "measured": 100.0,
+        "passed": true
+      }
+    ]
+  },
+  {
+    "tracks": [
+      "Surf Inspector",
+      "Hotrock"
+    ],
+    "source": "manual",
+    "initial_bpm": [
+      120.031,
+      127.992
+    ],
+    "follower": "B",
+    "final_mix": 100.0,
+    "pitch": -6.22,
+    "verified_before_cross": true,
+    "seed": 675,
+    "seconds": 87.25,
+    "matched_overlap_s": 6.5,
+    "estimated_ms": {
+      "median": 2.025,
+      "p95": 5.328,
+      "max": 5.45
+    },
+    "min_tip_distance_mm": 158.4,
+    "together_steps": 63,
+    "both_controls_moved": 6,
+    "frames": 538,
+    "mechanisms": [
+      {
+        "control": "playB",
+        "value": 0,
+        "measured": 9.0,
+        "passed": true
+      },
+      {
+        "control": "pitchB",
+        "value": -6.269,
+        "measured": -6.22,
+        "passed": true
+      },
+      {
+        "control": "cross",
+        "value": 100,
+        "measured": 100.0,
+        "passed": true
+      }
+    ]
+  },
+  {
+    "tracks": [
+      "Griphop",
+      "Carpe Diem"
+    ],
+    "source": "manual",
+    "initial_bpm": [
+      89.972,
+      96.02
+    ],
+    "follower": "B",
+    "final_mix": 100.0,
+    "pitch": -6.339,
+    "verified_before_cross": false,
+    "seed": 701,
+    "seconds": 77.0,
+    "matched_overlap_s": 7.95,
+    "estimated_ms": {
+      "median": 3.2,
+      "p95": 5.674,
+      "max": 6.001
+    },
+    "min_tip_distance_mm": 158.4,
+    "together_steps": 83,
+    "both_controls_moved": 12,
+    "frames": 555,
+    "mechanisms": [
+      {
+        "control": "playB",
+        "value": 0,
+        "measured": 9.0,
+        "passed": true
+      },
+      {
+        "control": "pitchB",
+        "value": -6.349,
+        "measured": -6.339,
+        "passed": true
+      },
+      {
+        "control": "cross",
+        "value": 100,
+        "measured": 100.0,
+        "passed": true
+      }
+    ]
+  },
+  {
+    "tracks": [
+      "Gonna Start v2",
+      "Easy Jam"
+    ],
+    "source": "manual",
+    "initial_bpm": [
+      90.022,
+      83.999
+    ],
+    "follower": "B",
+    "final_mix": 99.9,
+    "pitch": 7.165,
+    "verified_before_cross": true,
+    "seed": 129,
+    "seconds": 72.1,
+    "matched_overlap_s": 7.3,
+    "estimated_ms": {
+      "median": 4.067,
+      "p95": 7.933,
+      "max": 8.067
+    },
+    "min_tip_distance_mm": 159.9,
+    "together_steps": 83,
+    "both_controls_moved": 10,
+    "frames": 522,
+    "mechanisms": [
+      {
+        "control": "playB",
+        "value": 0,
+        "measured": 9.0,
+        "passed": true
+      },
+      {
+        "control": "pitchB",
+        "value": 7.113,
+        "measured": 7.165,
+        "passed": true
+      },
+      {
+        "control": "cross",
+        "value": 100,
+        "measured": 99.913,
+        "passed": true
+      }
+    ]
+  },
+  {
+    "tracks": [
+      "Realizer",
+      "Your Call"
+    ],
+    "source": "manual",
+    "initial_bpm": [
+      125.006,
+      120.014
+    ],
+    "follower": "B",
+    "final_mix": 99.8,
+    "pitch": 4.147,
+    "verified_before_cross": true,
+    "seed": 402,
+    "seconds": 70.6,
+    "matched_overlap_s": 6.05,
+    "estimated_ms": {
+      "median": 2.16,
+      "p95": 4.992,
+      "max": 4.992
+    },
+    "reference_ms": {
+      "median": 6.564,
+      "p95": 6.841,
+      "max": 8.526
+    },
+    "min_tip_distance_mm": 160.0,
+    "together_steps": 61,
+    "both_controls_moved": 8,
+    "frames": 486,
+    "mechanisms": [
+      {
+        "control": "playB",
+        "value": 0,
+        "measured": 9.0,
+        "passed": true
+      },
+      {
+        "control": "pitchB",
+        "value": 4.173,
+        "measured": 4.147,
+        "passed": true
+      },
+      {
+        "control": "cross",
+        "value": 100,
+        "measured": 99.846,
+        "passed": true
+      }
+    ]
+  },
+  {
+    "tracks": [
+      "Enter the Party",
+      "EDM Detection Mode"
+    ],
+    "source": "manual",
+    "initial_bpm": [
+      119.999,
+      127.988
+    ],
+    "follower": "A",
+    "final_mix": 0.0,
+    "pitch": 6.668,
+    "verified_before_cross": true,
+    "seed": 226,
+    "seconds": 68.8,
+    "matched_overlap_s": 5.15,
+    "estimated_ms": {
+      "median": 1.078,
+      "p95": 1.828,
+      "max": 1.828
+    },
+    "min_tip_distance_mm": 134.7,
+    "together_steps": 63,
+    "both_controls_moved": 9,
+    "frames": 635,
+    "mechanisms": [
+      {
+        "control": "playB",
+        "value": 0,
+        "measured": 9.0,
+        "passed": true
+      },
+      {
+        "control": "cross",
+        "value": 100,
+        "measured": 100.0,
+        "passed": true
+      },
+      {
+        "control": "pitchA",
+        "value": 6.654,
+        "measured": 6.668,
+        "passed": true
+      },
+      {
+        "control": "cross",
+        "value": 0,
+        "measured": 0.045,
+        "passed": true
+      }
+    ]
+  }
+]

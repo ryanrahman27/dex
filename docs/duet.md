@@ -1,0 +1,77 @@
+# Two hands on the mix
+
+[Watch with sound](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-duet.mp4) · [Stereo master](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/benchmarks/duet/master.wav) · [Astra decisions](../benchmarks/duet/report.json) · [Trials](../benchmarks/duet/trials.json)
+
+![Two arms working the pitch fader, jog and crossfader](media/taku-duet.jpg)
+
+> Start B, match it to A by ear with the pitch slider, crossfade to 50% B once aligned, scratch B twice, then finish at 100% B.
+
+Astra 6.3 chose the five gestures, requested four extra listens and ended the set. Each of ten requests included a recent audio clip and camera views. The recording lasts 108.3 seconds on the audio clock. Look for the pitch adjustment at 21 seconds, both hands at 55 seconds and the scratch around 71 seconds. The two arms ran in one Isaac Sim 6 scene on an L40S. The film re-renders the measured poses from new angles, with the original wrist feed and audio.
+
+## Play it
+
+```sh
+uv sync --locked
+uv run python -m taku_live.console_live
+```
+
+Open [the monitor](http://127.0.0.1:8794) and press **Play the session**. Replay uses no API key or GPU. For live use, follow the [GPU and SSH setup](listening.md#play-a-new-set). Use the same revision on both machines. The simulator accepts bounded requests for a single gesture and numeric corrections from the local headphone monitor. It never receives music files or the API key.
+
+```sh
+uv run python scripts/fetch_records.py
+uv run python -m taku_live.console_live --vm my-gpu --astra
+```
+
+For a private mix from your own local files, omit `--astra`. With `--intro-cue` the default sequence presses Loop on the stopped incoming deck, starts it, matches it, fades over, then releases the loop. Pick a time in seconds with at least six seconds of pre-roll and four clean beats ahead. The loop length freezes at the physical button press. Playback continues for 26 seconds after the last gesture.
+
+```sh
+uv run python -m taku_live.console_live --vm my-gpu \
+  --tracks "/music/first.mp3" "/music/second.mp3" --intro-cue 7.31
+```
+
+The SSH helper accepts the same options after the port. Use `TAKU_DECKS=2 TAKU_MANUAL=1 bash scripts/dj.sh my-gpu 22 --tracks A.mp3 B.mp3 --intro-cue 7.31` and open [port 8795](http://127.0.0.1:8795). A live Astra set sends clips of the mix and camera images to OpenAI and incurs API charges. Only enable this mode for tracks you have permission to process that way.
+
+## What moves the music
+
+- **Listening.** The [onset network](../src/taku_live/console_listen.py) consumes spectral changes in eight bands. A period search and phase estimator read pre-fader music. The monitor re-auditions the preceding source window at the current slider speed roughly once per second. This is a digital headphone tap, with knowledge of playhead positions and fader readings. It does not use filenames, tags, supplied grids or reference tempos. The first minute supplies candidate cue points.
+- **Pitch and jog.** A learned controller proposes a fader position from the acoustic tempo ratio. The gripper closes on the physical cap and follows a sliding target. A feedback rule requests small re-adjustments and turns a phase discrepancy into a signed jog angle. The hand can release and regrip for a longer turn. Only measured slider displacement sets sustained rate. A turn of the spindle while nudging advances or retards the audio by 1.8 seconds per revolution. Scratch mode uses the separate learned stroke actor and returns to the running clock. Both Sync buttons are rejected.
+- **Both hands.** For `matchB`, the left hand works B. During the subsequent crossfade it stays on the wheel and receives new nudge goals every 13 physics control steps. The right hand moves the crossfader. `matchA` swaps roles. For the reverse direction, start with B audible and both decks playing. A manual pitch gesture cancels the match. A match authorizes physical adjustments during the gesture and subsequent blends. It cannot hold two free-running tracks in phase indefinitely once both hands have withdrawn.
+- **Skills.** The left arm runs the trained right-arm joint network with reflected joint signs, positions and rotations. Both arms have physical finger pads and independent actuators. Wrist RGB refines nominal addresses on a known faceplate. Learned reach, motor, grasp and scratch policies run inside programmed approach, contact, verification and release phases. Fader paths, jog error conversion, the decision to regrip and hand assignment are programmed. Both arms grasp the center spindles. Rim brushing, free-form board localization and whole-body collision avoidance remain open. A minimum fingertip separation check supplements finger physics.
+- **Feedback.** PhysX advances 16 substeps per 30 Hz control step. The 48 kHz stereo client delivers 50 ms blocks independently of GPU and SSH latency. In the released run the robot sent 752 updates in 108.3 seconds. The local audio clock stayed within 30.47 ms of schedule. The simulation can fall behind wall time. Astra sees clips at decision times and never controls individual joints.
+
+### What changed during testing
+
+The public Astra take and the first genre runs used nearest-beat matching. A long reach in the first rock test knocked the cap sideways before the grasp and timed out. A clearance waypoint fixed the repeat on seed 675. A later reset hit wrist limits during that waypoint, so the approach target was lowered. The current controller checks fresh sound, a phase discrepancy within 0.055 beats and a tempo gap under 0.7 BPM before starting a matched blend. The trial file marks which runs included that check.
+
+A private vocal mix exposed a separate problem. Equal beat periods can put a kick against a snare. The current code compares low and high frequency energy at alternate pre-roll pulses. It uses a two-beat cycle only when both decks have consistent contrast. Otherwise it falls back to a one-beat cycle. It can confuse syncopation or a breakdown. It does not identify complete bars or vocal phrases. The musical cue and choice of records are human decisions. Use steady tracks around 84–164 BPM within the physical ±10% range. Pitch changes with speed.
+
+## Results
+
+These are completed development runs on six pairs, plus one reverse test. They span successive controller revisions and different contact timings. They do not establish a success rate for unseen music. The first row uses Astra. The other rows use predefined high-level gestures with live audio feedback and physical execution.
+
+| Records in A / B order | Seed | Fader | Matched overlap | Median estimated offset |
+| --- | ---: | ---: | ---: | ---: |
+| Enter the Party / EDM Detection Mode | 226 | B −6.251% | 42.45 s | 0.70 ms |
+| Cool Blast / Dances and Dames | 498 | B +3.331% | 5.35 s | 0.97 ms |
+| Surf Inspector / Hotrock | 675 | B −6.220% | 6.50 s | 2.03 ms |
+| Griphop / Carpe Diem | 701 | B −6.339% | 7.95 s | 3.20 ms |
+| Gonna Start v2 / Easy Jam | 129 | B +7.165% | 7.30 s | 4.07 ms |
+| Realizer / Your Call | 402 | B +4.147% | 6.05 s | 2.16 ms |
+| Enter the Party / EDM Detection Mode, return to A | 226 | A +6.668% | 5.15 s | 1.08 ms |
+
+Overlap counts blocks between 5% and 95% B while matched and playing. The table uses the listener's own phase estimate. The reverse trial deliberately crossed to B without matching first to set up the return. Only the return is scored.
+
+For the public take we also integrated the measured fader and wheel at the audio block boundaries using independent constant-tempo reference clocks of 120 and 128 BPM with a common beat origin. The median absolute offset was **1.75 ms**, the 95th percentile **9.31 ms** and the maximum **11.06 ms**. The clocks continue under slip scratches, so this measures underlying pulse alignment, not every audible transient. On the disco pair the corresponding reference median was 6.56 ms. These estimates assume fixed tempo and known beat origins.
+
+In the public take, both controls moved in 19 of 126 bimanual blend steps above thresholds of 0.1 mrad and 0.01 mm. The remaining steps include steady holding. The minimum distance between tool tips was 158 mm. The [benchmark](../experiments/isaac/duet_benchmark.py) checks that every recorded control input matches the pose log. With the source records it also regenerates the stereo samples without running the feedback controller. Decoder differences can affect the byte comparison.
+
+```sh
+uv run pytest -q tests/test_duet.py tests/test_listening.py
+uv run python -m experiments.isaac.duet_benchmark
+uv run python scripts/fetch_records.py --suite
+uv run python -m experiments.isaac.duet_benchmark --records assets/records
+```
+
+The [download manifest](../scripts/fetch_records.py) pins each of the twelve tracks by ISRC and SHA-256. The command checks the artist's downloads before writing local copies under `assets/records`. To try a different pair use `--tracks` and `--seed` with the live client. The public Astra trace and per-trial summaries are included in the repository. For the RTX edit, use the [film commands](listening.md#reproduce-the-checks) with `take=benchmarks/duet`.
+
+All twelve tracks are by [Kevin MacLeod](https://incompetech.com/music/royalty-free/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The released film and WAV use excerpts of [Enter the Party](https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1100240) and [EDM Detection Mode](https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1500026), mixed, repitched and scratched. Keep the credits when redistributing. The MIT license covers project code.

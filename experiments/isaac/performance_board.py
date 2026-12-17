@@ -8,9 +8,11 @@ from taku_live.console_performance import KNOBS, PANEL, PARTS, SLIDE, SLIDERS, k
 from taku_live.joint_policy import rz
 
 
-def position(layout, seed):
+def position(layout, seed, dual=False):
     rng = np.random.default_rng(seed + 9721)
     layout.origin = np.array(PANEL) + rng.uniform([-0.004, -0.004, -0.002], [0.004, 0.004, 0.002])
+    if dual:
+        layout.origin[1] -= PANEL[1]
     layout.axes = rz(rng.uniform(-0.014, 0.014))
     layout.centers = {k: np.asarray(v) for k, v in PARTS.items()}
     layout.initial = dict.fromkeys(PARTS, 0.0)

@@ -53,7 +53,7 @@ li{margin:8px 0;padding-bottom:7px;border-bottom:1px solid var(--line)}
 <div class="deck b"><small id="B">B · Cue</small><b id="bpm1">— BPM</b><span id="song1">Deck B</span></div>
 </div>
 <div id="rail"><div id="knob"></div></div>
-<div class="stats"><span id="mix">0% B</span><span id="pitch">Pitch —</span><span id="bend">Bend —</span></div>
+<div class="stats"><span id="mix">0% B</span><span id="pitch">Pitch —</span><span id="jog">Jog —</span></div>
 </section>
 <aside>
 <label for="goal" class="info a">Direction</label>
@@ -62,7 +62,7 @@ li{margin:8px 0;padding-bottom:7px;border-bottom:1px solid var(--line)}
 <p id="cost"></p>
 <output id="status" role="status" class="a">Ready</output>
 <dl><div><dt>Current move</dt><dd id="active">—</dd></div><div><dt>Estimated phase</dt><dd id="phase">—</dd></div>
-<div><dt>Arm</dt><dd id="skill">Idle</dd></div><div><dt>Model calls</dt><dd id="calls">0</dd></div></dl>
+<div><dt>Hands</dt><dd id="skill">Idle</dd></div><div><dt>Model calls</dt><dd id="calls">0</dd></div></dl>
 <ol id="feed"></ol>
 <a id="save" hidden>Save stereo WAV</a>
 </aside>
@@ -97,12 +97,12 @@ function schedule(p){
    });
  }
  $("time").textContent=new Date(m.t*1000).toISOString().slice(14,19);
- for(const [i,k] of ["A","B"].entries()){$("bpm"+i).textContent=m.bpm[i].toFixed(2)+" BPM";$(k).textContent=k+" · "+(m.playing[i]?"Play":"Cue")}
+ for(const [i,k] of ["A","B"].entries()){$("bpm"+i).textContent=m.bpm[i].toFixed(2)+" BPM";$(k).textContent=k+" · "+(m.playing[i]?"Play":"Cue")+(m.loop?.[i]?" · Loop":"")}
  $("knob").style.left=m.mix+"%";$("mix").textContent=m.mix.toFixed(1)+"% B";
- $("pitch").textContent="Pitch B "+m.pitch.toFixed(2)+"%";$("bend").textContent="Bend "+m.bend.toFixed(2)+"%";
+ $("pitch").textContent="Pitch "+(m.follower||"B")+" "+m.pitch.toFixed(2)+"%";$("jog").textContent=m.jog==null?"Bend "+m.bend.toFixed(2)+"%":"Jog "+(m.follower||"B")+" "+m.jog.toFixed(1)+"°";
  $("phase").textContent=m.playing.every(Boolean)&&m.heard?(m.phase*60000/m.bpm[0]).toFixed(1)+" ms":"—";
- $("calls").textContent=p.calls;$("skill").textContent=p.skill;
- const k=p.active?.control,label=k?({playB:"Play B",matchB:"Match B",jogB:"Scratch B",cross:"Blend",jogA:"Scratch A"}[k]||k)+(p.active.value?" "+p.active.value+(k==="cross"?"% B":k.startsWith("jog")?"×":""):""):"—";
+ $("calls").textContent=p.calls;$("skill").textContent=(p.both?"Both":p.arm||"")+" "+p.skill;
+ const k=p.active?.control,label=k?({playB:"Play B",matchB:"Match B",matchA:"Match A",loopB:"Loop B",jogB:"Scratch B",cross:"Blend",jogA:"Scratch A"}[k]||k)+(p.active.value?" "+p.active.value+(k==="cross"?"% B":k.startsWith("jog")?"×":""):""):"—";
  $("active").textContent=label;
  if(label!==previous&&k){const item=document.createElement("li");item.textContent=$("time").textContent+"   "+label;$("feed").prepend(item)}
  previous=label;

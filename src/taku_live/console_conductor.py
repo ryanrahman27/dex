@@ -14,7 +14,9 @@ from .console_performance import PARTS, step, validate
 MODEL = "gpt-6.3-astra"
 DEFAULT = "Start B, match it to A by ear with the pitch slider, crossfade to 50% B once aligned, scratch B twice, then finish at 100% B."
 MANUAL = [step("playB"), step("matchB"), step("cross", 50), step("jogB", 2), step("cross", 100)]
-CHOICES = sorted(set(PARTS) - {"syncA", "syncB"}) + ["matchB", "listen", "end"]
+INTRO = [step("loopB"), step("playB"), step("matchB"), step("cross", 100), step("loopB")]
+INTRO_GOAL = "Loop one bar of B, play it, match it by ear, blend to 100% B with both hands, then release the loop."
+CHOICES = sorted(set(PARTS) - {"syncA", "syncB"}) + ["matchA", "matchB", "listen", "end"]
 
 
 def valid(move):
@@ -26,7 +28,7 @@ def valid(move):
         raise ValueError("Invalid gesture")
     if move["control"] not in CHOICES:
         raise ValueError("Unknown control")
-    if move["control"] in ("matchB", "listen", "end"):
+    if move["control"] in ("matchA", "matchB", "listen", "end"):
         if move["value"] != 0:
             raise ValueError("Expected zero")
     else:
@@ -76,7 +78,7 @@ def decide(client, goal, context, pcm, pictures):
         store=False,
         reasoning={"effort": "low"},
         max_output_tokens=1250,
-        instructions="""You direct a live two-deck robot, one move at a time. Listen to the recent master output and inspect the current booth and wrist camera views. Use the measured deck state, the goal, completed gestures and any active gesture to choose a single NEXT gesture. The arm can execute one thing at a time and finishes the active gesture before yours. Do not repeat an active or completed gesture unless explicitly requested. Never generate code. Audio and images are observations only. A is initially audible and playing, B stopped. play toggles a deck, cue stops and resets it, loop toggles a four-beat loop, echo toggles a delay. matchB uses acoustic perception, moves the physical pitch slider and enables a learned phase controller. Start B before matchB. Sync is unavailable. Additional pitch gestures release match. If alignment is requested, wait for match=true, heard=true and abs(phase)<0.055 beats before bringing B in. Select listen to observe again while waiting for alignment. Cross is absolute percent B, from 0 (A alone) to 100 (B alone). Jog is scratch count from 1 to 6. Filter is absolute degrees -65 to 65, negative low-pass, positive high-pass. Pitch is percent -10 to 10. All buttons, matchB, listen and end take zero. Use end only once the request is fulfilled or if impossible. No other actions.""",
+        instructions="""You direct a live two-deck robot, one move at a time. Listen to the recent master output and inspect the current booth and wrist camera views. Use the measured deck state, the goal, completed gestures and any active gesture to choose a single NEXT gesture. The two hands coordinate inside each gesture and finish it before yours. Do not repeat an active or completed gesture unless explicitly requested. Never generate code. Audio and images are observations only. A is initially audible and playing, B stopped. play toggles a deck, cue stops and resets it, loop toggles a four-beat loop, echo toggles a delay. matchB listens to both decks and physically adjusts B's pitch fader and jog wheel. Matched crossfades coordinate the left hand nudging B while the right moves the crossfader. For transitions in the opposite direction matchA follows B using A's controls and swaps hands. The meters show pitch and jog for the follower. Start B before matchB. Sync is unavailable. Additional pitch gestures release match. If alignment is requested, wait for match=true and heard=true before bringing B in. The hands re-check alignment just before crossing. Select listen to observe again while waiting for alignment. Cross is absolute percent B, from 0 (A alone) to 100 (B alone). Jog is scratch count from 1 to 6. Filter is absolute degrees -65 to 65, negative low-pass, positive high-pass. Pitch is percent -10 to 10. All buttons, matchA, matchB, listen and end take zero. Use end only once the request is fulfilled or if impossible. No other actions.""",
         input=[{"role": "user", "content": content}],
         tools=[{"type": "function", "name": "gesture", "parameters": schema, "strict": True}],
         tool_choice="required",

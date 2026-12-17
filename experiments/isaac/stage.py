@@ -224,28 +224,29 @@ class Stage:
             transform(mesh, vec(g))
             self.paint(mesh, g.get("material") or "photo_white")
 
-    def robot(self, taku, q):
-        for b, p, r in taku.fixed:
+    def robot(self, taku, q, prefix=""):
+        for b, p, r in [] if prefix else taku.fixed:
             path = "/World/Base/" + b.get("name")
             self.group(path, p, r)
             self.visual(taku, path, b)
         base, rot = taku.base
-        self.body("anchor", base, rot, 10.0, (0.1, 0.1, 0.1))
-        fixed = P.FixedJoint.Define(self.s, "/World/Joints/fixed")
-        fixed.CreateBody1Rel().SetTargets(["/World/anchor"])
+        anchor = prefix + "anchor"
+        self.body(anchor, base, rot, 10.0, (0.1, 0.1, 0.1))
+        fixed = P.FixedJoint.Define(self.s, f"/World/Joints/{prefix}fixed")
+        fixed.CreateBody1Rel().SetTargets(["/World/" + anchor])
         fixed.CreateLocalPos0Attr(xyz(base))
         fixed.CreateLocalRot0Attr(quat(rot))
         for i, (p, r) in enumerate(taku.forward(q)):
             b = taku.links[i]
             inert = b.find("inertial")
-            name = f"link{i}"
+            name = f"{prefix}link{i}"
             path = self.body(
                 name, p, r, inert.get("mass"), vec(inert, "fullinertia")[:3], vec(inert)
             )
             self.visual(taku, path, b)
             angular = i < 7
             offset = taku.offsets[i]
-            parent = f"link{min(i - 1, 6)}" if i else "anchor"
+            parent = f"{prefix}link{min(i - 1, 6)}" if i else anchor
             axis = "XYZ"[np.argmax(taku.axes[i])]
             if angular:
                 k, d, x = 42000, 380, q[i]

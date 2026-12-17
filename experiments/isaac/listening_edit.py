@@ -46,10 +46,30 @@ def overlay(im, row, report, wrist):
     label(97, 63, "TAKU", 29, white, "display")
     label(1548, 60, f"ISAAC SIM 6     /     {ts:05.2f} s", 19, white, "mono", "rs")
     actor = "ASTRA 6.3" if report["source"] == "astra" else "MANUAL"
+    dual = "jog" in tick
+    follower = tick.get("follower", "B")
+    local = (
+        report.get("local_music", False)
+        or "cue_seconds" in report
+        and not report.get("demo_tracks")
+    )
+    if local and actor == "MANUAL":
+        actor = "LOCAL AUDIO"
     if ts < 4:
         label(50, 558, actor + "   +   LEARNED ROBOT SKILLS", 21, teal)
-        label(45, 637, "Mix by ear", 78, white, "display")
-        label(50, 690, "Two records   /   Physical pitch control   /   No Sync button", 23)
+        label(45, 637, "Two hands on the mix" if dual else "Mix by ear", 78, white, "display")
+        label(
+            50,
+            690,
+            "Pitch fader   /   Jog wheel   /   Crossfader"
+            if dual
+            else "Two records   /   Physical pitch control   /   No Sync button",
+            23,
+        )
+    elif ts > report["final"]["t"] - 4 and local:
+        label(50, 555, "PRIVATE SESSION     /     DECK B", 21, teal)
+        label(48, 626, "On the second record", 55, white, "display")
+        label(50, 675, "Two local tracks   /   Original performance audio", 20)
     elif ts > report["final"]["t"] - 4:
         label(50, 525, "MUSIC   /   KEVIN MACLEOD   /   INCOMPETECH.COM", 21, teal)
         label(48, 592, "Enter the Party   +   EDM Detection Mode", 51, white, "display")
@@ -62,21 +82,39 @@ def overlay(im, row, report, wrist):
             key = item["control"]
             title = {
                 "playB": "Start deck B",
+                "loopB": "Release the loop" if row["completed"] else "Loop the intro",
                 "matchB": "Match B by ear",
+                "matchA": "Match A by ear",
                 "cross": f"Blend to {item['value']:g}% B",
                 "jogB": f"Scratch B   \u00d7 {item['value']:g}",
             }.get(key, key)
         elif row["completed"] >= len(report["completed"]):
-            title = "On deck B"
+            title = "On deck B" if tick["mix"] > 50 else "On deck A"
         call = row["calls"]
         stage = "LISTENING" if row["thinking"] else "CONTROLLING"
-        label(50, 550, f"{actor}    /    {stage}    /    {call:02d} CALLS", 19, teal)
+        if row["skill"] == "nudge":
+            title = "Nudge the jog wheel"
+        director = (
+            f"{actor}    /    {stage}    /    {call:02d} CALLS"
+            if call
+            else "MANUAL SEQUENCE    /    LEARNED ROBOT SKILLS"
+        )
+        label(50, 550, director, 19, teal)
         label(48, 619, title, 60, white, "display")
-        label(52, 673, "ARM    " + row["skill"].upper(), 21, amber)
+        detail = (row.get("arm") or "arm").upper() + "    /    " + row["skill"].upper()
+        if row.get("both"):
+            detail = (
+                "LEFT   JOG B      +      RIGHT   "
+                if follower == "B"
+                else "RIGHT   JOG A      +      LEFT   "
+            ) + row["skill"].upper()
+        label(52, 673, detail, 21, amber)
         label(
             1548,
             673,
-            f"PITCH B  {tick['pitch']:+.2f}%     BEND  {tick['bend']:+.2f}%",
+            f"PITCH {follower}  {tick['pitch']:+.2f}%     JOG {follower}  {tick['jog']:+.1f}°"
+            if dual
+            else f"PITCH B  {tick['pitch']:+.2f}%     BEND  {tick['bend']:+.2f}%",
             19,
             white,
             "mono",
@@ -91,7 +129,10 @@ def overlay(im, row, report, wrist):
     for i, (tag, x, col) in enumerate([("A", 74, teal), ("B", 1091, amber)]):
         label(x, 784, tag, 34, col, "display")
         label(x + 48, 782, f"{tick['bpm'][i]:.2f} BPM", 29)
-        label(x + 434, 781, "PLAY" if tick["playing"][i] else "CUE", 18, col, "mono", "rs")
+        state = "PLAY" if tick["playing"][i] else "CUE"
+        if tick.get("loop", [False, False])[i]:
+            state = "LOOP"
+        label(x + 434, 781, state, 18, col, "mono", "rs")
         level = 1 - tick["mix"] / 100 if i == 0 else tick["mix"] / 100
         rect(x, 811, x + 434, 819, "#314549")
         if level > 0:
@@ -144,6 +185,7 @@ def edit(folder, record, out):
     ]
     wrist = None
     idx = 0
+    final_motion = max(i for i, row in enumerate(rows) if row["inputs"])
     with subprocess.Popen(cmd, stdin=subprocess.PIPE) as p:
         for n, row in enumerate(rows):
             idx += len(row["inputs"])
@@ -152,7 +194,11 @@ def edit(folder, record, out):
             if idx == 0:
                 frame = min(89, n)
             if idx == len(shots) - 271:
-                frame = len(shots) - 1 - min(179, 2 * (len(rows) - 1 - n))
+                frame = (
+                    len(shots)
+                    - 1
+                    - round(179 * (len(rows) - 1 - n) / max(1, len(rows) - 1 - final_motion))
+                )
             with Image.open(folder / f"{frame:04d}.jpg") as im:
                 p.stdin.write(overlay(im, row, report, wrist).tobytes())
         p.stdin.close()

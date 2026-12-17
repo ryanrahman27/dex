@@ -2,6 +2,7 @@
 
 import base64
 import gzip
+import html as markup
 import json
 import os
 import queue
@@ -16,7 +17,7 @@ from fastapi.responses import FileResponse, HTMLResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
 from .console_booth import ROOT, arguments, command, protect_session
-from .console_conductor import DEFAULT
+from .console_conductor import DEFAULT, INTRO, INTRO_GOAL
 from .console_radio import HZ, N
 from .console_session import perform
 
@@ -48,9 +49,25 @@ def replay(folder, emit, stop):
     emit({"finished": True, "stage": "Replay ended"})
 
 
-def app_for(cmd=None, sources=None, client=None, limit=10, recording=None, seed=226, original=True):
+def app_for(
+    cmd=None,
+    sources=None,
+    client=None,
+    limit=10,
+    recording=None,
+    seed=226,
+    original=True,
+    intro_cue=None,
+):
     if not cmd and recording is None:
         raise ValueError("Select an Isaac worker or recording")
+    goal = DEFAULT if intro_cue is None else INTRO_GOAL
+    if not cmd and (recording / "report.json").is_file():
+        report = json.loads((recording / "report.json").read_text())
+        if report.get("instruction"):
+            goal = report["instruction"]
+        elif [r["move"] for r in report.get("completed", [])] == INTRO:
+            goal = INTRO_GOAL
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     token = secrets.token_hex(24)
     protect_session(app, token)
@@ -65,9 +82,9 @@ def app_for(cmd=None, sources=None, client=None, limit=10, recording=None, seed=
         return HTMLResponse(
             html.replace("SESSION_TOKEN", token)
             .replace("SESSION_MODE", mode)
-            .replace("SESSION_GOAL", DEFAULT)
             .replace("SESSION_LIMIT", str(limit))
             .replace("SESSION_CREDIT", "true" if original else "false")
+            .replace("SESSION_GOAL", markup.escape(goal))
         )
 
     @app.get("/audio/{name}")
@@ -114,6 +131,10 @@ def app_for(cmd=None, sources=None, client=None, limit=10, recording=None, seed=
                         goal=take.goal,
                         limit=limit,
                         seed=seed,
+                        manual=INTRO if intro_cue is not None else None,
+                        demo_tracks=original,
+                        cue_b=intro_cue,
+                        tail=26 if intro_cue is not None else 4,
                     )
                 else:
                     replay(folder, emit, live)
@@ -169,12 +190,19 @@ def main():
     parser.add_argument("--seed", type=int, default=226)
     parser.add_argument("--replay", type=Path)
     parser.add_argument("--tracks", type=Path, nargs=2)
+    parser.add_argument(
+        "--intro-cue",
+        type=float,
+        help="Loop a bar on deck B at this cue in seconds, then blend and release",
+    )
     args = parser.parse_args()
     cmd = command(args, WORKER)
     if not cmd and not args.replay:
-        args.replay = ROOT / "benchmarks" / "listening"
+        args.replay = ROOT / "benchmarks" / "duet"
     if bool(cmd) == bool(args.replay) or (args.astra and not cmd):
         parser.error("Use --vm HOST, --isaac-python PATH or --replay SESSION_DIR")
+    if not cmd and (args.tracks or args.intro_cue is not None):
+        parser.error("Track and cue options require an Isaac worker")
     sources = client = None
     if cmd:
         from experiments.isaac.performance_sound import decode
@@ -183,6 +211,8 @@ def main():
         if not all(t.is_file() for t in tracks):
             parser.error("Run python scripts/fetch_records.py or pass --tracks A B")
         sources = [decode(p) for p in tracks]
+        if args.intro_cue is not None and not 6 <= args.intro_cue < len(sources[1]) / 48000:
+            parser.error("Choose a time in B with at least six seconds of pre-roll")
     if args.astra:
         from openai import OpenAI
 
@@ -200,7 +230,21 @@ def main():
         )
         del key
     uvicorn.run(
-        app_for(cmd, sources, client, args.limit, args.replay, args.seed, not args.tracks),
+        app_for(
+            cmd,
+            sources,
+            client,
+            args.limit,
+            args.replay,
+            args.seed,
+            not args.tracks
+            and (
+                cmd is not None
+                or args.replay.resolve()
+                in (ROOT / "benchmarks" / "listening", ROOT / "benchmarks" / "duet")
+            ),
+            args.intro_cue,
+        ),
         host="127.0.0.1",
         port=args.port,
         access_log=False,

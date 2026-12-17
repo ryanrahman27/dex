@@ -1,5 +1,7 @@
 # Mix by ear
 
+The [current two-hand controller](duet.md) uses physical pitch and jog movement for all matching. This page documents the earlier single-arm recording, including its electronic trim. The live setup below runs the current controller.
+
 [Watch the performance](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-listening.mp4) · [Stereo recording](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/benchmarks/listening/master.wav) · [Astra decisions](../benchmarks/listening/report.json) · [Benchmark](../benchmarks/listening/benchmark.json)
 
 > Start B, match it to A by ear with the pitch slider, crossfade to 50% B once aligned, scratch B twice, then finish at 100% B.
@@ -14,7 +16,7 @@ Run from a cloned checkout with [uv](https://docs.astral.sh/uv/) installed. Open
 
 ```sh
 uv sync --locked
-uv run python -m taku_live.console_live
+uv run python -m taku_live.console_live --replay benchmarks/listening
 ```
 
 ## Play a new set
@@ -40,7 +42,7 @@ uv run python -m taku_live.console_live --vm my-gpu --astra \
 - A live set runs up to five minutes and 18 gestures. The default limit is ten paid request attempts per set, including at most one connection retry. Set `--limit` between 1 and 20. A small limit may end a performance early. Each attempt can include the prompt, recent mixed audio, camera images, meters and action history. Use music you have permission to process this way. The key, microphone and local filesystem are never inputs to the model. The SSH worker receives tempo estimates and gestures. The local client sends selected clips and images to OpenAI with `store=False`.
 - New sessions save the mixed WAV, camera stream, control inputs and decisions to `runs/radio/<session>`. The GPU saves poses and worker logs to `runs/radio/<job>`. Use `--replay runs/radio/<session>` locally to review a finished set. Local run directories are ignored by Git.
 
-Try “Start B. Match it to A by ear. Blend to 60% B, scratch B once, then take us all the way to B.” The [two-deck control table](performance.md#the-17-controls) lists the physical inputs. This mode disables both Sync buttons. Its `matchB` command follows A with B. It also accepts cue, play, filter, pitch, jog, loop, echo and crossfader gestures. Manual pitch changes release the automatic correction.
+Try “Start B. Match it to A by ear. Blend to 60% B, scratch B once, then take us all the way to B.” The [two-deck control table](performance.md#the-17-controls) lists the physical inputs. This mode disables both Sync buttons. Its `matchB` command follows A with B. It also accepts cue, play, filter, pitch, jog, loop, echo and crossfader gestures. Manual pitch changes cancel the match. The current controller also accepts `matchA` for the opposite direction.
 
 ## How the system listens
 

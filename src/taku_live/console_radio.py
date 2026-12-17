@@ -4,23 +4,25 @@ from collections import deque
 
 import numpy as np
 
-from .console_listen import RATE, cue, listen, pitch, target_pitch
+from .console_listen import RATE, backbeat, cue, listen, target_pitch
 from .console_performance import PADS, PARTS, SLIDE, step, validate
 
 HZ = 20
 N = RATE // HZ
 T = np.arange(N) / N
 SIDES = "AB"
+# One full turn at 33 1/3 rpm. The same shaft drives slip scratches and nudges.
+SECONDS_PER_RADIAN = 1.8 / (2 * np.pi)
 
 
 def wrap(x):
     return (x + 0.5) % 1 - 0.5
 
 
-def monitor(sources, heads):
+def monitor(sources, heads, rates=(1.0, 1.0)):
     # Pre-fader headphone taps. Only music behind the playheads is analyzed.
     observed = []
-    for source, end in zip(sources, heads):
+    for source, end, rate in zip(sources, heads, rates):
         n = min(len(source), 12 * RATE)
         index = int(end) % len(source)
         x = (
@@ -29,20 +31,34 @@ def monitor(sources, heads):
             else np.concatenate((source[index - n :], source[:index]))
         )
         try:
-            observed.append(listen(x))
+            # Audition the preceding phrase at the current physical slider speed.
+            # Convert back to source coordinates for delayed phase observations.
+            if abs(rate - 1) > 1e-6:
+                idx = (len(x) - rate * np.arange(int(len(x) / rate), 0, -1)).astype(int)
+                x = x[idx]
+            bpm, phase, strength = listen(x)
+            observed.append((bpm / rate, phase, strength))
         except ValueError:
             observed.append(None)
     return heads, observed
 
 
 class Deck:
-    def __init__(self, source, playing):
+    def __init__(self, source, playing, cue_seconds=None):
         self.source = source
         self.tempo, self.start, self.phase = cue(source)
+        if cue_seconds is not None:
+            if not 6 <= cue_seconds < len(source) / RATE:
+                raise ValueError("Cue needs six seconds of audible pre-roll")
+            self.start = round(cue_seconds * RATE)
+            bpm, self.phase, _ = listen(source[max(0, self.start - RATE * 12) : self.start])
+            if abs(bpm - self.tempo) > 0.9:
+                raise ValueError("Unclear beat at the requested cue")
         self.head = self.start
         self.playing = playing
         self.speed = 1.0
-        self.trim = 0.0
+        self.nudge = 0.0
+        self.travel = 0.0
         self.loop = None
         self.vinyl = None
         self.echo = False
@@ -65,32 +81,39 @@ class Deck:
             self.head = self.start
             self.phase = self.initial
         elif button == "loop":
-            self.loop = None if self.loop is not None else self.head
+            self.loop = (
+                None if self.loop is not None else (self.head, round(4 * 60 * RATE / self.tempo))
+            )
         elif button == "echo":
             self.echo = not self.echo
 
     def render(self):
         dry = self.head
-        rate = self.speed + self.trim
+        rate = self.speed
+        distance = N * rate + self.nudge * SECONDS_PER_RADIAN * RATE
         if self.playing:
-            self.head += N * rate
-            self.phase = (self.phase + rate * self.tempo / 60 / HZ) % 1
-            if self.loop is not None and self.head >= self.loop + 4 * 60 * RATE / self.tempo:
-                self.head -= 4 * 60 * RATE / self.tempo
+            self.travel += self.nudge
+            self.head += distance
+            self.phase = (self.phase + distance / RATE * self.tempo / 60) % 2
+            if self.loop is not None:
+                start, length = self.loop
+                self.head = start + (self.head - start) % length
+        self.nudge = 0.0
         rotating = abs(self.turn) > 0.003
         if rotating:
             if self.vinyl is None:
                 self.vinyl = dry
             dry = self.vinyl
-            distance = self.turn * 1.8 * RATE / (2 * np.pi)
+            distance = self.turn * SECONDS_PER_RADIAN * RATE
             self.vinyl += distance
             self.reverse += int(distance < 0)
         else:
-            distance = N * rate
             self.vinyl = None
         self.turn = 0.0
         if rotating or self.playing:
             cursor = dry + distance * T
+            if not rotating and self.loop is not None:
+                cursor = start + (cursor - start) % length
             j = np.floor(cursor).astype(np.int64)
             a = (cursor - j)[:, None]
             x = self.gain * (
@@ -121,13 +144,18 @@ class Deck:
 
 
 class Radio:
-    def __init__(self, sources):
-        self.decks = [Deck(s, i == 0) for i, s in enumerate(sources)]
-        for d in self.decks:
+    def __init__(self, sources, cue_b=None):
+        self.decks = [Deck(s, i == 0, cue_b if i else None) for i, s in enumerate(sources)]
+        parity = [backbeat(d.source, d.tempo, d.start, d.phase) for d in self.decks]
+        self.period = 1 if None in parity else 2
+        for d, offset in zip(self.decks, parity):
+            if self.period == 2:
+                d.phase += offset
             d.initial = d.phase
         self.score = dict.fromkeys(PARTS, 0.0) | {"cross": -SLIDE}
         self.held = set()
         self.matched = False
+        self.follower = "B"
         self.last = 0.0
         self.tick = 0
         self.events = []
@@ -144,7 +172,7 @@ class Radio:
 
     def drift(self):
         a, b = self.decks
-        return wrap(b.phase - a.phase)
+        return wrap((b.phase - a.phase) / self.period) * self.period
 
     def correct(self, result):
         heads, predictions = result
@@ -168,7 +196,7 @@ class Radio:
                     valid = False
                     continue
             d.outliers.clear()
-            d.phase = (d.phase + 0.6 * error) % 1
+            d.phase = (d.phase + 0.6 * error) % 2
             d.tempo = 0.92 * d.tempo + 0.08 * reading[0]
             d.corrections += 1
         if valid:
@@ -177,9 +205,13 @@ class Radio:
         return valid
 
     def motion(self, requested):
-        if requested == step("matchB"):
-            a, b = self.decks
-            return step("pitchB", target_pitch(a.tempo * a.speed, b.tempo))
+        if requested in (step("matchA"), step("matchB")):
+            side = requested["control"][-1]
+            master, target = self.decks if side == "B" else self.decks[::-1]
+            goal = target_pitch(master.tempo * master.speed, target.tempo)
+            self.follower = side
+            self.matched = False
+            return step("pitch" + side, goal)
         validate([requested])
         if requested["control"] in ("syncA", "syncB"):
             raise ValueError("No Sync in listening mode")
@@ -187,11 +219,27 @@ class Radio:
 
     def finish(self, requested):
         key = requested["control"]
-        if key in ("matchB", "pitchB", "pitchA"):
-            self.matched = key == "matchB"
-            self.decks[1].trim = 0.0
+        if key in ("matchB", "matchA", "pitchB", "pitchA", "cueA", "cueB", "playA", "playB"):
+            self.matched = key.startswith("match")
 
-    def apply(self, score):
+    def advice(self, control):
+        """Return a relative hand goal. Never write speed, position or audio here."""
+        a, b = self.decks if self.follower == "B" else self.decks[::-1]
+        if not (a.playing and b.playing and self.fresh and self.tick - self.evidence < 3 * HZ):
+            return None
+        if control == "verify":
+            return float(
+                abs(self.drift()) <= 0.055 and abs(a.tempo * a.speed - b.tempo * b.speed) < 0.7
+            )
+        if control == "pitch":
+            error = 100 * (a.tempo * a.speed / b.tempo - b.speed)
+            return float(np.clip(error, -0.9, 0.9))
+        if control != "jog":
+            raise ValueError("Unknown feedback axis")
+        error = self.drift() if self.follower == "B" else -self.drift()
+        return float(np.clip(-error * 60 / b.tempo / SECONDS_PER_RADIAN, -0.86, 0.86))
+
+    def apply(self, score, nudge=False):
         if set(score) != set(PARTS) or not all(
             isinstance(v, (float, int)) and abs(v) < 100 for v in score.values()
         ):
@@ -210,25 +258,15 @@ class Radio:
             d.speed = 1 + 0.1 * float(np.clip(score["pitch" + side] / SLIDE, -1, 1))
             d.filter = np.degrees(score["filter" + side])
             angle = score["jog" + side] - self.score["jog" + side]
-            d.turn += float(np.arctan2(np.sin(angle), np.cos(angle)))
+            delta = float(np.arctan2(np.sin(angle), np.cos(angle)))
+            if nudge and side == self.follower:
+                d.nudge += delta
+            else:
+                d.turn += delta
         self.score = score
 
     def render(self):
         a, b = self.decks
-        if self.tick % 5 == 0:
-            if (
-                self.matched
-                and a.playing
-                and b.playing
-                and self.fresh
-                and self.tick - self.evidence < 3 * HZ
-            ):
-                # No jumps, quantization or beat-grid lock. The learned policy
-                # bends B temporarily, leaving the physical slider as the base.
-                delta = pitch(b.tempo * b.speed / (a.tempo * a.speed) - 1, self.drift())
-                b.trim = float(np.clip(delta, -0.06, 0.06))
-            else:
-                b.trim = 0.0
         cross = float(np.clip(0.5 + 0.5 * self.score["cross"] / SLIDE, 0, 1))
         theta = (self.last + T * (cross - self.last))[:, None] * (np.pi * 0.5)
         self.last = cross
@@ -237,13 +275,17 @@ class Radio:
         return (np.tanh(x * 1.4) * 30700).astype("<i2")
 
     def status(self):
+        deck = self.decks[SIDES.index(self.follower)]
         return {
+            "follower": self.follower,
+            "beat_period": self.period,
             "t": self.tick / HZ,
-            "bpm": [round(d.tempo * (d.speed + d.trim), 2) for d in self.decks],
+            "bpm": [round(d.tempo * d.speed, 2) for d in self.decks],
             "phase": round(self.drift(), 4),
             "playing": [d.playing for d in self.decks],
-            "pitch": round((self.decks[1].speed - 1) * 100, 3),
-            "bend": round(self.decks[1].trim * 100, 3),
+            "loop": [d.loop is not None for d in self.decks],
+            "pitch": round((deck.speed - 1) * 100, 3),
+            "jog": round(float(np.degrees(deck.travel)), 3),
             "match": self.matched,
             "heard": self.tick - self.evidence < 3 * HZ and self.fresh,
             "mix": round(self.last * 100, 1),

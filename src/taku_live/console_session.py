@@ -64,7 +64,20 @@ def remote(cmd, config):
 
 
 def perform(
-    cmd, sources, folder, emit, stop, *, client=None, goal="", manual=None, limit=10, seed=226
+    cmd,
+    sources,
+    folder,
+    emit,
+    stop,
+    *,
+    client=None,
+    goal="",
+    manual=None,
+    limit=10,
+    seed=226,
+    demo_tracks=False,
+    cue_b=None,
+    tail=4,
 ):
     folder.mkdir(parents=True, exist_ok=True)
     if client is None:
@@ -78,13 +91,19 @@ def perform(
         raise ValueError("Invalid live request")
     started = time.monotonic()
     emit({"stage": "Listening to the cue channels"})
-    mixer = Radio(sources)
+    if not 0 <= tail <= 45:
+        raise ValueError("Choose up to 45 seconds of outro")
+    mixer = Radio(sources, cue_b=cue_b)
     config = {"seed": seed, "bpm": mixer.bpm}
     report = {
         **config,
         "instruction": goal,
+        "cue_seconds": [d.start / RATE for d in mixer.decks],
+        "demo_tracks": demo_tracks,
+        "loops": [],
         "decisions": [],
         "completed": [],
+        "feedback": [],
         "source": "astra" if client else "manual",
     }
 
@@ -116,6 +135,8 @@ def perform(
         views = {"scene": msg["scene"]}
         latest = views.copy()
         skill = "ready"
+        arm = None
+        both = False
         active = planned = pending = hearing = None
         past = []
         blocked = False
@@ -145,14 +166,33 @@ def perform(
                 while not inbox.empty():
                     msg = inbox.get_nowait()
                     if any(k in msg for k in ("eof", "error", "closed")):
-                        raise RuntimeError("Isaac disconnected")
+                        report["failure"] = msg.get("error", "Isaac disconnected")
+                        return finish("Isaac interrupted the session")
                     if "score" in msg:
                         skill = msg["skill"]
-                        mixer.apply(msg["score"])
+                        arm, both = msg["arm"], msg["both"]
+                        events = len(mixer.events)
+                        mixer.apply(msg["score"], msg["nudge"])
+                        for tick, key in mixer.events[events:]:
+                            if key.startswith("loop"):
+                                loop = mixer.decks[int(key.endswith("B"))].loop
+                                report["loops"].append({"tick": tick, "key": key, "samples": loop})
                         frame_events.append(msg["score"])
                         for k in ("scene", "wrist"):
                             if k in msg:
                                 latest[k] = views[k] = msg[k]
+                    elif "adjust" in msg:
+                        control = msg["adjust"]
+                        value = mixer.advice(control)
+                        report["feedback"].append(
+                            {
+                                "axis": control,
+                                "delta": value,
+                                "meters": mixer.status(),
+                                "both": both,
+                            }
+                        )
+                        send(value if value is not None else 0.0)
                     elif "done" in msg:
                         if not msg["passed"]:
                             report["miss"] = msg["done"]
@@ -163,13 +203,16 @@ def perform(
                             {"move": active, "reading": msg["done"], "t": mixer.tick / HZ}
                         )
                         active = None
+                        arm, both = None, False
                         save()
                         skill = "ready"
                 if hearing and hearing.done():
                     mixer.correct(hearing.result())
                     hearing = None
                 if mixer.tick % HZ == 0 and hearing is None:
-                    hearing = pool.submit(monitor, sources, mixer.heads)
+                    hearing = pool.submit(
+                        monitor, sources, mixer.heads, tuple(d.speed for d in mixer.decks)
+                    )
                 if pending is not None and pending.done():
                     decision = report["decisions"][-1]
                     try:
@@ -227,19 +270,14 @@ def perform(
                     if active is None and planned:
                         key = planned["control"]
                         if key == "end":
-                            done_at = mixer.tick + 4 * HZ
+                            done_at = mixer.tick + round(tail * HZ)
                             planned = None
                         elif len(past) >= 18:
                             return finish("Gesture limit")
                         elif (
                             key == "cross"
                             and mixer.matched
-                            and planned["value"] > 0
-                            and (
-                                not mixer.fresh
-                                or mixer.tick - mixer.evidence > HZ * 3
-                                or abs(mixer.drift()) > 0.055
-                            )
+                            and (not mixer.fresh or mixer.tick - mixer.evidence > HZ * 3)
                         ):
                             skill = "listening"
                             if mixer.tick / HZ - report["completed"][-1]["t"] > 15:
@@ -248,7 +286,12 @@ def perform(
                             active = planned
                             planned = None
                             action = mixer.motion(active)
-                            send(action)
+                            mode = "solo"
+                            if key in ("matchA", "matchB"):
+                                mode = "match"
+                            elif key == "cross" and mixer.matched:
+                                mode = "ride"
+                            send({**action, "mode": mode, "follower": mixer.follower})
                             skill = "approach"
                 pcm = mixer.render().tobytes()
                 audio.writeframesraw(pcm)
@@ -262,6 +305,8 @@ def perform(
                     "api_errors": sum("error" in x for x in report["decisions"]),
                     "completed": len(past),
                     "stage": "On air",
+                    "arm": arm,
+                    "both": both,
                     **latest,
                 }
                 log.write(

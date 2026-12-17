@@ -124,6 +124,35 @@ def cue(samples):
     return float(np.median([r[0] for r in good])), best[3], best[1]
 
 
+def backbeat(samples, tempo, end, phase):
+    """Classify the most recent pulse by alternating spectral balance in the pre-roll.
+
+    Return 0 for the bass-heavy pulse, 1 for the brighter pulse, or abstain.
+    This establishes two-beat parity, not the downbeat of a whole bar.
+    """
+    contrast = [[], []]
+    for beat in range(-23, 1):
+        center = round(end + (beat - phase) * 60 * RATE / tempo)
+        if center < 1200 or center + 4800 > end:
+            continue
+        window = samples[center - 1200 : center + 4800]
+        mono = window.mean(1) if window.ndim == 2 else window
+        spectrum = np.abs(np.fft.rfft(mono))
+        bass = np.linalg.norm(spectrum[3:16])
+        if bass > 0.1:
+            contrast[beat % 2].append(np.log((1e-6 + np.linalg.norm(spectrum[19:1000])) / bass))
+    if min(map(len, contrast)) < 4:
+        return None
+    a, b = map(np.median, contrast)
+    if abs(a - b) < 0.48:
+        return None
+    # Require consistent evidence across bars before treating two beats differently.
+    lower, higher = contrast if a < b else contrast[::-1]
+    if np.percentile(lower, 75) >= np.percentile(higher, 25):
+        return None
+    return int(a > b)
+
+
 def target_pitch(master, incoming):
     """Settle the trained controller at zero phase discrepancy for a physical pitch request."""
     rate = 1.0

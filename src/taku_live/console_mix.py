@@ -13,13 +13,14 @@ def assess(ep):
         key = move["control"]
         k = kind(key)
         target = move["value"]
-        frames = [f for f in ep["frames"] if f["segment"] == n]
+        frames = [f for f in ep["frames"] if f["segment"] == n and f.get("task", key) == key]
         finished = bool(
             frames and frames[-1]["skill"] in ("retract", "wait") and frames[-1]["gap"] > 0.030
         )
         values = np.array([f["score"].get(key, 0) for f in frames] or [0.0])
         if k != "wait" and finished:
-            p, r = frames[-1]["poses"]["link6"]
+            wrist_key = "left_link6" if frames[-1].get("arm") == "left" else "link6"
+            p, r = frames[-1]["poses"][wrist_key]
             wrist = np.asarray(p) + np.asarray(r) @ [-0.02852, 0.0, -0.247527]
             finished = wrist[2] > 0.748
         if k in PADS:

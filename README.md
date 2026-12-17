@@ -2,7 +2,19 @@
 
 **Give an agent a robot with reusable skills. Mix two records, tune an instrument, connect a cable, assemble a console or sort moving trays.**
 
-## Mix by ear | Astra 6.3, audio feedback and a learned scratch
+## Two hands on the mix | Astra 6.3 and Isaac Sim 6
+
+> Start B, match it to A by ear with the pitch slider, crossfade to 50% B once aligned, scratch B twice, then finish at 100% B.
+
+[![Taku operating the jog wheel and the crossfader together](docs/media/taku-duet.jpg)](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-duet.mp4)
+
+[Watch with sound](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-duet.mp4) · [Use your music](docs/duet.md) · [Astra decisions](benchmarks/duet/report.json) · [Six record pairs](benchmarks/duet/trials.json)
+
+Astra directed a 108-second set from audio clips and live camera views. The left hand adjusted the pitch fader and nudged the incoming jog wheel. The right moved the crossfader. Playback follows measured controls with both Sync buttons disabled. Replaying those inputs reproduced the stereo samples exactly. The [benchmark](docs/duet.md#results) covers simultaneous motion, timing and two failures that changed the controller.
+
+Run `uv run python -m taku_live.console_live` and open [the replay monitor](http://127.0.0.1:8794). The soundtrack uses “Enter the Party” and “EDM Detection Mode” by [Kevin MacLeod](https://incompetech.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The excerpts were repitched, scratched and mixed.
+
+## Earlier single-arm set | Astra 6.3, audio feedback and a learned scratch
 
 > Start B, match it to A by ear with the pitch slider, crossfade to 50% B once aligned, scratch B twice, then finish at 100% B.
 
@@ -12,7 +24,7 @@
 
 Astra received rolling audio clips, live cameras and meter readings. It asked for two more listens while Taku adjusted the tempo. A trained wrist policy reversed the platter twice. The arm completed all five gestures in Isaac Sim 6. The mixer streamed 48 kHz stereo throughout. The film re-renders the recorded poses on the audio clock.
 
-Run `uv run python -m taku_live.console_live` from the repository and open [the replay monitor](http://127.0.0.1:8794). For a new performance, see [live setup and limitations](docs/listening.md#play-a-new-set).
+Run `uv run python -m taku_live.console_live --replay benchmarks/listening` from the repository and open [the replay monitor](http://127.0.0.1:8794). For a new performance, see [live setup and limitations](docs/listening.md#play-a-new-set).
 
 “Enter the Party” and “EDM Detection Mode” by [Kevin MacLeod](https://incompetech.com/) are used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The excerpts were repitched, scratched and mixed.
 

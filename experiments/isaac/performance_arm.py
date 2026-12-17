@@ -73,6 +73,13 @@ class DeckArm(RGBController):
             for _ in range(round(value * 30 * 60 / self.bpm)):
                 self.send(np.zeros(7), OPEN, "wait")
             return
+        self.acquire(self.part)
+        self.actuate(action, value)
+        self.release()
+
+    def acquire(self, part):
+        self.part = part
+        action = kind(part)
         self.task = {"jog": "dial", "filter": "dial", "cross": "level", "pitch": "level"}.get(
             action, "key"
         )
@@ -83,7 +90,7 @@ class DeckArm(RGBController):
         self.axes = np.eye(3)
         x, y = PARTS[self.part]
         # A coarse, fixed address on the faceplate. No simulator poses or score access.
-        self.goal_point = np.array(PANEL) + [
+        self.goal_point = np.array(getattr(self, "panel", PANEL)) + [
             x,
             y + self.offsets.get(self.part, 0),
             0.05 if self.task == "key" else 0.025,
@@ -93,6 +100,8 @@ class DeckArm(RGBController):
         self.reach()
         print("LOCK", self.part, self.updates, self.arm.pose(self.q)[0].round(4))
         self.grip()
+
+    def actuate(self, action, value):
         if action == "jog":
             self.scratch(int(value))
         elif action == "filter":
@@ -107,6 +116,8 @@ class DeckArm(RGBController):
         else:
             self.translate(2, -0.021, "press")
             self.translate(2, 0.021, "lift")
+
+    def release(self):
         self.grip(release=True)
         self.goal_point += np.array([0.0, 0.0, 0.009])
         self.reach(retreat=True)
