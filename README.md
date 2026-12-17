@@ -2,7 +2,17 @@
 
 **Give an agent a robot with reusable skills. Tune an instrument, connect a cable, assemble a console or sort moving trays.**
 
-## Signal chain · Isaac Sim 6
+## Signal chain | RGB control in Isaac Sim 6
+
+A Taku arm seats a guided plug, sets the fader, turns the dial and presses record. Watch the wrist images and seven joint commands beside the RTX footage. The released take uses a local plan. The [Astra adapter](docs/rgb.md#give-astra-a-request) can select the sequence and targets from language and an optional photograph.
+
+[![Taku operating the four controls with RGB feedback](docs/media/taku-rgb.jpg)](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-rgb.mp4)
+
+[Watch in 1080p](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-rgb.mp4) | [Run and retrain](docs/rgb.md) | [Measured results](benchmarks/rgb) | [Checkpoints](src/taku_live/checkpoints/rgb)
+
+The video shows the original RGB controller. After tuning, the adaptive controller with recovery completed **6/6 new trials** across three console designs. [See the camera images and failure analysis](docs/rgb.md#how-well-did-it-transfer).
+
+## Earlier depth baseline | Isaac Sim 6
 
 Watch a Dyna Taku use camera depth and joint feedback to seat a guided plug, move a fader, turn a dial and press record in one continuous PhysX run. The film uses RTX path tracing. The [Isaac guide](docs/isaac.md) explains the learned controllers, the calibrated vision system and the parts of the sequence specified by hand.
 

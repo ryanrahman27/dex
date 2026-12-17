@@ -9,7 +9,9 @@ def options():
     parser = argparse.ArgumentParser()
     parser.add_argument("--seed", type=int, default=36)
     parser.add_argument(
-        "--style", choices=("studio", "night", "field", "prototype"), default="studio"
+        "--style",
+        choices=("studio", "night", "field", "prototype", "loft", "gallery"),
+        default="studio",
     )
     parser.add_argument("--out", type=Path, default=Path("runs/isaac"))
     parser.add_argument("--angle", type=float, default=22.0)
@@ -22,8 +24,32 @@ def options():
         default=["patch", "level", "dial", "key"],
     )
     parser.add_argument("--plan", type=Path)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--rgb", action="store_true", default=True, help="Learned RGB policy (default)"
+    )
+    mode.add_argument(
+        "--depth", dest="rgb", action="store_false", help="Reproduce the earlier depth baseline"
+    )
+    parser.add_argument("--weights", type=Path)
+    parser.add_argument(
+        "--recover-obstruction",
+        action="store_true",
+        help="Allow one lift and reacquisition after early finger contact",
+    )
+    parser.add_argument(
+        "--profile",
+        choices=("film", "guarded", "adaptive"),
+        default="adaptive",
+        help="RGB stopping rules and withdrawal margin",
+    )
+    parser.add_argument(
+        "--receipt", type=Path, help="Attach a matching planner record for the film"
+    )
     args = parser.parse_args()
-    from taku_live.console_plan import validate
+    if not args.rgb and args.recover_obstruction:
+        parser.error("Obstruction recovery requires the RGB controller")
+    from taku_live.console_plan import validate, validate_receipt
 
     plan = validate(
         json.loads(args.plan.read_text())
@@ -31,6 +57,12 @@ def options():
         else {"tasks": args.tasks, "level": args.level, "angle": args.angle}
     )
     args.tasks, args.level, args.angle = plan["tasks"], plan["level"], plan["angle"]
+    args.planner = None
+    if args.receipt:
+        if not args.plan:
+            parser.error("Pass a plan with its receipt")
+        args.planner = json.loads(args.receipt.read_text())
+        validate_receipt(args.planner, plan)
     return args
 
 
@@ -62,47 +94,65 @@ def execute(app, args):
     import omni.physx
     from desk import desk
     from PIL import Image
-    from sensor import Camera
     from set_design import studio
     from stage import Stage, pose
     from taku import OPEN, Taku
 
     from taku_live.console_scene import Layout
     from taku_live.console_score import grade
-    from taku_live.console_vision import measure_handle
     from taku_live.joint_policy import Actor
 
     args.out.mkdir(parents=True, exist_ok=True)
     arm = Taku()
     brain = Actor()
     layout = Layout(args.seed, args.style)
+    if args.rgb:
+        from taku_live.console_scene import domain
+
+        domain(layout, args.seed)
+    elif args.style in ("loft", "gallery"):
+        raise ValueError("These scenes require --rgb")
     q = arm.reset(args.seed, brain.starts, layout.origin)
     stage = Stage(layout)
     stage.robot(arm, q)
     desk(stage)
     studio(stage)
     stage.lights()
-    cam = Camera(app, stage, 512, 512)
-    cam.look(layout.lenses[0])
-    for _ in range(18):
-        app.update()
-    print("SCENE", args.seed, layout.initial, "start", arm.pose(q)[0])
-    for i, lens in enumerate(layout.lenses):
-        rgb, depth = cam.read(lens)
-        Image.fromarray(rgb).save(args.out / f"view{i}.jpg", quality=95)
-        for k in layout.initial:
-            try:
-                f, n = measure_handle(depth, lens, layout.origin, layout.axes, k)
-                print(
-                    "VIEW",
-                    i,
-                    k,
-                    ((f.top - layout.origin) @ layout.axes * 1000).round(2),
-                    round(f.radius * 1000, 2),
-                    n,
-                )
-            except ValueError as e:
-                print("VIEW", i, k, str(e))
+    if args.rgb:
+        from rgb_rig import Rig, decorate
+
+        decorate(stage, args.seed)
+        rig = Rig(app, stage, arm, args.seed, args.out)
+        for _ in range(16):
+            app.update()
+        survey = rig("survey", q)
+        Image.fromarray(survey).save(args.out / "survey.jpg", quality=96)
+    else:
+        from sensor import Camera
+
+        from taku_live.console_vision import measure_handle
+
+        cam = Camera(app, stage, 512, 512)
+        cam.look(layout.lenses[0])
+        for _ in range(18):
+            app.update()
+        print("SCENE", args.seed, layout.initial, "start", arm.pose(q)[0])
+        for i, lens in enumerate(layout.lenses):
+            rgb, depth = cam.read(lens)
+            Image.fromarray(rgb).save(args.out / f"view{i}.jpg", quality=95)
+            for k in layout.initial:
+                try:
+                    f, n = measure_handle(depth, lens, layout.origin, layout.axes, k)
+                    print(
+                        "VIEW",
+                        i,
+                        k,
+                        ((f.top - layout.origin) @ layout.axes * 1000).round(2),
+                        round(f.radius * 1000, 2),
+                        n,
+                    )
+                except ValueError as e:
+                    print("VIEW", i, k, str(e))
     if args.preview:
         return
     from pxr import UsdUtils
@@ -151,10 +201,12 @@ def execute(app, args):
         record.append(
             {
                 "task": task,
+                "rgb": rig.index if args.rgb else None,
                 "skill": skill,
                 "score": score,
                 "gap": aperture,
                 "q": enc.tolist(),
+                "command": goal.tolist(),
                 "poses": {k: [p.tolist(), r.tolist()] for k, (p, r) in data.items()},
             }
         )
@@ -182,13 +234,33 @@ def execute(app, args):
         return enc, aperture
 
     try:
-        from control import Controller
-
         enc, gap = step(q, OPEN, args.tasks[0], "locate")
         print("RESET ERROR", enc - q)
-        policy = Controller(
-            arm, brain, layout.origin, layout.axes, layout.lenses, cam, step, enc, gap, args
-        )
+        if args.rgb:
+            from rgb_control import RGBController
+            from rgb_net import ROOT, Vision
+
+            vision = Vision(args.weights or ROOT, ensemble=args.profile == "adaptive")
+            policy = RGBController(
+                arm,
+                brain,
+                vision,
+                rig,
+                step,
+                enc,
+                gap,
+                args.angle,
+                args.level,
+                args.profile,
+            )
+            policy.can_retry = args.recover_obstruction
+            policy.fuse_rail = args.recover_obstruction
+        else:
+            from control import Controller
+
+            policy = Controller(
+                arm, brain, layout.origin, layout.axes, layout.lenses, cam, step, enc, gap, args
+            )
         for task in args.tasks:
             policy.perform(task)
     finally:
@@ -199,6 +271,10 @@ def execute(app, args):
                 "angle": args.angle,
                 "level": args.level,
                 "tasks": args.tasks,
+                "rgb": args.rgb,
+                "profile": args.profile if args.rgb else "depth",
+                "recover_obstruction": args.rgb and args.recover_obstruction,
+                "planner": args.planner,
                 "frames": record,
                 "initial": layout.initial,
             }

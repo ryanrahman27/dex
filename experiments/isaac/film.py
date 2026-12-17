@@ -52,12 +52,20 @@ def render(app, args):
     if not args.scout and not grade(episode)["passed"]:
         raise ValueError("Cannot export an incomplete run as a successful episode")
     layout = Layout(episode["seed"], episode["style"])
+    if episode.get("rgb"):
+        from taku_live.console_scene import domain
+
+        domain(layout, episode["seed"])
     stage = Stage(layout)
     arm = Taku()
     stage.robot(arm, np.array(frames[0]["q"]))
     desk(stage)
     studio(stage)
     stage.lights()
+    if episode.get("rgb"):
+        from rgb_rig import decorate
+
+        decorate(stage, episode["seed"])
     camera = Camera(app, stage, args.width, args.width * 9 // 16, depth=False)
     camera.look(shot(layout, "wide", 0))
     for _ in range(24):
@@ -88,8 +96,9 @@ def render(app, args):
             ]
             scenes.append((task, 0.5, indices[len(indices) // 2] if indices else 0))
     else:
+        intro = 84 if episode.get("rgb") else 40
         scenes = (
-            [("wide", i / 60, 0) for i in range(-40, 0)]
+            [("wide", i / (1.5 * intro), 0) for i in range(-intro, 0)]
             + scenes
             + [("desk", i / 45, len(frames) - 1) for i in range(45)]
         )

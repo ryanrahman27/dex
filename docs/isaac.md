@@ -1,5 +1,7 @@
 # Signal chain · Taku in Isaac Sim 6
 
+For the current RGB controller, see [RGB skill policies](rgb.md). This page documents the earlier depth baseline. Use `--depth` to run it.
+
 A single right arm seats a guided plug, moves a fader, turns a dial and depresses a spring key. Each operation begins with a fresh camera survey. The four controls share one scene and keep their state between skills.
 
 [Watch the film](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-isaac.mp4) · [Download all 380 samples](../benchmarks/isaac/episode.json.gz) · [Inspect the score](../benchmarks/isaac/score.json)
@@ -34,7 +36,7 @@ export PYTHONPATH="$PWD/src"
 export OPENBLAS_NUM_THREADS=1
 python scripts/fetch_assets.py
 python experiments/isaac/fetch_studio.py
-python experiments/isaac/run.py --seed 36 --angle 22 --level 78
+python experiments/isaac/run.py --depth --seed 36 --angle 22 --level 78
 cat runs/isaac/score.json
 ```
 
@@ -48,7 +50,7 @@ The default example specifies the task order and numerical targets directly. For
 uv run python -m taku_live.console_plan "Connect the plug, set level to 78 percent, turn the dial to +22 degrees and press record." --out runs/take.json
 ```
 
-Copy only the resulting JSON to the machine running Isaac and use `python experiments/isaac/run.py --plan runs/take.json` in the Isaac environment. This adapter makes one high-level planning request. The local controller makes the subsequent feedback decisions. A live API call is optional.
+Copy only the resulting JSON to the machine running Isaac and use `python experiments/isaac/run.py --depth --plan runs/take.json` in the Isaac environment. This adapter makes one high-level planning request. The local controller makes the subsequent feedback decisions. A live API call is optional.
 
 ## What the controller can see
 

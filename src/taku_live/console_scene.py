@@ -1,4 +1,4 @@
-"""Calibrated control layout, in metres. Moving axes are local to the panel."""
+"""Simulator and evaluator layout in metres. Moving axes are local to the panel."""
 
 import numpy as np
 
@@ -17,6 +17,8 @@ FINISHES = {
     "night": (0.0205, 0.019, 0.016, "steel", "coral"),
     "field": (0.025, 0.013, 0.024, "ivory", "navy"),
     "prototype": (0.018, 0.020, 0.014, "coral", "steel"),
+    "loft": (0.023, 0.017, 0.019, "ivory", "steel"),
+    "gallery": (0.019, 0.014, 0.022, "steel", "ivory"),
 }
 
 
@@ -50,3 +52,16 @@ class Layout:
             rot = np.column_stack([x, np.cross(z, x), z]) @ rz(rng.uniform(-0.085, 0.085))
             tan = rng.uniform(0.223, 0.243) / np.linalg.norm(pos - focus)
             self.lenses.append(Lens(pos, rot, tan))
+
+
+def domain(layout, seed):
+    rng = np.random.default_rng(seed + 7242)
+    layout.origin = np.array([0.26, -0.202, 0.683]) + rng.uniform(
+        [-0.018, -0.018, -0.006], [0.018, 0.018, 0.008]
+    )
+    layout.axes = frame(np.r_[rng.uniform(-0.045, 0.045, 2), 1]) @ rz(rng.uniform(-0.077, 0.077))
+    layout.centers["patch"] += rng.uniform(-0.003, 0.003, 2)
+    layout.centers["level"] += rng.uniform(-0.003, 0.003, 2)
+    layout.drag = rng.uniform(1.1, 3.8)
+    layout.mass = rng.uniform(0.042, 0.1)
+    layout.friction = rng.uniform(0.64, 1.38)

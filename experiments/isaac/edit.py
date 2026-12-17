@@ -5,7 +5,9 @@ import json
 import subprocess
 import wave
 from functools import lru_cache
+from io import BytesIO
 from pathlib import Path
+from zipfile import ZipFile
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -104,7 +106,32 @@ def font(size, face):
     return ImageFont.truetype(str(path), size)
 
 
-def titles(im, i, frame, episode, total):
+@lru_cache(maxsize=4)
+def observation(source, name):
+    file = source / "rgb" / name
+    if file.exists():
+        return file.read_bytes()
+    with ZipFile(source / "observations.zip") as archive:
+        return archive.read("rgb/" + name)
+
+
+def planner_name(episode):
+    receipt = episode.get("planner")
+    if not receipt:
+        return "LOCAL PLAN    /    ASTRA OFFLINE"
+    model = receipt["model"]
+    return "ASTRA 6.3" if model.startswith("gpt-6.3-astra") else model.upper()
+
+
+def operation(task, episode):
+    if task == "level":
+        return f"Level {episode['level']:g}%"
+    if task == "dial":
+        return f"Dial {episode['angle']:+g}°"
+    return TITLE[task]
+
+
+def titles(im, i, frame, episode, total, source=None, prev=None):
     w, h = im.size
     scale = w / 1920
 
@@ -136,7 +163,51 @@ def titles(im, i, frame, episode, total):
     rect((104, 66, 114, 85), amber)
     label((135, 84), "TAKU", 32, "display")
     label((1848, 83), "ISAAC SIM 6    /    RTX", 22, anchor="rs")
-    if i < 40:
+    if episode.get("rgb"):
+        ice = (140, 228, 218)
+        plan = planner_name(episode)
+        if i < 84:
+            label((72, 803), plan, 24, color=amber)
+            label((67, 899), "RGB skill policies", 80, "display")
+            caption = "    /    ".join(operation(t, episode) for t in episode["tasks"])
+            label((72, 978), caption, 37, "light")
+        elif i >= total - 45:
+            label((72, 882), "ONE CONTINUOUS TAKE    /    PHYSX", 23, color=amber)
+            label((68, 983), "Take complete", 76, "display")
+            label(
+                (1848, 975),
+                f"{len(episode['tasks']):02d}    /    {len(episode['tasks']):02d}",
+                39,
+                anchor="rs",
+            )
+        else:
+            label((72, 805), plan, 21, color=amber)
+            label((69, 885), f"{idx + 1:02d}   {operation(task, episode)}", 59, "display")
+            label((72, 969), "LOW-LEVEL POLICY", 22, color=ice)
+            label((336, 971), frame["skill"].upper(), 32)
+            label((1848, 974), value(frame, episode), 40, anchor="rs")
+            label((1848, 913), "PHYSX MEASUREMENT", 19, anchor="rs")
+            # The last image received by the policy persists between camera reads.
+            bg = Image.new("RGB", (u(252), u(389)), (7, 14, 19))
+            box = (u(1596), u(136))
+            im.paste(bg, box, Image.new("L", bg.size, 219))
+            obs = frame["rgb"]
+            if not obs or Path(obs).name != obs or not obs.endswith(".jpg"):
+                raise ValueError("Missing RGB frame")
+            with Image.open(BytesIO(observation(source, obs))) as crop:
+                im.paste(crop.resize((u(216), u(216))), (u(1614), u(155)))
+            label((1614, 404), "WRIST RGB" if "hand" in obs else "SURVEY RGB", 20, color=ice)
+            label((1830, 404), obs[:4], 17, anchor="rs")
+            label((1614, 445), "JOINT COMMANDS", 18)
+            change = np.asarray(frame["command"]) - np.asarray((prev or frame)["q"])
+            for j, dq in enumerate(change):
+                x = 1615 + j * 31
+                bar = 26 * np.clip(dq / 0.10, -1, 1)
+                rect((x, 483, x + 24, 484), (130, 142, 144))
+                rect(
+                    (x, min(483, 483 - bar), x + 24, max(484, 483 - bar)), ice if dq >= 0 else amber
+                )
+    elif i < 40:
         label((70, 884), "01   /   MANIPULATION STUDIES", 23, color=amber)
         label((65, 992), "Signal chain", 92, "display")
     elif i >= total - 45:
@@ -152,6 +223,49 @@ def titles(im, i, frame, episode, total):
     return im
 
 
+def architecture(im, episode):
+    """End slate identifies the available planner and the source of this take."""
+    w, _h = im.size
+
+    def u(x):
+        return round(x * w / 1920)
+
+    im = Image.blend(im, Image.new("RGB", im.size, (5, 14, 19)), 0.79)
+    d = ImageDraw.Draw(im)
+    white = (251, 247, 235)
+    amber = (255, 160, 85)
+    ice = (140, 228, 218)
+
+    def at(x, y, s, n, c=white, face="mono"):
+        d.text((u(x), u(y)), s, font=font(u(n), face), fill=c, anchor="ls")
+
+    plan = planner_name(episode)
+    live = episode.get("planner") is not None
+    at(92, 120, "TAKU    /    ISAAC SIM 6", 30)
+    at(88, 292, "From plan to motion", 84, white, "display")
+    columns = [
+        (
+            92,
+            "01     PLANNING" if live else "01     OPTIONAL PLANNER",
+            plan if live else "Astra 6.3",
+            "Order and targets",
+        ),
+        (722, "02     LOW-LEVEL CONTROL", "RGB skills", "Wrist and survey RGB"),
+        (1370, "03     ACTUATION", "Taku arm", "7 joints and gripper"),
+    ]
+    for x, caption, title, detail in columns:
+        at(x, 489, caption, 24, amber if x == 92 else ice)
+        at(x - 3, 593, title[:21], 59 if len(title) <= 13 else 36, white, "display")
+        at(x, 667, detail, 29)
+    for x in (550, 1198):
+        d.line(tuple(map(u, (x, 572, x + 90, 572))), fill=ice, width=max(1, u(3)))
+        d.line(tuple(map(u, (x + 77, 560, x + 90, 572, x + 77, 584))), fill=ice, width=max(1, u(3)))
+    d.line(tuple(map(u, (92, 837, 1828, 837))), fill=(126, 139, 145), width=max(1, u(2)))
+    at(92, 933, "THIS TAKE    /    " + plan, 28, amber)
+    at(1370, 933, "30 HZ    /    PHYSX", 27)
+    return im
+
+
 def edit(source, folder, out):
     episode = load_take(source)
     if not grade(episode)["passed"]:
@@ -159,7 +273,8 @@ def edit(source, folder, out):
     shots = json.loads((folder / "shots.json").read_text())
     frames = [episode["frames"][idx] for _, _, idx in shots]
     wav = folder / "track.wav"
-    sound(wav, frames)
+    hold = 86 if episode.get("rgb") else 0
+    sound(wav, frames + frames[-1:] * hold)
     size = Image.open(folder / "0000.jpg").size
     cmd = [
         "ffmpeg",
@@ -199,12 +314,17 @@ def edit(source, folder, out):
     with subprocess.Popen(cmd, stdin=subprocess.PIPE) as enc:
         for i, f in enumerate(frames):
             with Image.open(folder / f"{i:04d}.jpg") as im:
-                titles(im, i, f, episode, len(frames))
+                titles(im, i, f, episode, len(frames), source, frames[i - 1] if i else None)
                 enc.stdin.write(im.tobytes())
+        if hold:
+            with Image.open(folder / "0000.jpg") as im:
+                slate = architecture(im, episode).tobytes()
+            for _ in range(hold):
+                enc.stdin.write(slate)
         enc.stdin.close()
         if enc.wait():
             raise RuntimeError("ffmpeg failed")
-    print("MASTER", out, len(frames), size)
+    print("MASTER", out, len(frames) + hold, size)
 
 
 if __name__ == "__main__":

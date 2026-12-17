@@ -2,6 +2,7 @@
 
 import json
 import math
+import re
 from base64 import b64encode
 from pathlib import Path
 
@@ -23,7 +24,31 @@ def validate(plan):
     return plan
 
 
-def generate(client, model, goal, image=None):
+def validate_receipt(receipt, plan):
+    if not isinstance(receipt, dict) or set(receipt) != {
+        "model",
+        "instruction",
+        "plan",
+        "image_sha256",
+    }:
+        raise ValueError("Invalid planner record")
+    if validate(receipt["plan"]) != validate(plan):
+        raise ValueError("Mismatched plan and receipt")
+    if not isinstance(receipt["model"], str) or not re.fullmatch(
+        r"[A-Za-z0-9._-]{1,100}", receipt["model"]
+    ):
+        raise ValueError("Missing planner model")
+    digest = receipt["image_sha256"]
+    if digest is not None and (
+        not isinstance(digest, str) or not re.fullmatch(r"[a-f0-9]{64}", digest)
+    ):
+        raise ValueError("Invalid image digest")
+    if not isinstance(receipt["instruction"], str) or not receipt["instruction"].strip():
+        raise ValueError("Missing planner instruction")
+    return receipt
+
+
+def generate(client, model, goal, image=None, *, receipt=None):
     content = [{"type": "input_text", "text": goal}]
     if image is not None:
         content.append(
@@ -67,7 +92,18 @@ def generate(client, model, goal, image=None):
     calls = [item for item in result.output if item.type == "function_call"]
     if result.status != "completed" or len(calls) != 1 or calls[0].name != "take":
         raise ValueError("No valid take")
-    return validate(json.loads(calls[0].arguments))
+    plan = validate(json.loads(calls[0].arguments))
+    if receipt is not None:
+        import hashlib
+
+        receipt.update(
+            model=result.model,
+            instruction=goal,
+            plan=plan,
+            image_sha256=hashlib.sha256(image).hexdigest() if image else None,
+        )
+        validate_receipt(receipt, plan)
+    return plan
 
 
 if __name__ == "__main__":
@@ -80,9 +116,33 @@ if __name__ == "__main__":
     parser.add_argument("--model", default="gpt-6.3-astra")
     parser.add_argument("--image", type=Path)
     parser.add_argument("--out", type=Path, default=Path("runs/take.json"))
+    parser.add_argument(
+        "--receipt",
+        type=Path,
+        help="Save the returned model name, request text, input checksum and plan",
+    )
     args = parser.parse_args()
     image = args.image.read_bytes() if args.image else None
-    take = generate(OpenAI(), args.model, args.goal, image)
+    import os
+    from getpass import getpass
+
+    key = (
+        os.getenv("OPENAI_API_KEY", "").strip()
+        or getpass("OpenAI API key (hidden for this call only) ").strip()
+    )
+    if not key:
+        raise SystemExit("No API request was made")
+    receipt = {}
+    take = generate(
+        OpenAI(api_key=key, base_url="https://api.openai.com/v1", max_retries=0),
+        args.model,
+        args.goal,
+        image,
+        receipt=receipt,
+    )
+    if args.receipt:
+        args.receipt.parent.mkdir(parents=True, exist_ok=True)
+        args.receipt.write_text(json.dumps(receipt, indent=2))
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(take, indent=2))
     print(take)

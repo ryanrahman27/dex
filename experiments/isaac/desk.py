@@ -55,7 +55,9 @@ def desk(stage):
         stage.shape(b, (0, 0, 0.019), (0.016, 0.009, 0.007), "ink")
         stage.shape(b, (0, 0, 0.025), (0.018, w - 0.003, 0.004), "steel")
         length = 0.021 if name == "patch" else 0.024
-        if layout.style == "prototype" and name == "patch":
+        if (layout.style == "prototype" and name == "patch") or (
+            layout.style == "gallery" and name == "level"
+        ):
             stage.shape(b, (0, 0, 0.041), (w, 0.015), color, solid=True)
             stage.shape(b, (0, 0, 0.056), (w * 0.78, 0.0004), "graphite")
         else:
@@ -72,6 +74,11 @@ def desk(stage):
                     (0, k * w * 0.215, 0.0566),
                     (length - 0.004, 0.00055, 0.00032),
                     "graphite" if k == 0 else color,
+                )
+        if layout.style == "loft":
+            for sign in (-1, 1):
+                stage.shape(
+                    b, (sign * (length - 0.004), 0, 0.0568), (0.0025, w * 0.89, 0.0009), "graphite"
                 )
         if name == "patch":
             stage.shape(b, (0, 0.038, 0.0158), (0.013, 0.029, 0.002), "brass", solid=True)
@@ -104,7 +111,9 @@ def desk(stage):
     stage.joint("key", None, p, axes, "Z", (-0.009, 0), 175, 3.5)
     stage.shape(key, (0, 0, 0.028), (0.022, 0.01), "charcoal", solid=True)
     cap = "coral" if layout.style != "night" else "brass"
-    size = (0.018, 0.018, 0.004) if layout.style in ("night", "prototype") else (0.025, 0.004)
+    size = (
+        (0.018, 0.018, 0.004) if layout.style in ("night", "prototype", "loft") else (0.025, 0.004)
+    )
     stage.shape(key, (0, 0, 0.037), size, cap, solid=True)
     stage.shape(key, (0, 0, 0.041), (0.011, 0.0005), "ivory")
     stage.shape(key, (0, 0, 0.0415), (0.008, 0.0003), cap)
@@ -138,8 +147,9 @@ def desk(stage):
         (radius * 0.35, 0.018, 0.0021, "brass"),
     ]:
         stage.shape(b, (0, 0, z), (w, h), finish)
-    for k in range(64):
-        a = k * np.pi / 32
+    teeth = 32 if layout.style in ("loft", "gallery") else 64
+    for k in range(teeth):
+        a = k * 2 * np.pi / teeth
         stage.shape(
             b,
             (radius * np.cos(a), radius * np.sin(a), 0),
@@ -147,4 +157,7 @@ def desk(stage):
             "slate",
             rz(a),
         )
+    if layout.style in ("loft", "gallery"):
+        stage.shape(b, (0, 0, 0.0165), (radius * 0.85, 0.0003), "navy")
+        stage.shape(b, (0, 0, 0.0169), (radius * 0.77, 0.0003), "graphite")
     stage.shape(b, (radius * 0.36, 0, 0.0186), (radius * 0.63, radius * 0.166, 0.0023), "ivory")

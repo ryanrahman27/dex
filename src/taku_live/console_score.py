@@ -20,6 +20,10 @@ def load_take(directory):
 def clearances(episode):
     """Score after withdrawal using a separate computation on the wrist poses."""
     rack = Layout(episode["seed"], episode["style"])
+    if episode.get("rgb"):
+        from taku_live.console_scene import domain
+
+        domain(rack, episode["seed"])
     normal = rack.axes[:, 2]
     heights = {}
     for f in episode["frames"]:
