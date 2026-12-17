@@ -60,7 +60,10 @@ def app_for(
     intro_cue=None,
     continuous=False,
     by_ear=False,
+    reactive=False,
 ):
+    if reactive and not by_ear:
+        raise ValueError("Reactive direction requires by-ear mode")
     continuous = continuous or by_ear
     if not cmd and recording is None:
         raise ValueError("Select an Isaac worker or recording")
@@ -99,6 +102,7 @@ def app_for(
             .replace("SESSION_LIMIT", str(limit))
             .replace("SESSION_CONTINUOUS", "true" if continuous else "false")
             .replace("SESSION_EAR", "true" if by_ear else "false")
+            .replace("SESSION_REACTIVE", "true" if reactive else "false")
             .replace("SESSION_CREDIT", "true" if original else "false")
             .replace("SESSION_GOAL", markup.escape(goal))
         )
@@ -152,6 +156,7 @@ def app_for(
                         manual=INTRO if client is None and intro_cue is not None else None,
                         continuous=continuous,
                         by_ear=by_ear,
+                        reactive=reactive,
                         demo_tracks=original,
                         cue_b=intro_cue,
                         tail=tail,
@@ -216,6 +221,11 @@ def main():
         action="store_true",
         help="Let Astra choose the mix from audio and controls with no brief or camera inputs",
     )
+    parser.add_argument(
+        "--reactive",
+        action="store_true",
+        help="Use fast two-arm motion and let Astra update continuous controls in flight",
+    )
     parser.add_argument("--limit", type=int, default=10, help="Paid calls per set (default 10)")
     parser.add_argument("--seed", type=int, default=226)
     parser.add_argument("--replay", type=Path)
@@ -226,6 +236,8 @@ def main():
         help="Set B's cue in seconds. Only the local preset forces a loop and release.",
     )
     args = parser.parse_args()
+    if args.reactive and not args.by_ear:
+        parser.error("--reactive requires --by-ear")
     if args.by_ear and not args.astra:
         parser.error("--by-ear requires --astra")
     cap = EAR_LIMIT if args.by_ear else 20
@@ -286,6 +298,7 @@ def main():
             args.intro_cue,
             args.continuous,
             args.by_ear,
+            args.reactive,
         ),
         host="127.0.0.1",
         port=args.port,

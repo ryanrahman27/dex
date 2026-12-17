@@ -37,7 +37,19 @@ def verify(folder):
     gaps = views = 0
     unique = set()
     dispatched = []
+    revisions = []
+    unanswered = []
     for n, turn in enumerate(turns, 1):
+        if turn.get("error") == "APIConnectionError" and not {
+            "action",
+            "accepted",
+            "applied",
+            "audio_sha256",
+        }.intersection(turn):
+            # Failed calls give no proof of delivery. Only a later overlapping
+            # successful request may provide coverage of this time interval.
+            unanswered.append(n)
+            continue
         if turn.get("model") != MODEL or "action" not in turn:
             raise ValueError(f"Unverified response at turn {n}")
         end = round(turn["at"] * HZ)
@@ -81,17 +93,46 @@ def verify(folder):
                 if rows[index]["active"] != turn["action"]:
                     raise ValueError(f"Gesture mismatch at turn {n}")
                 dispatched.append(turn["action"])
+        if "applied" in turn:
+            segment = turn["edit_segment"]
+            index = round(turn["applied"] * HZ)
+            if (
+                not report.get("reactive")
+                or "accepted" in turn
+                or turn["applied"] < turn["received"]
+                or segment != len(dispatched) - 1
+                or segment < 0
+                or not 0 <= index < len(rows)
+                or rows[index]["completed"] != segment
+                or rows[index]["active"] != turn["action"]
+                or turn["action"]["control"] != dispatched[segment]["control"]
+            ):
+                raise ValueError(f"Invalid target change at turn {n}")
+            revisions.append(
+                {
+                    "request": n,
+                    "stage": turn["edit_stage"],
+                    "at": turn["applied"],
+                    "from": dispatched[segment],
+                    "to": turn["action"],
+                }
+            )
+            dispatched[segment] = turn["action"]
+    if len(unanswered) == len(turns):
+        raise ValueError("No verified response")
     if dispatched != [move["move"] for move in report["completed"]]:
         raise ValueError("Dispatched and completed gestures differ")
     return {
         "model": MODEL,
         "requests": len(turns),
+        "unanswered": unanswered,
         "reviewed_until_s": frontier / HZ,
         "audio_gaps_s": gaps / HZ,
         "total_s": len(rows) / HZ,
         "image_inputs": views,
         "distinct_images": len(unique),
         "completed_gestures": dispatched,
+        "revisions": revisions,
         "result": report["result"],
     }
 

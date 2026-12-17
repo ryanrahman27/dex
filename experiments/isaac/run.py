@@ -212,7 +212,12 @@ def execute(app, args):
     sim = omni.physx.get_physx_simulation_interface()
     sim.attach_stage(UsdUtils.StageCache.Get().GetId(stage.s).ToLongInt())
     record = []
-    substeps = 16
+    reactive = dual and live.reactive
+    substeps = 6 if reactive else 16
+    if reactive:
+        from pxr import Sdf
+
+        rig.fast = True
     dt = 1 / (30 * substeps)
     time = 0.0
     target = np.r_[np.rad2deg(q), -OPEN, OPEN]
@@ -242,9 +247,17 @@ def execute(app, args):
         if duet and duet.assisting:
             other = 9 - offset
             end[other : other + 9] = duet.accompany()
+        if reactive:
+            moving = np.flatnonzero(end != target)
         for j in range(1, substeps + 1):
-            for attr, v in zip(stage.targets, target + (end - target) * j / substeps):
-                attr.Set(float(v))
+            values = target + (end - target) * j / substeps
+            if reactive:
+                with Sdf.ChangeBlock():
+                    for i in moving:
+                        stage.targets[i].Set(float(values[i]))
+            else:
+                for attr, v in zip(stage.targets, values):
+                    attr.Set(float(v))
             sim.simulate(dt, time)
             sim.fetch_results()
             time += dt

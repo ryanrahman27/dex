@@ -205,11 +205,16 @@ class RGBController:
                 return
         raise ValueError("Linear motion timed out")
 
-    def rotate(self):
+    def rotate(self, adjust=None):
         estimated = None
         last = 0
         steady = 0
         for tick in range(70):
+            if adjust:
+                target = np.deg2rad(adjust("rotate"))
+                if target != self.goal:
+                    steady = 0
+                    self.goal = target
             _, r = self.arm.pose(self.q)
             yaw = np.arctan2(r[1, 0], r[0, 0])
             xy = self.see("turn")

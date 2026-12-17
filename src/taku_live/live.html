@@ -79,6 +79,7 @@ $("cost").textContent=replay?"Recorded sound and RGB at the original pace. No AP
 if(astra&&SESSION_CONTINUOUS)$("cost").textContent+=" Astra reviews the next move while the arms work.";
 if(astra&&SESSION_EAR){
  $("mode").textContent="Astra 6.3 / By ear";
+ if(SESSION_REACTIVE)$("mode").textContent="Astra 6.3 / Live targets";
  $("goal").hidden=true;
  document.querySelector('label[for="goal"]').hidden=true;
  $("cost").textContent="Up to SESSION_LIMIT paid calls per set. OpenAI receives mix excerpts, the B cue and control state. Astra chooses by ear. The arms use the cameras locally.";

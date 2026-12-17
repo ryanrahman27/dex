@@ -58,6 +58,22 @@ def angles(arm, data):
 class Hand(DeckArm):
     panel = (PANEL[0], 0.0, PANEL[2])
 
+    def actuate(self, action, value):
+        if self.live.preparing:
+            self.live.preparing = False
+            value = self.live.revise("grasp")
+            self.adjust = self.live.revise
+        super().actuate(action, value)
+        self.adjust = None
+
+    def send(self, dq, gap, stage):
+        if self.fast and stage in ("reach", "retract", "clear"):
+            p, _ = self.arm.pose(self.q)
+            # Only accelerate free travel well above the control surface.
+            if p[2] > self.address[2] + 0.032 and np.linalg.norm(dq) > 0.015:
+                dq = dq * min(1.38, max(1.0, 0.085 / np.linalg.norm(dq)))
+        super().send(dq, gap, stage)
+
     def reach(self, retreat=False, reacquiring=False):
         # Clear the raised cap before letting a wrist image refine the descent.
         if not retreat and not reacquiring and self.task == "level":
@@ -97,6 +113,8 @@ class Duet:
         for side, actor in zip(("right", "left"), (brain, LeftActor(brain))):
             hand = Hand(arms[side], actor, vision, rig, step, *readings[side], 0, 0)
             hand.configure(doc)
+            hand.fast = live.reactive
+            hand.live = live
             hand.can_retry = hand.fuse_rail = True
             self.hands[side] = hand
         self.hands["left"].offsets = self.hands["right"].offsets
@@ -139,7 +157,14 @@ class Duet:
     def accompany(self):
         """Plan the other arm before advancing the shared physics clock."""
         hand = self.hands[self.assist_side]
-        if self.tick % 13 == 0:
+        if self.live.reactive:
+            # Avoid stalling both hands on a network round trip during the blend.
+            if self.tick % 13 == 0:
+                self.live.send(steering=self.live.segment)
+            delta = self.live.inputs.correction(self.live.segment)
+            if delta is not None:
+                self.goal = float(np.clip(hand.yaw_now() + delta, -0.90, 0.90))
+        elif self.tick % 13 == 0:
             self.goal = self.aim(hand)
         self.tick += 1
         q, gap = hand.wheel(self.goal)

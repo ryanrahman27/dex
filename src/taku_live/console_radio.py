@@ -187,7 +187,7 @@ class Radio:
         a, b = self.decks
         return wrap((b.phase - a.phase) / self.period) * self.period
 
-    def correct(self, result):
+    def correct(self, result, *, tracking=False):
         heads, predictions = result
         valid = True
         for d, head, reading in zip(self.decks, heads, predictions):
@@ -209,7 +209,10 @@ class Radio:
                     valid = False
                     continue
             d.outliers.clear()
-            d.phase = (d.phase + 0.6 * error) % 2
+            # Overlapping windows are strongly correlated. Avoid steering a
+            # moving wheel after a single displaced transient.
+            gain = 0.08 if tracking and d.corrections >= 3 else 0.6
+            d.phase = (d.phase + gain * error) % 2
             d.tempo = 0.92 * d.tempo + 0.08 * reading[0]
             d.corrections += 1
         if valid:

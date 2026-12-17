@@ -52,6 +52,21 @@ The model can revise its proposal while the arms move. Physical gestures can tak
 
 Each set can incur up to `--limit` paid requests. The default is 10, which may be too short for a full set. The maximum for this mode is 96. Only use audio you can send to OpenAI. Keep the local session directory private, including the master, cue, camera log and reports. After a normal end the recorder captures 18 seconds of playback. The verification command above checks the audio windows against the master and saved cue.
 
+### Faster arms and live target updates
+
+Add `--reactive` to `--astra --by-ear` on a matching client and Isaac worker. This mode keeps the same paid request limit. Start with a short set and watch the per-request and physical motion times separately.
+
+```sh
+uv run python -m taku_live.console_live --vm my-gpu --astra --by-ear --reactive \
+  --tracks "/music/first.mp3" "/music/second.mp3" --limit 64
+```
+
+The robot can change an active crossfader, filter or direct pitch target without letting go. Returning the same control with a new absolute value revises the target. A slide restarts from the measured hand position. Scratch count changes take effect between complete strokes. Button presses and the beatmatching routine stay atomic. A different control is a proposal for the next gesture. A listen response lets the current movement continue. Late edits expire with their gesture.
+
+The controller sends wheel corrections asynchronously during a matched blend. The arms retain their alignment check and minimum separation. The faster profile batches drive updates, takes six PhysX substeps per 30 Hz control tick, reduces redundant camera renders and increases joint motion during free travel. Actual speed depends on hardware, network delay, camera inference and contact. This is a simulation profile.
+
+Each change request records its `edit_segment`. Only the worker acknowledgement sets `applied` and `edit_stage`. The verifier checks those times against the active targets and reports the final target for each gesture. Calls that failed to connect appear in `unanswered` and contribute no audio coverage. Check the `revisions` list to distinguish a live edit from an unchanged target.
+
 ### Local preset
 
 For a private mix from your own local files, omit `--astra`. With `--intro-cue` the default sequence presses Loop on the stopped incoming deck, starts it, matches it, fades over, then releases the loop. Pick a time in seconds with at least six seconds of pre-roll and four clean beats ahead. The loop length freezes at the physical button press. Playback continues for 26 seconds after the last gesture.

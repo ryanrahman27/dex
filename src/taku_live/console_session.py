@@ -18,6 +18,7 @@ from openai import APIConnectionError, OpenAIError
 
 from .console_conductor import MANUAL, decide, decide_by_ear, valid
 from .console_radio import HZ, RATE, Radio, monitor
+from .console_revisions import ADJUSTABLE
 
 EAR_INTERVAL = 1.5
 EAR_LIMIT = 96
@@ -111,6 +112,7 @@ def perform(
     tail=4,
     continuous=False,
     by_ear=False,
+    reactive=False,
 ):
     folder.mkdir(parents=True, exist_ok=True)
     if by_ear and (not continuous or goal):
@@ -140,7 +142,7 @@ def perform(
         preview = deck.source[(deck.start + np.arange(3 * RATE)) % len(deck.source)]
         cue_pcm = (np.tanh(preview * deck.gain * 1.4) * 30700).astype("<i2").tobytes()
         (folder / "cue-b.pcm").write_bytes(cue_pcm)
-    config = {"seed": seed, "bpm": mixer.bpm}
+    config = {"seed": seed, "bpm": mixer.bpm, "reactive": reactive}
     report = {
         **config,
         "instruction": goal,
@@ -189,6 +191,8 @@ def perform(
             except queue.Empty:
                 continue
             if "ready" in msg:
+                if reactive and not msg.get("reactive"):
+                    raise RuntimeError("Update the Isaac worker to enable live revisions")
                 break
             raise RuntimeError("Isaac failed to start")
         report["job"] = msg["ready"]
@@ -243,8 +247,23 @@ def perform(
                             if k in msg:
                                 latest[k] = views[k] = msg[k]
                                 history.append((mixer.tick, k, msg[k]))
-                    elif "adjust" in msg:
-                        control = msg["adjust"]
+                    elif "revised" in msg:
+                        turn = report["decisions"][msg["id"] - 1]
+                        if (
+                            not reactive
+                            or active is None
+                            or msg["segment"] != len(past)
+                            or active["control"] != msg["revised"]["control"]
+                            or turn.get("edit_segment") != len(past)
+                            or "applied" in turn
+                            or msg["revised"] != turn["action"]
+                        ):
+                            raise ValueError("Unexpected target acknowledgement")
+                        active = msg["revised"]
+                        turn.update(applied=mixer.tick / HZ, edit_stage=msg["stage"])
+                    elif "adjust" in msg or "steering" in msg:
+                        steering = "steering" in msg
+                        control = "jog" if steering else msg["adjust"]
                         value = mixer.advice(control)
                         report["feedback"].append(
                             {
@@ -254,7 +273,11 @@ def perform(
                                 "both": both,
                             }
                         )
-                        send(value if value is not None else 0.0)
+                        if steering:
+                            if value is not None:
+                                send({"steer": value, "segment": msg["steering"]})
+                        else:
+                            send(value if value is not None else 0.0)
                     elif "done" in msg:
                         if not msg["passed"]:
                             report["miss"] = msg["done"]
@@ -269,7 +292,7 @@ def perform(
                         save()
                         skill = "ready"
                 if hearing and hearing.done():
-                    mixer.correct(hearing.result())
+                    mixer.correct(hearing.result(), tracking=reactive)
                     hearing = None
                 if mixer.tick % HZ == 0 and hearing is None:
                     hearing = pool.submit(
@@ -282,6 +305,18 @@ def perform(
                         decision.update(proof, action=nxt, received=mixer.tick / HZ)
                         last_heard = last_call
                         planned = None if nxt["control"] == "listen" else nxt
+                        previous = decision["active"]
+                        if reactive and previous and previous["control"] == nxt["control"]:
+                            planned = None
+                            if (
+                                nxt["control"] in ADJUSTABLE
+                                and nxt != previous
+                                and active is not None
+                                and active["control"] == nxt["control"]
+                                and len(past) == len(decision["completed"])
+                            ):
+                                decision["edit_segment"] = len(past)
+                                send({"id": calls, "segment": len(past), "revise": nxt})
                     except (OpenAIError, ValueError, TypeError, KeyError, AttributeError) as exc:
                         decision.update(error=type(exc).__name__, received=mixer.tick / HZ)
                         if (
@@ -334,6 +369,8 @@ def perform(
                             pictures = list(views.items())
                             if by_ear:
                                 state = ear_state(mixer, active, planned, limit - calls - 1, past)
+                                if reactive:
+                                    state.update(reactive=True, stage=skill)
                                 cue = (
                                     cue_pcm
                                     if not mixer.decks[1].playing

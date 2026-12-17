@@ -33,9 +33,12 @@ def test_monitor_rejects_a_brief():
     assert client.post("/session", json={"goal": "scratch"}, headers=headers).status_code == 422
 
 
-def test_by_ear_session(tmp_path, monkeypatch):
+@pytest.mark.parametrize("reactive", [False, True])
+def test_by_ear_session(tmp_path, monkeypatch, reactive):
     requests = []
     actions = iter([step("playB"), step("jogA", 2), step("cross", 40), step("end")])
+    if reactive:
+        actions = iter([step("cross", 40), step("cross", 66), step("loopB"), step("end")])
     sent = []
     inbox = queue.Queue()
 
@@ -44,6 +47,9 @@ def test_by_ear_session(tmp_path, monkeypatch):
         parts = kwargs["input"][0]["content"]
         assert [p["type"] for p in parts] == ["input_text", "input_audio"]
         state = json.loads(parts[0]["text"])
+        if reactive:
+            assert state.pop("reactive") and state.pop("stage")
+            assert "edits the gesture now" in kwargs["instructions"]
         assert set(state) == {
             "playing",
             "loop",
@@ -66,8 +72,21 @@ def test_by_ear_session(tmp_path, monkeypatch):
 
     @contextmanager
     def remote(cmd, config):
-        inbox.put({"ready": "unit", "scene": "Y2FtZXJh"})
-        yield inbox, sent.append
+        def send(msg):
+            if "revise" in msg:
+                inbox.put(
+                    {
+                        "revised": msg["revise"],
+                        "id": msg["id"],
+                        "segment": msg["segment"],
+                        "stage": "blend",
+                    }
+                )
+            else:
+                sent.append(msg)
+
+        inbox.put({"ready": "unit", "scene": "Y2FtZXJh", "reactive": config["reactive"]})
+        yield inbox, send
 
     class Immediate:
         def __init__(self, **kwargs):
@@ -112,17 +131,27 @@ def test_by_ear_session(tmp_path, monkeypatch):
         client=SimpleNamespace(responses=SimpleNamespace(create=create)),
         continuous=True,
         by_ear=True,
+        reactive=reactive,
         limit=4,
         tail=0,
     )
     assert failed
-    assert [x["control"] for x in sent] == ["playB", "cross"]
-    assert requests[2][0]["proposed"] == step("jogA", 2)
+    if reactive:
+        assert [x["control"] for x in sent] == ["cross", "loopB"]
+        assert requests[2][0]["active"] == step("cross", 66)
+        assert requests[2][0]["proposed"] is None
+    else:
+        assert [x["control"] for x in sent] == ["playB", "cross"]
+        assert requests[2][0]["proposed"] == step("jogA", 2)
     assert requests[0][1] == audition(bytes(2 * 4 * RATE), (tmp_path / "cue-b.pcm").read_bytes())
     assert len(requests) == 4
     report = json.loads((tmp_path / "report.json").read_text())
     assert [x["at"] for x in report["decisions"]] == [2, 3.5, 5, 6.5]
     proof = verify(tmp_path)
+    if reactive:
+        assert proof["completed_gestures"][0] == step("cross", 66)
+        assert proof["revisions"][0]["from"] == step("cross", 40)
+        assert proof["revisions"][0]["stage"] == "blend"
     assert proof["audio_gaps_s"] == proof["image_inputs"] == 0
     assert proof["result"] == "Set complete"
     (tmp_path / "cue-b.pcm").write_bytes(bytes(3 * 4 * RATE))

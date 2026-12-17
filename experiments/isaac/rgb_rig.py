@@ -102,7 +102,8 @@ class Rig:
         else:
             raise ValueError("Unknown view")
         # Replicator may return the previous render product after a fast view switch.
-        self.camera.read(lens, frames=2)
+        if not getattr(self, "fast", False):
+            self.camera.read(lens, frames=2)
         image, depth = self.camera.read(lens, frames=3)
         assert depth is None
         self.count += 1

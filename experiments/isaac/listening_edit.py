@@ -28,11 +28,16 @@ def direction(report, row):
     action = turn["action"]
     key = action["control"]
     value = f" {action['value']:g}%" if key == "cross" else ""
+    if key.startswith(("pitch", "jog", "filter")):
+        value = f" {action['value']:g}"
     status = f"PROPOSED {key.upper()}{value}"
     if key == "listen":
         status = "KEEP LISTENING"
     elif key == "end":
         status = "END SET"
+    elif "edit_segment" in turn:
+        applied = turn.get("applied", float("inf")) < row["meters"]["t"]
+        status = ("UPDATED " if applied else "REQUESTED ") + key.upper() + value
     elif turn.get("accepted", float("inf")) < row["meters"]["t"]:
         status = f"CALLED {key.upper()}{value}"
     if report.get("by_ear"):

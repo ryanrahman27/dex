@@ -9,6 +9,8 @@ from taku_live.joint_policy import rz
 
 
 class DeckArm(RGBController):
+    adjust = None
+
     def configure(self, doc):
         self.offsets = {"cross": -SLIDE, "pitchA": 0.0, "pitchB": 0.0}
         self.bpm = doc["bpm"][0]
@@ -26,11 +28,25 @@ class DeckArm(RGBController):
     def slide(self, amount, ticks):
         # Feed a moving target to the same learned contact and motor heads.
         start = self.arm.pose(self.q)[0]
-        for tick in range(1, ticks + 18):
+        origin = start[1]
+        target = amount
+        tick = 0
+        for _ in range(240 if self.adjust else ticks + 17):
             p, r = self.arm.pose(self.q)
+            if self.adjust:
+                value = self.adjust("blend" if self.part == "cross" else "pitch")
+                dest = SLIDE * (value / 50 - 1 if self.part == "cross" else value / 10)
+                requested = dest - self.offsets[self.part]
+                if abs(target - requested) > 1e-8:
+                    # Restart the easing curve at the actual hand, including on a reversal.
+                    target = requested
+                    origin = p[1]
+                    amount = target - (origin - start[1])
+                    tick = 0
+            tick += 1
             u = min(tick / ticks, 1.0)
             progress = 0.5 - 0.5 * np.cos(np.pi * u)
-            error = amount * progress - (p[1] - start[1])
+            error = amount * progress - (p[1] - origin)
             delta, jaw, _ = self.contact(error, self.gap, self.effort, self.width)
             dq, _ = self.brain.motion(self.q, r, self.axes, np.array([0.0, 5 * delta, 0.0]), False)
             self.send(dq, jaw, "blend" if self.part == "cross" else "pitch")
@@ -46,7 +62,8 @@ class DeckArm(RGBController):
 
         # One policy rollout per requested stroke. The learned action directly
         # sets wrist velocity, including its direction and reversal times.
-        for _ in range(cycles):
+        completed = 0
+        while completed < cycles:
             speed = travel = 0.0
             for tick in range(32):
                 _, r = self.arm.pose(self.q)
@@ -63,6 +80,9 @@ class DeckArm(RGBController):
                 _, after = self.arm.pose(self.q)
                 speed = np.arctan2(after[1, 0], after[0, 0]) - yaw
                 travel += abs(speed)
+            completed += 1
+            if self.adjust:
+                cycles = int(self.adjust("stroke", completed))
         self.goal_point = self.arm.pose(self.q)[0]
 
     def play(self, item):
@@ -106,12 +126,13 @@ class DeckArm(RGBController):
             self.scratch(int(value))
         elif action == "filter":
             self.goal = np.deg2rad(value)
-            self.rotate()
+            self.rotate(self.adjust)
         elif self.task == "level":
             dest = SLIDE * (value / 50 - 1 if action == "cross" else value / 10)
+            beats = 1.75 if getattr(self, "fast", False) else 4
             self.slide(
                 dest - self.offsets[self.part],
-                round(4 * 30 * 60 / self.bpm) if action == "cross" else 22,
+                round(beats * 30 * 60 / self.bpm) if action == "cross" else 22,
             )
         else:
             self.translate(2, -0.021, "press")
