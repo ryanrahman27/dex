@@ -73,6 +73,25 @@ The [combined report](../benchmarks/joint/summary.json) gives a median error of 
 - For starts outside tolerance, at least 40 ms cumulative two-pad load during turns and over 0.055 rad absolute net travel while loaded. The first constraint force on each pad contact must exceed 0.01 in the simulator.
 - In separate missing-camera controls, all [12 blank survey cases](../benchmarks/joint/blank-survey.jsonl) stopped before reaching and all [12 blank palm cases](../benchmarks/joint/blank-palm.jsonl) stopped before grasp. These controls test missing-image handling only.
 
+## How much does visual feedback help?
+
+In a separate [paired control](../benchmarks/joint/frozen.jsonl), we repeated the 96 shifted-fixture trials with the center held at the initial RGB-D estimate. The simulator still captured palm frames at the same cadence, the angle reader still ran, and the turn policy had the same inputs available. Only updates to the estimated center were disabled. These controls are excluded from the 512 task trials.
+
+| After the 5 mm shift | Loaded grasp | Passed | Median pregrasp error | Median final angle error |
+| --- | ---: | ---: | ---: | ---: |
+| Palm center updates on | 96/96 | 96/96 | 0.975 mm | 0.80° |
+| Center frozen | 67/96 | 18/96 | 5.046 mm | 16.84° |
+
+The difference measures the contribution of live center corrections under this specific disturbance. To repeat the comparison, run the following loop in Bash. Compare rows by design and seed.
+
+```sh
+for design in graphite ceramic brass nickel
+do
+  uv run --locked python experiments/joint/evaluate.py "$design" --seed 179300 --count 24 --slide --out runs/active
+  uv run --locked python experiments/joint/evaluate.py "$design" --seed 179300 --count 24 --slide --freeze-center --out runs/frozen
+done
+```
+
 ## Reproduce or retrain
 
 The first command evaluates packaged weights. The second renders the film. Both disable the baseline solver. For headless NVIDIA setups use EGL. Reduce the worker count on smaller machines.

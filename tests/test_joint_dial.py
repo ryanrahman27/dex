@@ -121,3 +121,35 @@ def test_recorded_joint_results():
                     assert r["grasped"] and r["bilateral_ms"] >= 40
     assert len(combined) == report["overall"]["trials"]
     assert sum(r["passed"] for r in combined) == report["overall"]["passed"]
+
+
+def test_shifted_fixture_control_is_paired():
+    root = Path(__file__).parents[1] / "benchmarks/joint"
+
+    def load(case):
+        rows = [json.loads(s) for s in (root / f"{case}.jsonl").read_text().splitlines()]
+        assert len(rows) == 96
+        return {(r["design"], r["seed"]): r for r in rows}
+
+    active, frozen = load("slide"), load("frozen")
+    assert active.keys() == frozen.keys()
+    for key, observed in active.items():
+        control = frozen[key]
+        for field in (
+            "xy",
+            "home",
+            "lift_mm",
+            "tilt_deg",
+            "overview",
+            "side",
+            "palm_mm",
+            "palm_roll",
+            "view",
+            "start",
+            "goal",
+            "slide_mm",
+            "survey_mm",
+        ):
+            assert observed[field] == control[field]
+        assert observed["palm_updates"] > 1 and control["palm_updates"] == 0
+    assert sum(row["passed"] for row in frozen.values()) == 18

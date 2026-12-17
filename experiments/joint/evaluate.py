@@ -18,6 +18,15 @@ def forbidden(*args, **kwargs):
     raise AssertionError("The direct actor may not call the reference solver")
 
 
+class FrozenCenter(JointTrial):
+    """Keep camera sampling and the angle reader, but discard center corrections."""
+
+    def refine(self, tracking=False):
+        for _ in range(1 if tracking else 3):
+            self.observe()
+        self.row["refined_mm"] = self.distance(self.face.grasp)
+
+
 def slide(t):
     """Move the support externally before descent. No displacement signal goes to the actor."""
     if t.motor.t != 8:
@@ -32,6 +41,7 @@ def slide(t):
 
 def evaluate(a):
     VerticalArm.solve = forbidden
+    trial = FrozenCenter if a.freeze_center else JointTrial
     actor = Actor(a.weights)
     a.out.mkdir(parents=True, exist_ok=True)
     with Station(a.design) as b, (a.out / f"{a.design}-{a.seed}.jsonl").open("w") as f:
@@ -42,7 +52,7 @@ def evaluate(a):
                 start = sign * (56 + s % 32)
                 goal = -sign * (54 + s % 35)
             try:
-                t = JointTrial(
+                t = trial(
                     b,
                     actor,
                     s,
@@ -96,6 +106,7 @@ if __name__ == "__main__":
     p.add_argument("--noise", type=float, default=8)
     p.add_argument("--kick", action="store_true")
     p.add_argument("--slide", action="store_true")
+    p.add_argument("--freeze-center", action="store_true", help="Disable palm center corrections")
     p.add_argument("--blind", choices=["survey", "palm"], default="")
     group = p.add_mutually_exclusive_group()
     group.add_argument("--long", action="store_true")
