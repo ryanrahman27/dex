@@ -24,6 +24,27 @@ EAR_INTERVAL = 1.5
 EAR_LIMIT = 96
 
 
+def connection_delay(decisions):
+    """Back off on consecutive failures. A successful listen resets the streak."""
+    streak = 0
+    for turn in reversed(decisions):
+        if turn.get("error") != "APIConnectionError":
+            break
+        streak += 1
+    return (0, 0.35, 0.75, 1.5)[streak] if streak <= 3 else None
+
+
+def ready_for_swap(pilot, past):
+    requests = {m["control"]: m["value"] for m in past}
+    return (
+        pilot.matched
+        and pilot.follower == "B"
+        and 40 <= requests.get("cross", 0) <= 60
+        and 20 <= requests.get("filterB", 0) <= 30
+        and "bassSwap" not in requests
+    )
+
+
 def ear_state(mixer, active, planned, remaining, completed):
     """Keep music estimates, images, track metadata and prompts out of the request."""
     meters = mixer.status()
@@ -113,8 +134,13 @@ def perform(
     continuous=False,
     by_ear=False,
     reactive=False,
+    sensory=False,
+    phrase_aware=False,
+    bass_swap=False,
 ):
     folder.mkdir(parents=True, exist_ok=True)
+    if bass_swap and not phrase_aware:
+        raise ValueError("Paired filters require phrase-aware matching")
     if by_ear and (not continuous or goal):
         raise ValueError("By-ear direction requires continuous mode and an empty goal")
     if continuous and (client is None or manual is not None):
@@ -124,7 +150,7 @@ def perform(
         if not 1 <= len(manual) <= 18:
             raise ValueError("Expected 1 to 18 gestures")
         for item in manual:
-            if valid(item)["control"] in ("listen", "end"):
+            if valid(item, bass_swap=bass_swap)["control"] in ("listen", "end"):
                 raise ValueError("Expected a physical action")
     elif by_ear:
         if not 1 <= limit <= EAR_LIMIT:
@@ -135,7 +161,25 @@ def perform(
     emit({"stage": "Listening to the cue channels"})
     if not 0 <= tail <= 45:
         raise ValueError("Choose up to 45 seconds of outro")
-    mixer = Radio(sources, cue_b=cue_b)
+    mixer = Radio(sources, cue_b=cue_b, smooth_filters=bass_swap)
+    if phrase_aware and not sensory:
+        raise ValueError("Cue-aware matching requires sensory control")
+    if sensory:
+        from .console_headphones import Headphones, audition, validate_ear_state
+
+        if client and not by_ear:
+            raise ValueError("Sensory direction requires by-ear mode")
+        cue_map = None
+        if phrase_aware:
+            from .console_phrase import CueMap
+
+            deck = mixer.decks[1]
+            cue_map = CueMap.hear(deck.source[deck.start : deck.start + 48 * RATE])
+        pilot = Headphones(cue_map)
+        for deck in mixer.decks:
+            deck.monitor_enabled = True
+    else:
+        pilot = mixer
     interval = EAR_INTERVAL if by_ear else 7 if continuous else 5
     if by_ear:
         deck = mixer.decks[1]
@@ -143,6 +187,12 @@ def perform(
         cue_pcm = (np.tanh(preview * deck.gain * 1.4) * 30700).astype("<i2").tobytes()
         (folder / "cue-b.pcm").write_bytes(cue_pcm)
     config = {"seed": seed, "bpm": mixer.bpm, "reactive": reactive}
+    if sensory:
+        config.update(sensory=True, bpm=[120, 120])
+    if phrase_aware:
+        config["phrase_aware"] = True
+    if bass_swap:
+        config["bass_swap"] = True
     report = {
         **config,
         "instruction": goal,
@@ -150,6 +200,7 @@ def perform(
         "by_ear": by_ear,
         "review_interval": interval,
         "cue_seconds": [d.start / RATE for d in mixer.decks],
+        "explicit_cue_b": cue_b is not None,
         "demo_tracks": demo_tracks,
         "loops": [],
         "decisions": [],
@@ -191,6 +242,14 @@ def perform(
             except queue.Empty:
                 continue
             if "ready" in msg:
+                if bass_swap and not msg.get("bass_swap"):
+                    raise RuntimeError("Update Isaac worker to use paired filters")
+                if phrase_aware and not msg.get("phrase_aware"):
+                    raise RuntimeError("Update Isaac worker to use cue-aware matching")
+                if phrase_aware and not msg.get("paced_blend"):
+                    raise RuntimeError("Update Isaac worker to use paced crossfades")
+                if sensory and not msg.get("sensory"):
+                    raise RuntimeError("Sensory mode requires a matching Isaac worker")
                 if reactive and not msg.get("reactive"):
                     raise RuntimeError("Update the Isaac worker to enable live revisions")
                 break
@@ -264,11 +323,16 @@ def perform(
                     elif "adjust" in msg or "steering" in msg:
                         steering = "steering" in msg
                         control = "jog" if steering else msg["adjust"]
-                        value = mixer.advice(control)
+                        value = pilot.advice(control)
                         report["feedback"].append(
                             {
                                 "axis": control,
                                 "delta": value,
+                                **(
+                                    {"heard": pilot.readings, "heard_at": pilot.evidence / HZ}
+                                    if sensory
+                                    else {}
+                                ),
                                 "meters": mixer.status(),
                                 "both": both,
                             }
@@ -276,13 +340,22 @@ def perform(
                         if steering:
                             if value is not None:
                                 send({"steer": value, "segment": msg["steering"]})
+                        elif phrase_aware and control == "verify" and value == 1:
+                            duration = pilot.blend_duration()
+                            report["feedback"][-1]["sweep_s"] = duration
+                            send({"verified": True, "sweep_s": duration})
                         else:
                             send(value if value is not None else 0.0)
                     elif "done" in msg:
-                        if not msg["passed"]:
+                        if sensory:
+                            if msg["done"] != {"released": True}:
+                                raise ValueError("Expected an encoder release acknowledgement")
+                        elif not msg["passed"]:
                             report["miss"] = msg["done"]
                             return finish("Motion check failed")
                         mixer.finish(active)
+                        if sensory:
+                            pilot.finish(active)
                         past.append(active)
                         report["completed"].append(
                             {"move": active, "reading": msg["done"], "t": mixer.tick / HZ}
@@ -292,9 +365,15 @@ def perform(
                         save()
                         skill = "ready"
                 if hearing and hearing.done():
-                    mixer.correct(hearing.result(), tracking=reactive)
+                    if sensory:
+                        pilot.correct(hearing.result())
+                        mixer.evidence, mixer.fresh = pilot.evidence, pilot.fresh
+                    else:
+                        mixer.correct(hearing.result(), tracking=reactive)
                     hearing = None
-                if mixer.tick % HZ == 0 and hearing is None:
+                if sensory and hearing is None and mixer.tick % 6 == 0:
+                    hearing = pool.submit(audition, *pilot.snapshot())
+                elif not sensory and mixer.tick % HZ == 0 and hearing is None:
                     hearing = pool.submit(
                         monitor, sources, mixer.heads, tuple(d.speed for d in mixer.decks)
                     )
@@ -319,16 +398,23 @@ def perform(
                                 send({"id": calls, "segment": len(past), "revise": nxt})
                     except (OpenAIError, ValueError, TypeError, KeyError, AttributeError) as exc:
                         decision.update(error=type(exc).__name__, received=mixer.tick / HZ)
+                        planned = None
+                        delay = (
+                            connection_delay(report["decisions"])
+                            if by_ear
+                            else (
+                                4 if sum("error" in x for x in report["decisions"]) <= 1 else None
+                            )
+                        )
                         if (
                             isinstance(exc, APIConnectionError)
                             and calls < limit
-                            and sum("error" in x for x in report["decisions"])
-                            <= (3 if by_ear else 1)
+                            and delay is not None
                         ):
-                            planned = None
-                            last_call = mixer.tick - 3 * HZ if not by_ear else mixer.tick
+                            # Re-listen with the latest master. Each new call
+                            # still counts against the authorized request cap.
+                            last_call = mixer.tick + round((delay - interval) * HZ)
                         else:
-                            planned = None
                             stop_reason = "Astra unavailable"
                             blocked = True
                     pending = None
@@ -368,16 +454,31 @@ def perform(
                             }
                             pictures = list(views.items())
                             if by_ear:
-                                state = ear_state(mixer, active, planned, limit - calls - 1, past)
+                                if sensory:
+                                    state = pilot.state(active, planned, limit - calls - 1, past)
+                                    if phrase_aware:
+                                        state["paced_blend"] = True
+                                    if bass_swap:
+                                        state["bass_swap"] = True
+                                else:
+                                    state = ear_state(
+                                        mixer, active, planned, limit - calls - 1, past
+                                    )
                                 if reactive:
                                     state.update(reactive=True, stage=skill)
                                 cue = (
                                     cue_pcm
-                                    if not mixer.decks[1].playing
-                                    and mixer.decks[1].head == mixer.decks[1].start
+                                    if (
+                                        not pilot.playing[1] and not past
+                                        if sensory
+                                        else not mixer.decks[1].playing
+                                        and mixer.decks[1].head == mixer.decks[1].start
+                                    )
                                     else b""
                                 )
                                 state["cue_seconds"] = len(cue) / (4 * RATE)
+                                if sensory:
+                                    validate_ear_state(state)
                                 context.update(proposed=planned, view_times=[], controls=state)
                                 request = (decide_by_ear, client, state, recent, cue)
                             elif continuous:
@@ -403,28 +504,44 @@ def perform(
                                 report["decisions"][-1]["accepted"] = mixer.tick / HZ
                             done_at = mixer.tick + round(tail * HZ)
                             planned = None
+                        elif key == "bassSwap" and not (bass_swap and ready_for_swap(pilot, past)):
+                            if not client:
+                                raise ValueError(
+                                    "Paired filters require matched, blended decks and a B bass cut"
+                                )
+                            planned = None
+                            skill = "prepare bass cut, match and center fader first"
                         elif len(past) >= 18:
                             return finish("Gesture limit")
                         elif (
-                            key == "cross"
-                            and mixer.matched
-                            and (not mixer.fresh or mixer.tick - mixer.evidence > HZ * 3)
-                        ):
+                            (key == "cross" and pilot.matched)
+                            or (sensory and key in ("matchA", "matchB"))
+                        ) and (not pilot.fresh or mixer.tick - pilot.evidence > HZ * 3):
                             skill = "listening"
-                            if mixer.tick / HZ - report["completed"][-1]["t"] > 15:
+                            if mixer.tick / HZ - (past and report["completed"][-1]["t"] or 0) > 15:
                                 return finish("Could not verify alignment")
                         else:
                             if client:
                                 report["decisions"][-1]["accepted"] = mixer.tick / HZ
                             active = planned
                             planned = None
-                            action = mixer.motion(active)
+                            action = pilot.motion(active)
+                            if sensory:
+                                mixer.follower = pilot.follower
                             mode = "solo"
                             if key in ("matchA", "matchB"):
-                                mode = "match"
-                            elif key == "cross" and mixer.matched:
+                                mode = "align" if sensory and pilot.wheel_only else "match"
+                                if phrase_aware:
+                                    report.setdefault("matching", []).append(
+                                        {
+                                            "mode": mode,
+                                            "t": mixer.tick / HZ,
+                                            "heard": pilot.readings,
+                                        }
+                                    )
+                            elif key == "cross" and pilot.matched:
                                 mode = "ride"
-                            send({**action, "mode": mode, "follower": mixer.follower})
+                            send({**action, "mode": mode, "follower": pilot.follower})
                             skill = "approach"
                 for side, deck in zip("AB", mixer.decks):
                     deck.contact = bool(
@@ -433,6 +550,8 @@ def perform(
                         and skill in ("scratch", "return")
                     )
                 pcm = mixer.render().tobytes()
+                if sensory:
+                    pilot.push(*(d.monitor_pcm for d in mixer.decks))
                 audio.writeframesraw(pcm)
                 rolling.append(pcm)
                 item = {

@@ -1,7 +1,7 @@
 [project]
 name = "taku-live"
 version = "0.1.0"
-description = "Desktop orchestration of learned robot skills in MuJoCo"
+description = "Bimanual DJ control and learned manipulation skills in Isaac Sim and MuJoCo"
 requires-python = ">=3.11,<3.14"
 license = "MIT"
 dependencies = [

@@ -60,17 +60,20 @@ def build(stage):
     l = stage.layout
     stage.group(panel, l.origin, l.axes)
 
-    def shell(x, y, z, size, color, r=None, solid=False):
-        return stage.shape(panel, (x, y, z), size, color, r, solid)
+    mount = panel
 
-    shell(0, 0, -0.013, (0.137, 0.270, 0.015), "graphite", solid=True)
-    shell(0, 0, 0.005, (0.135, 0.268, 0.003), "ink")
+    def shell(x, y, z, size, color, r=None, solid=False):
+        return stage.shape(mount, (x, y, z), size, color, r, solid)
+
+    wing = getattr(l, "wing", 0.0)
+    shell(0, 0, -0.013, (0.137, 0.270 + wing, 0.015), "graphite", solid=True)
+    shell(0, 0, 0.005, (0.135, 0.268 + wing, 0.003), "ink")
     for s, tint in [(-1, "teal"), (1, "light")]:
-        shell(0, 0.266 * s, 0.002, (0.138, 0.005, 0.011), "wood")
-        shell(0, 0.101 * s, 0.0082, (0.046, 0.0004, 0.0003), "steel")
-        shell(0.127, 0.166 * s, 0.009, (0.001, 0.090, 0.0005), tint)
+        shell(0, (0.266 + wing) * s, 0.002, (0.138, 0.005, 0.011), "wood")
+        shell(0, (0.101 + wing) * s, 0.0082, (0.046, 0.0004, 0.0003), "steel")
+        shell(0.127, (0.166 + wing) * s, 0.009, (0.001, 0.090, 0.0005), tint)
         for x in [-0.127, 0.126]:
-            for y in [0.023, 0.252]:
+            for y in [0.023, 0.252 + wing]:
                 shell(x, y * s, 0.0085, (0.003, 0.0008), "steel")
                 shell(x, y * s, 0.0094, (0.0004, 0.0023, 0.0001), "ink", rz(0.56))
         for i in range(12):
@@ -81,15 +84,19 @@ def build(stage):
                 (0.002, 0.0035, 0.0005),
                 "coral" if i == 11 else tint if i < 8 else "graphite",
             )
-    for name, (x, y) in PARTS.items():
+    for name, (x, y) in l.centers.items():
+        if getattr(l, "modular", False):
+            mount = panel + "/station_" + name
+            stage.group(mount, np.zeros(3), np.eye(3))
         k = kind(name)
         side = name[-1]
         accent = "teal" if side == "A" else "light"
         p = l.origin + l.axes @ [x, y, 0.0]
         rot = l.axes
+        size = getattr(l, "sizes", {}).get(name, 1.0)
         if k in KNOBS:
             jog = k == "jog"
-            rad = 0.023
+            rad = 0.023 * size
             z = 0.040
             shell(x, y, 0.010, (0.080 if jog else 0.043, 0.0015), "steel")
             shell(x, y, 0.012, (0.078 if jog else 0.041, 0.0015), "ink")
@@ -170,15 +177,17 @@ def build(stage):
             )
             stage.joint(name, None, p, rot, "Y", (-SLIDE, SLIDE), 0, 2.0)
             stage.shape(body, (0, 0, 0.021), (0.017, 0.011, 0.009), "ink")
-            stage.shape(body, (0, 0, 0.041), (0.024, 0.019, 0.015), "steel", solid=True)
+            stage.shape(
+                body, (0, 0, 0.041), (0.024 * size, 0.019 * size, 0.015), "steel", solid=True
+            )
             stage.shape(body, (0, 0, 0.056), (0.021, 0.017, 0.0004), "steel")
             for j in (-1, 1):
                 stage.shape(body, (0.020 * j, 0, 0.0566), (0.0025, 0.017, 0.00085), "graphite")
             stage.shape(body, (0, 0, 0.0567), (0.020, 0.0006, 0.00034), "graphite")
             if k == "cross":
-                plate(stage, panel, (x - 0.037, y), "A    BLEND    B", 0.033)
+                plate(stage, mount, (x - 0.037, y), "A    BLEND    B", 0.033)
             else:
-                plate(stage, panel, (x + 0.036, y), "PITCH " + side, 0.024)
+                plate(stage, mount, (x + 0.036, y), "PITCH " + side, 0.024)
         else:
             shell(x, y, 0.010, (0.026, 0.026, 0.002), "navy")
             shell(x, y, 0.013, (0.024, 0.024, 0.0015), accent)
@@ -189,19 +198,38 @@ def build(stage):
             stage.shape(
                 body,
                 (0, 0, 0.037),
-                (0.018, 0.018, 0.004),
+                (0.018 * size, 0.018 * size, 0.004),
                 "coral" if k == "play" else "slate",
                 solid=True,
             )
             stage.shape(body, (0, 0, 0.041), (0.012, 0.0005), accent)
             stage.shape(body, (0, 0, 0.0415), (0.009, 0.0003), "ink")
-            plate(stage, body, (0, 0), k.upper() + " " + side, 0.017, 0.042)
+            if getattr(l, "modular", False):
+                # Embossed transport symbols. The plate moves with its switch.
+                if k == "play":
+                    for j in range(9):
+                        stage.shape(
+                            body,
+                            (0, (j - 4) * 0.0019, 0.042),
+                            (0.010 - j * 0.0011, 0.001, 0.00035),
+                            "ivory",
+                        )
+                elif k == "cue":
+                    stage.shape(body, (0, 0, 0.042), (0.007, 0.007, 0.0004), "ivory")
+                elif k == "loop":
+                    for s in (-1, 1):
+                        stage.shape(body, (0, s * 0.004, 0.042), (0.008, 0.0017, 0.0004), "ivory")
+                else:
+                    plate(stage, body, (0, 0), k.upper(), 0.017, 0.042)
+            else:
+                plate(stage, body, (0, 0), k.upper() + " " + side, 0.017, 0.042)
+    mount = panel
     # Twin displays occupy the strip beyond the gripper work envelope.
-    shell(0.168, 0, -0.009, (0.035, 0.268, 0.021), "graphite")
+    shell(0.168, 0, -0.009, (0.035, 0.268 + wing, 0.021), "graphite")
     for s, tag, tint in [(-1, "A", "teal"), (1, "B", "light")]:
-        shell(0.166, s * 0.131, 0.013, (0.030, 0.126, 0.0012), "ink")
-        plate(stage, panel, (0.167, s * 0.228), "DECK " + tag, 0.023, 0.0148)
-        for i in range(54):
+        shell(0.166, s * (0.131 + wing / 2), 0.013, (0.030, 0.126 + wing / 2, 0.0012), "ink")
+        plate(stage, panel, (0.167, s * (0.228 + wing)), "DECK " + tag, 0.023, 0.0148)
+        for i in range(54 + int(wing / 0.0034)):
             y = s * 0.107 + (i - 26.5) * 0.0034
             h = 0.004 + 0.013 * abs(np.sin(i * 0.19 + s) * np.cos(i * 0.97))
             shell(0.166, y, 0.0148, (h, 0.0013, 0.0004), tint if i % 8 else "ivory")

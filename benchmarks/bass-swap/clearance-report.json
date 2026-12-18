@@ -1,0 +1,50 @@
+{
+  "scope": "All 81 cross-arm link pairs, including both jaws and wrists",
+  "triangles": 324898,
+  "minimum_required_mm": 5.0,
+  "method": "Projected mesh envelopes over linear translation and shortest-arc rotation between samples",
+  "physics": {
+    "samples": 6870,
+    "intervals": 6869,
+    "unresolved_intervals": 0,
+    "lower_bound_mm": 11.48,
+    "tightest_interval_start": 6800,
+    "pair": [
+      "link6",
+      "left_link6"
+    ],
+    "passed": true,
+    "swap_lower_bound_mm": 36.47,
+    "mesh_test": {
+      "scope": "Moving links against non-adjacent moving links and fixed robot body at each sample",
+      "triangles": 669354,
+      "pairs": 387,
+      "intersections": 0,
+      "first": null
+    }
+  },
+  "physics_hz": 180,
+  "replay": {
+    "samples": 6084,
+    "intervals": 6083,
+    "unresolved_intervals": 0,
+    "lower_bound_mm": 11.63,
+    "tightest_interval_start": 3733,
+    "pair": [
+      "link6",
+      "left_link6"
+    ],
+    "passed": true,
+    "swap_lower_bound_mm": 36.47,
+    "mesh_test": {
+      "scope": "Moving links against non-adjacent moving links and fixed robot body at each sample",
+      "triangles": 669354,
+      "pairs": 387,
+      "intersections": 0,
+      "first": null
+    },
+    "pose_rounding_bound_mm": 0.051
+  },
+  "replay_fps": 60,
+  "passed": true
+}

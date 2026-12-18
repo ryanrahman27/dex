@@ -9,6 +9,7 @@ import wave
 from pathlib import Path
 
 from taku_live.console_conductor import MODEL, audition
+from taku_live.console_headphones import validate_ear_state
 from taku_live.console_radio import HZ, RATE, N
 
 
@@ -40,6 +41,10 @@ def verify(folder):
     revisions = []
     unanswered = []
     for n, turn in enumerate(turns, 1):
+        if report.get("sensory"):
+            if not by_ear:
+                raise ValueError("Sensory direction requires by-ear mode")
+            validate_ear_state(turn["controls"])
         if turn.get("error") == "APIConnectionError" and not {
             "action",
             "accepted",

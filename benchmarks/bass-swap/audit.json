@@ -1,0 +1,94 @@
+{
+  "seed": 226,
+  "seconds": 101.4,
+  "matched_overlap_s": 31.65,
+  "estimated_ms": {
+    "median": 3.251,
+    "p95": 13.802,
+    "max": 14.052
+  },
+  "min_tip_distance_mm": 200.0,
+  "together_steps": 234,
+  "both_controls_moved": 20,
+  "paired_filter_ticks": 12,
+  "frames": 1144,
+  "mechanisms": [
+    {
+      "control": "filterB",
+      "value": 26,
+      "measured": 24.241,
+      "passed": true
+    },
+    {
+      "control": "loopB",
+      "value": 0,
+      "measured": 9.0,
+      "passed": true
+    },
+    {
+      "control": "playB",
+      "value": 0,
+      "measured": 9.0,
+      "passed": true
+    },
+    {
+      "control": "alignB",
+      "value": 0,
+      "measured": -0.231,
+      "passed": true
+    },
+    {
+      "control": "cross",
+      "value": 50,
+      "measured": 49.216,
+      "passed": true
+    },
+    {
+      "control": "filterA",
+      "value": 26,
+      "measured": 24.732,
+      "paired_ticks": 12,
+      "passed": true
+    },
+    {
+      "control": "filterB",
+      "value": 0.0,
+      "measured": -0.888,
+      "paired_ticks": 12,
+      "passed": true
+    },
+    {
+      "control": "loopB",
+      "value": 0,
+      "measured": 9.0,
+      "passed": true
+    },
+    {
+      "control": "cross",
+      "value": 100,
+      "measured": 100.0,
+      "passed": true
+    }
+  ],
+  "positions_matched": true,
+  "pcm_identical": true,
+  "pcm_sha256": "b58e6e02a04d1be37b6fa16186b029d0f228baa4324e3b11fa9bee43ac40a5be",
+  "transition_s": [
+    29.15,
+    60.75
+  ],
+  "median_request_interval_s": 1.6,
+  "native_grid_approx_ms": [
+    11.57,
+    12.07,
+    12.07
+  ],
+  "grid_note": "Assumes fixed 120 BPM grids with beat origins at 55 and 390 ms. Not used by the controller.",
+  "match_duration_s": [
+    3.0
+  ],
+  "incoming_change_s": 74.1,
+  "mix_at_change_pct": 100.0,
+  "fade_complete_s": 61.1,
+  "margin_s": 13.0
+}

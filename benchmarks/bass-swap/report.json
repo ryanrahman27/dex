@@ -1,0 +1,2282 @@
+{
+  "seed": 226,
+  "sensory": true,
+  "phrase_aware": true,
+  "bass_swap": true,
+  "reactive": true,
+  "by_ear": true,
+  "source": "astra",
+  "result": "Set complete",
+  "cue_seconds": [
+    24.0,
+    8.388
+  ],
+  "explicit_cue_b": true,
+  "review_interval": 1.5,
+  "completed": [
+    {
+      "move": {
+        "control": "filterB",
+        "value": 26
+      },
+      "reading": {
+        "released": true
+      },
+      "t": 8.95
+    },
+    {
+      "move": {
+        "control": "loopB",
+        "value": 0
+      },
+      "reading": {
+        "released": true
+      },
+      "t": 13.2
+    },
+    {
+      "move": {
+        "control": "playB",
+        "value": 0
+      },
+      "reading": {
+        "released": true
+      },
+      "t": 17.3
+    },
+    {
+      "move": {
+        "control": "matchB",
+        "value": 0
+      },
+      "reading": {
+        "released": true
+      },
+      "t": 20.45
+    },
+    {
+      "move": {
+        "control": "cross",
+        "value": 50
+      },
+      "reading": {
+        "released": true
+      },
+      "t": 35.3
+    },
+    {
+      "move": {
+        "control": "bassSwap",
+        "value": 26
+      },
+      "reading": {
+        "released": true
+      },
+      "t": 44.1
+    },
+    {
+      "move": {
+        "control": "loopB",
+        "value": 0
+      },
+      "reading": {
+        "released": true
+      },
+      "t": 47.85
+    },
+    {
+      "move": {
+        "control": "cross",
+        "value": 100
+      },
+      "reading": {
+        "released": true
+      },
+      "t": 62.55
+    }
+  ],
+  "matching": [
+    {
+      "mode": "align",
+      "t": 17.45,
+      "heard": [
+        [
+          120.03699747036097,
+          0.68,
+          0.3050787253924464
+        ],
+        [
+          119.98831066669437,
+          0.6997369900006234,
+          1.0
+        ]
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "at": 2.0,
+      "received": 4.7,
+      "action": {
+        "control": "filterB",
+        "value": 26
+      },
+      "accepted": 4.7,
+      "model": "gpt-6.3-astra",
+      "seconds": 2.0,
+      "cue_seconds": 3.0,
+      "proposed": null,
+      "skill": "ready",
+      "controls": {
+        "active": null,
+        "proposed": null,
+        "remaining_calls": 63,
+        "completed": [],
+        "playing": [
+          true,
+          false
+        ],
+        "follower": null,
+        "audio_only": true,
+        "intro_remaining_s": 27.8,
+        "paced_blend": true,
+        "bass_swap": true,
+        "reactive": true,
+        "stage": "ready",
+        "cue_seconds": 3.0
+      }
+    },
+    {
+      "at": 4.75,
+      "received": 5.05,
+      "error": "APIConnectionError",
+      "proposed": null,
+      "skill": "approach",
+      "controls": {
+        "active": {
+          "control": "filterB",
+          "value": 26
+        },
+        "proposed": null,
+        "remaining_calls": 62,
+        "completed": [],
+        "playing": [
+          true,
+          false
+        ],
+        "follower": null,
+        "audio_only": true,
+        "intro_remaining_s": 27.8,
+        "paced_blend": true,
+        "bass_swap": true,
+        "reactive": true,
+        "stage": "approach",
+        "cue_seconds": 3.0
+      }
+    },
+    {
+      "at": 5.4,
+      "received": 7.5,
+      "action": {
+        "control": "loopB",
+        "value": 0
+      },
+      "model": "gpt-6.3-astra",
+      "seconds": 4.4,
+      "cue_seconds": 3.0,
+      "proposed": null,
+      "skill": "clear",
+      "controls": {
+        "active": {
+          "control": "filterB",
+          "value": 26
+        },
+        "proposed": null,
+        "remaining_calls": 61,
+        "completed": [],
+        "playing": [
+          true,
+          false
+        ],
+        "follower": null,
+        "audio_only": true,
+        "intro_remaining_s": 27.8,
+        "paced_blend": true,
+        "bass_swap": true,
+        "reactive": true,
+        "stage": "clear",
+        "cue_seconds": 3.0
+      }
+    },
+    {
+      "at": 7.5,
+      "received": 9.6,
+      "action": {
+        "control": "loopB",
+        "value": 0
+      },
+      "accepted": 9.6,
+      "model": "gpt-6.3-astra",
+      "seconds": 4.0,
+      "cue_seconds": 3.0,
+      "proposed": {
+        "control": "loopB",
+        "value": 0
+      },
+      "skill": "reach",
+      "controls": {
+        "active": {
+          "control": "filterB",
+          "value": 26
+        },
+        "proposed": {
+          "control": "loopB",
+          "value": 0
+        },
+        "remaining_calls": 60,
+        "completed": [],
+        "playing": [
+          true,
+          false
+        ],
+        "follower": null,
+        "audio_only": true,
+        "intro_remaining_s": 27.8,
+        "paced_blend": true,
+        "bass_swap": true,
+        "reactive": true,
+        "stage": "reach",
+        "cue_seconds": 3.0
+      }
+    },
+    {
+      "at": 9.65,
+      "received": 11.85,
+      "action": {
+        "control": "playB",
+        "value": 0
+      },
+      "model": "gpt-6.3-astra",
+      "seconds": 4.0,
+      "cue_seconds": 0.0,
+      "proposed": null,
+      "skill": "approach",
+      "controls": {
+        "active": {
+          "control": "loopB",
+          "value": 0
+        },
+        "proposed": null,
+        "remaining_calls": 59,
+        "completed": [
+          {
+            "control": "filterB",
+            "value": 26
+          }
+        ],
+        "playing": [
+          true,
+          false
+        ],
+        "follower": null,
+        "audio_only": true,
+        "intro_remaining_s": 27.8,
+        "paced_blend": true,
+        "bass_swap": true,
+        "reactive": true,
+        "stage": "approach",
+        "cue_seconds": 0.0
+      }
+    },
+    {
+      "at": 11.85,
+      "received": 13.9,
+      "action": {
+        "control": "playB",
+        "value": 0
+      },
+      "accepted": 13.9,
+      "model": "gpt-6.3-astra",
+      "seconds": 4.0,
+      "cue_seconds": 0.0,
+      "proposed": {
+        "control": "playB",
+        "value": 0
+      },
+      "skill": "press",
+      "controls": {
+        "active": {
+          "control": "loopB",
+          "value": 0
+        },
+        "proposed": {
+          "control": "playB",
+          "value": 0
+        },
+        "remaining_calls": 58,
+        "completed": [
+          {
+            "control": "filterB",
+            "value": 26
+          }
+        ],
+        "playing": [
+          true,
+          false
+        ],
+        "follower": null,
+        "audio_only": true,
+        "intro_remaining_s": 27.8,
+        "paced_blend": true,
+        "bass_swap": true,
+        "reactive": true,
+        "stage": "press",
+        "cue_seconds": 0.0
+      }
+    },
+    {
+      "at": 13.95,
+      "received": 15.9,
+      "action": {
+        "control": "matchB",
+        "value": 0
+      },
+      "model": "gpt-6.3-astra",
+      "seconds": 4.0,
+      "cue_seconds": 0.0,
+      "proposed": null,
+      "skill": "approach",
+      "controls": {
+        "active": {
+          "control": "playB",
+          "value": 0
+        },
+        "proposed": null,
+        "remaining_calls": 57,
+        "completed": [
+          {
+            "control": "filterB",
+            "value": 26
+          },
+          {
+            "control": "loopB",
+            "value": 0
+          }
+        ],
+        "playing": [
+          true,
+          false
+        ],
+        "follower": null,
+        "audio_only": true,
+        "intro_remaining_s": 27.8,
+        "intro_loop_requested": true,
+        "paced_blend": true,
+        "bass_swap": true,
+        "reactive": true,
+        "stage": "approach",
+        "cue_seconds": 0.0
+      }
+    },
+    {
+      "at": 15.9,
+      "received": 17.45,
+      "action": {
+        "control": "matchB",
+        "value": 0
+      },
+      "accepted": 17.45,
+      "model": "gpt-6.3-astra",
+      "seconds": 4.0,
+      "cue_seconds": 0.0,
+      "proposed": {
+        "control": "matchB",
+        "value": 0
+      },
+      "skill": "press",
+      "controls": {
+        "active": {
+          "control": "playB",
+          "value": 0
+        },
+        "proposed": {
+          "control": "matchB",
+          "value": 0
+        },
+        "remaining_calls": 56,
+        "completed": [
+          {
+            "control": "filterB",
+            "value": 26
+          },
+          {
+            "control": "loopB",
+            "value": 0
+          }
+        ],
+        "playing": [
+          true,
+          false
+        ],
+        "follower": null,
+        "audio_only": true,
+        "intro_remaining_s": 27.8,
+        "intro_loop_requested": true,
+        "paced_blend": true,
+        "bass_swap": true,
+        "reactive": true,
+        "stage": "press",
+        "cue_seconds": 0.0
+      }
+    },
+    {
+      "at": 17.5,
+      "received": 19.0,
+      "action": {
+        "control": "cross",
+        "value": 50
+      },
+      "model": "gpt-6.3-astra",
+      "seconds": 4.0,
+      "cue_seconds": 0.0,
+      "proposed": null,
+      "skill": "approach",
+      "controls": {
+        "active": {
+          "control": "matchB",
+          "value": 0
+        },
+        "proposed": null,
+        "remaining_calls": 55,
+        "completed": [
+          {
+            "control": "filterB",
+            "value": 26
+          },
+          {
+            "control": "loopB",
+            "value": 0
+          },
+          {
+            "control": "playB",
+            "value": 0
+          }
+        ],
+        "playing": [
+          true,
+          true
+        ],
+        "follower": null,
+        "audio_only": true,
+        "intro_remaining_s": 26.3,
+        "intro_loop_requested": true,
+        "paced_blend": true,
+        "bass_swap": true,
+        "reactive": true,
+        "stage": "approach",
+        "cue_seconds": 0.0
+      }
+    },
+    {
+      "at": 19.0,
+      "received": 20.9,
+      "action": {
+        "control": "cross",
+        "value": 50
+      },
+      "accepted": 20.9,
+      "model": "gpt-6.3-astra",
+      "seconds": 4.0,
+      "cue_seconds": 0.0,
+      "proposed": {
+        "control": "cross",
+        "value": 50
+      },
+      "skill": "reach",
+      "controls": {
+        "active": {
+          "control": "matchB",
+          "value": 0
+        },
+        "proposed": {
+          "control": "cross",
+          "value": 50
+        },
+        "remaining_calls": 54,
+        "completed": [
+          {
+            "control": "filterB",
+            "value": 26
+          },
+          {
+            "control": "loopB",
+            "value": 0
+          },
+          {
+            "control": "playB",
+            "value": 0
+          }
+        ],
+        "playing": [
+          true,
+          true
+        ],
+        "follower": null,
+        "audio_only": true,
+        "intro_remaining_s": 26.8,
+        "intro_loop_requested": true,
+        "paced_blend": true,
+        "bass_swap": true,
+        "reactive": true,
+        "stage": "reach",
+        "cue_seconds": 0.0
+      }
+    },
+    {
+      "at": 20.95,
+      "received": 22.55,
+      "action": {
+        "control": "bassSwap",
+        "value": 26
+      },
+      "model": "gpt-6.3-astra",
+      "seconds": 4.0,
+      "cue_seconds": 0.0,
+      "proposed": null,
+      "skill": "approach",
+      "controls": {
+        "active": {
+          "control": "cross",
+          "value": 50
+        },
+        "proposed": null,
+        "remaining_calls": 53,
+        "completed": [
+          {
+            "control": "filterB",
+            "value": 26
+          },
+          {
+            "control": "loopB",
+            "value": 0
+          },
+          {
+            "control": "playB",
+            "value": 0
+          },
+          {
+            "control": "matchB",
+            "value": 0
+          }
+        ],
+        "playing": [
+          true,
+          true
+        ],
+        "follower": "B",
+        "audio_only": true,
+        "intro_remaining_s": 26.9,
+        "intro_loop_requested": true,
+        "paced_blend": true,
+        "bass_swap": true,
+        "reactive": true,
+        "stage": "approach",
+        "cue_seconds": 0.0
+      }
+    },
+    {
+      "at": 22.55,
+      "received": 24.4,
+      "action": {
+        "control": "bassSwap",
+        "value": 26
+      },
+      "model": "gpt-6.3-astra",
+      "seconds": 4.0,
+      "cue_seconds": 0.0,
+      "proposed": {
+        "control": "bassSwap",
+        "value": 26
+      },
+      "skill": "grasp",
+      "controls": {
+        "active": {
+          "control": "cross",
+          "value": 50
+        },
+        "proposed": {
+          "control": "bassSwap",
+          "value": 26
+        },
+        "remaining_calls": 52,
+        "completed": [
+          {
+            "control": "filterB",
+            "value": 26
+          },
+          {
+            "control": "loopB",
+            "value": 0
+          },
+          {
+            "control": "playB",
+            "value": 0
+          },
+          {
+            "control": "matchB",
+            "value": 0
+          }
+        ],
+        "playing": [
+          true,
+          true
+        ],
+        "follower": "B",
+        "audio_only": true,
+        "intro_remaining_s": 27.3,
+        "intro_loop_requested": true,
+        "paced_blend": true,
+        "bass_swap": true,
+        "reactive": true,
+        "stage": "grasp",
+        "cue_seconds": 0.0
+      }
+    },
+    {
+      "at": 24.4,
+      "received": 26.2,
+      "action": {
+        "control": "bassSwap",
+        "value": 26
+      },
+      "model": "gpt-6.3-astra",
+      "seconds": 4.0,
+      "cue_seconds": 0.0,
+      "proposed": {
+        "control": "bassSwap",
+        "value": 26
+      },
+      "skill": "reach",
+      "controls": {
+        "active": {
+          "control": "cross",
+          "value": 50
+        },
+        "proposed": {
+          "control": "bassSwap",
+          "value": 26
+        },
+        "remaining_calls": 51,
+        "completed": [
+          {
+            "control": "filterB",
+            "value": 26
+          },
+          {
+            "control": "loopB",
+            "value": 0
+          },
+          {
+            "control": "playB",
+            "value": 0
+          },
+          {
+            "control": "matchB",
+            "value": 0
+          }
+        ],
+        "playing": [
+          true,
+          true
+        ],
+        "follower": "B",
+        "audio_only": true,
+        "intro_remaining_s": 27.4,
+        "intro_loop_requested": true,
+        "paced_blend": true,
+        "bass_swap": true,
+        "reactive": true,
+        "stage": "reach",
+        "cue_seconds": 0.0
+      }
+    },
+    {
+      "at": 26.2,
+      "received": 27.6,
+      "action": {
+        "control": "bassSwap",
+        "value": 26
+      },
+      "model": "gpt-6.3-astra",
+      "seconds": 4.0,
+      "cue_seconds": 0.0,
+      "proposed": {
+        "control": "bassSwap",
+        "value": 26
+      },
+      "skill": "listen",
+      "controls": {
+        "active": {
+          "control": "cross",
+          "value": 50
+        },
+        "proposed": {
+          "control": "bassSwap",
+          "value": 26
+        },
+        "remaining_calls": 50,
+        "completed": [
+          {
+            "control": "filterB",
+            "value": 26
+          },
+          {
+            "control": "loopB",
+            "value": 0
+          },
+          {
+            "control": "playB",
+            "value": 0
+          },
+          {
+            "control": "matchB",
+            "value": 0
+          }
+        ],
+        "playing": [
+          true,
+          true
+        ],
+        "follower": "B",
+        "audio_only": true,
+        "intro_remaining_s": 27.6,
+        "intro_loop_requested": true,
+        "paced_blend": true,
+        "bass_swap": true,
+        "reactive": true,
+        "stage": "listen",
+        "cue_seconds": 0.0
+      }
+    },
+    {
+      "at": 27.7,
+      "received": 29.5,
+      "action": {
+        "control": "bassSwap",
+        "value": 26
+      },
+      "model": "gpt-6.3-astra",
+      "seconds": 4.0,
+      "cue_seconds": 0.0,
+      "proposed": {
+        "control": "bassSwap",
+        "value": 26
+      },
+      "skill": "listen",
+      "controls": {
+        "active": {
+          "control": "cross",
+          "value": 50
+        },
+        "proposed": {
+          "control": "bassSwap",
+          "value": 26
+        },
+        "remaining_calls": 49,
+        "completed": [
+          {
+            "control": "filterB",
+            "value": 26
+          },
+          {
+            "control": "loopB",
+            "value": 0
+          },
+          {
+            "control": "playB",
+            "value": 0
+          },
+          {
+            "control": "matchB",
+            "value": 0
+          }
+        ],
+        "playing": [
+          true,
+          true
+        ],
+        "follower": "B",
+        "audio_only": true,
+        "intro_remaining_s": 26.1,
+        "intro_loop_requested": true,
+        "paced_blend": true,
+        "bass_swap": true,
+        "reactive": true,
+        "stage": "listen",
+        "cue_seconds": 0.0
+      }
+    },
+    {
+      "at": 29.5,
+      "received": 31.05,
+      "action": {
+        "control": "bassSwap",
+        "value": 26
+      },
+      "model": "gpt-6.3-astra",
+      "seconds": 4.0,
+      "cue_seconds": 0.0,
+      "proposed": {
+        "control": "bassSwap",
+        "value": 26
+      },
+      "skill": "blend",
+      "controls": {
+        "active": {
+          "control": "cross",
+          "value": 50
+        },
+        "proposed": {
+          "control": "bassSwap",
+          "value": 26
+        },
+        "remaining_calls": 48,
+        "completed": [
+          {
+            "control": "filterB",
+            "value": 26
+          },
+          {
+            "control": "loopB",
+            "value": 0
+          },
+          {
+            "control": "playB",
+            "value": 0
+          },
+          {
+            "control": "matchB",
+            "value": 0
+          }
+        ],
+        "playing": [
+          true,
+          true
+        ],
+        "follower": "B",
+        "audio_only": true,
+        "intro_remaining_s": 26.3,
+        "intro_loop_requested": true,
+        "paced_blend": true,
+        "bass_swap": true,
+        "reactive": true,
+        "stage": "blend",
+        "cue_seconds": 0.0
+      }
+    },
+    {
+      "at": 31.05,
+      "received": 32.85,
+      "action": {
+        "control": "bassSwap",
+        "value": 26
+      },
+      "model": "gpt-6.3-astra",
+      "seconds": 4.0,
+      "cue_seconds": 0.0,
+      "proposed": {
+        "control": "bassSwap",
+        "value": 26
+      },
+      "skill": "blend",
+      "controls": {
+        "active": {
+          "control": "cross",
+          "value": 50
+        },
+        "proposed": {
+          "control": "bassSwap",
+          "value": 26
+        },
+        "remaining_calls": 47,
+        "completed": [
+          {
+            "control": "filterB",
+            "value": 26
+          },
+          {
+            "control": "loopB",
+            "value": 0
+          },
+          {
+            "control": "playB",
+            "value": 0
+          },
+          {
+            "control": "matchB",
+            "value": 0
+          }
+        ],
+        "playing": [
+          true,
+          true
+        ],
+        "follower": "B",
+        "audio_only": true,
+        "intro_remaining_s": 26.8,
+        "intro_loop_requested": true,
+        "paced_blend": true,
+        "bass_swap": true,
+        "reactive": true,
+        "stage": "blend",
+        "cue_seconds": 0.0
+      }
+    },
+    {
+      "at": 32.85,
+      "received": 34.5,
+      "action": {
+        "control": "bassSwap",
+        "value": 26
+      },
+      "model": "gpt-6.3-astra",
+      "seconds": 4.0,
+      "cue_seconds": 0.0,
+      "proposed": {
+        "control": "bassSwap",
+        "value": 26
+      },
+      "skill": "blend",
+      "controls": {
+        "active": {
+          "control": "cross",
+          "value": 50
+        },
+        "proposed": {
+          "control": "bassSwap",
+          "value": 26
+        },
+        "remaining_calls": 46,
+        "completed": [
+          {
+            "control": "filterB",
+            "value": 26
+          },
+          {
+            "control": "loopB",
+            "value": 0
+          },
+          {
+            "control": "playB",
+            "value": 0
+          },
+          {
+            "control": "matchB",
+            "value": 0
+          }
+        ],
+        "playing": [
+          true,
+          true
+        ],
+        "follower": "B",
+        "audio_only": true,
+        "intro_remaining_s": 25.0,
+        "intro_loop_requested": true,
+        "paced_blend": true,
+        "bass_swap": true,
+        "reactive": true,
+        "stage": "blend",
+        "cue_seconds": 0.0
+      }
+    },
+    {
+      "at": 34.5,
+      "received": 36.15,
+      "action": {
+        "control": "bassSwap",
+        "value": 26
+      },
+      "accepted": 36.15,
+      "model": "gpt-6.3-astra",
+      "seconds": 4.0,
+      "cue_seconds": 0.0,
+      "proposed": {
+        "control": "bassSwap",
+        "value": 26
+      },
+      "skill": "retract",
+      "controls": {
+        "active": {
+          "control": "cross",
+          "value": 50
+        },
+        "proposed": {
+          "control": "bassSwap",
+          "value": 26
+        },
+        "remaining_calls": 45,
+        "completed": [
+          {
+            "control": "filterB",
+            "value": 26
+          },
+          {
+            "control": "loopB",
+            "value": 0
+          },
+          {
+            "control": "playB",
+            "value": 0
+          },
+          {
+            "control": "matchB",
+            "value": 0
+          }
+        ],
+        "playing": [
+          true,
+          true
+        ],
+        "follower": "B",
+        "audio_only": true,
+        "intro_remaining_s": 27.3,
+        "intro_loop_requested": true,
+        "paced_blend": true,
+        "bass_swap": true,
+        "reactive": true,
+        "stage": "retract",
+        "cue_seconds": 0.0
+      }
+    },
+    {
+      "at": 36.2,
+      "received": 37.85,
+      "action": {
+        "control": "loopB",
+        "value": 0
+      },
+      "model": "gpt-6.3-astra",
+      "seconds": 4.0,
+      "cue_seconds": 0.0,
+      "proposed": null,
+      "skill": "approach",
+      "controls": {
+        "active": {
+          "control": "bassSwap",
+          "value": 26
+        },
+        "proposed": null,
+        "remaining_calls": 44,
+        "completed": [
+          {
+            "control": "filterB",
+            "value": 26
+          },
+          {
+            "control": "loopB",
+            "value": 0
+          },
+          {
+            "control": "playB",
+            "value": 0
+          },
+          {
+            "control": "matchB",
+            "value": 0
+          },
+          {
+            "control": "cross",
+            "value": 50
+          }
+        ],
+        "playing": [
+          true,
+          true
+        ],
+        "follower": "B",
+        "audio_only": true,
+        "intro_remaining_s": 25.6,
+        "intro_loop_requested": true,
+        "paced_blend": true,
+        "bass_swap": true,
+        "reactive": true,
+        "stage": "approach",
+        "cue_seconds": 0.0
+      }
+    },
+    {
+      "at": 37.85,
+      "received": 39.25,
+      "action": {
+        "control": "loopB",
+        "value": 0
+      },
+      "model": "gpt-6.3-astra",
+      "seconds": 4.0,
+      "cue_seconds": 0.0,
+      "proposed": {
+        "control": "loopB",
+        "value": 0
+      },
+      "skill": "reach",
+      "controls": {
+        "active": {
+          "control": "bassSwap",
+          "value": 26
+        },
+        "proposed": {
+          "control": "loopB",
+          "value": 0
+        },
+        "remaining_calls": 43,
+        "completed": [
+          {
+            "control": "filterB",
+            "value": 26
+          },
+          {
+            "control": "loopB",
+            "value": 0
+          },
+          {
+            "control": "playB",
+            "value": 0
+          },
+          {
+            "control": "matchB",
+            "value": 0
+          },
+          {
+            "control": "cross",
+            "value": 50
+          }
+        ],
+        "playing": [
+          true,
+          true
+        ],
+        "follower": "B",
+        "audio_only": true,
+        "intro_remaining_s": 26.0,
+        "intro_loop_requested": true,
+        "paced_blend": true,
+        "bass_swap": true,
+        "reactive": true,
+        "stage": "reach",
+        "cue_seconds": 0.0
+      }
+    },
+    {
+      "at": 39.35,
+      "received": 40.7,
+      "action": {
+        "control": "loopB",
+        "value": 0
+      },
+      "model": "gpt-6.3-astra",
+      "seconds": 4.0,
+      "cue_seconds": 0.0,
+      "proposed": {
+        "control": "loopB",
+        "value": 0
+      },
+      "skill": "reach",
+      "controls": {
+        "active": {
+          "control": "bassSwap",
+          "value": 26
+        },
+        "proposed": {
+          "control": "loopB",
+          "value": 0
+        },
+        "remaining_calls": 42,
+        "completed": [
+          {
+            "control": "filterB",
+            "value": 26
+          },
+          {
+            "control": "loopB",
+            "value": 0
+          },
+          {
+            "control": "playB",
+            "value": 0
+          },
+          {
+            "control": "matchB",
+            "value": 0
+          },
+          {
+            "control": "cross",
+            "value": 50
+          }
+        ],
+        "playing": [
+          true,
+          true
+        ],
+        "follower": "B",
+        "audio_only": true,
+        "intro_remaining_s": 26.5,
+        "intro_loop_requested": true,
+        "paced_blend": true,
+        "bass_swap": true,
+        "reactive": true,
+        "stage": "reach",
+        "cue_seconds": 0.0
+      }
+    },
+    {
+      "at": 40.85,
+      "received": 42.65,
+      "action": {
+        "control": "loopB",
+        "value": 0
+      },
+      "model": "gpt-6.3-astra",
+      "seconds": 4.0,
+      "cue_seconds": 0.0,
+      "proposed": {
+        "control": "loopB",
+        "value": 0
+      },
+      "skill": "grasp",
+      "controls": {
+        "active": {
+          "control": "bassSwap",
+          "value": 26
+        },
+        "proposed": {
+          "control": "loopB",
+          "value": 0
+        },
+        "remaining_calls": 41,
+        "completed": [
+          {
+            "control": "filterB",
+            "value": 26
+          },
+          {
+            "control": "loopB",
+            "value": 0
+          },
+          {
+            "control": "playB",
+            "value": 0
+          },
+          {
+            "control": "matchB",
+            "value": 0
+          },
+          {
+            "control": "cross",
+            "value": 50
+          }
+        ],
+        "playing": [
+          true,
+          true
+        ],
+        "follower": "B",
+        "audio_only": true,
+        "intro_remaining_s": 27.0,
+        "intro_loop_requested": true,
+        "paced_blend": true,
+        "bass_swap": true,
+        "reactive": true,
+        "stage": "grasp",
+        "cue_seconds": 0.0
+      }
+    },
+    {
+      "at": 42.65,
+      "received": 44.35,
+      "action": {
+        "control": "loopB",
+        "value": 0
+      },
+      "accepted": 44.35,
+      "model": "gpt-6.3-astra",
+      "seconds": 4.0,
+      "cue_seconds": 0.0,
+      "proposed": {
+        "control": "loopB",
+        "value": 0
+      },
+      "skill": "swap",
+      "controls": {
+        "active": {
+          "control": "bassSwap",
+          "value": 26
+        },
+        "proposed": {
+          "control": "loopB",
+          "value": 0
+        },
+        "remaining_calls": 40,
+        "completed": [
+          {
+            "control": "filterB",
+            "value": 26
+          },
+          {
+            "control": "loopB",
+            "value": 0
+          },
+          {
+            "control": "playB",
+            "value": 0
+          },
+          {
+            "control": "matchB",
+            "value": 0
+          },
+          {
+            "control": "cross",
+            "value": 50
+          }
+        ],
+        "playing": [
+          true,
+          true
+        ],
+        "follower": "B",
+        "audio_only": true,
+        "intro_remaining_s": 27.2,
+        "intro_loop_requested": true,
+        "paced_blend": true,
+        "bass_swap": true,
+        "reactive": true,
+        "stage": "swap",
+        "cue_seconds": 0.0
+      }
+    },
+    {
+      "at": 44.4,
+      "received": 44.6,
+      "error": "APIConnectionError",
+      "proposed": null,
+      "skill": "approach",
+      "controls": {
+        "active": {
+          "control": "loopB",
+          "value": 0
+        },
+        "proposed": null,
+        "remaining_calls": 39,
+        "completed": [
+          {
+            "control": "filterB",
+            "value": 26
+          },
+          {
+            "control": "loopB",
+            "value": 0
+          },
+          {
+            "control": "playB",
+            "value": 0
+          },
+          {
+            "control": "matchB",
+            "value": 0
+          },
+          {
+            "control": "cross",
+            "value": 50
+          },
+          {
+            "control": "bassSwap",
+            "value": 26
+          }
+        ],
+        "playing": [
+          true,
+          true
+        ],
+        "follower": "B",
+        "audio_only": true,
+        "intro_remaining_s": 25.4,
+        "intro_loop_requested": true,
+        "paced_blend": true,
+        "bass_swap": true,
+        "reactive": true,
+        "stage": "approach",
+        "cue_seconds": 0.0
+      }
+    },
+    {
+      "at": 44.95,
+      "received": 45.15,
+      "error": "APIConnectionError",
+      "proposed": null,
+      "skill": "reach",
+      "controls": {
+        "active": {
+          "control": "loopB",
+          "value": 0
+        },
+        "proposed": null,
+        "remaining_calls": 38,
+        "completed": [
+          {
+            "control": "filterB",
+            "value": 26
+          },
+          {
+            "control": "loopB",
+            "value": 0
+          },
+          {
+            "control": "playB",
+            "value": 0
+          },
+          {
+            "control": "matchB",
+            "value": 0
+          },
+          {
+            "control": "cross",
+            "value": 50
+          },
+          {
+            "control": "bassSwap",
+            "value": 26
+          }
+        ],
+        "playing": [
+          true,
+          true
+        ],
+        "follower": "B",
+        "audio_only": true,
+        "intro_remaining_s": 24.9,
+        "intro_loop_requested": true,
+        "paced_blend": true,
+        "bass_swap": true,
+        "reactive": true,
+        "stage": "reach",
+        "cue_seconds": 0.0
+      }
+    },
+    {
+      "at": 45.9,
+      "received": 47.4,
+      "action": {
+        "control": "cross",
+        "value": 100
+      },
+      "model": "gpt-6.3-astra",
+      "seconds": 4.25,
+      "cue_seconds": 0.0,
+      "proposed": null,
+      "skill": "reach",
+      "controls": {
+        "active": {
+          "control": "loopB",
+          "value": 0
+        },
+        "proposed": null,
+        "remaining_calls": 37,
+        "completed": [
+          {
+            "control": "filterB",
+            "value": 26
+          },
+          {
+            "control": "loopB",
+            "value": 0
+          },
+          {
+            "control": "playB",
+            "value": 0
+          },
+          {
+            "control": "matchB",
+            "value": 0
+          },
+          {
+            "control": "cross",
+            "value": 50
+          },
+          {
+            "control": "bassSwap",
+            "value": 26
+          }
+        ],
+        "playing": [
+          true,
+          true
+        ],
+        "follower": "B",
+        "audio_only": true,
+        "intro_remaining_s": 23.9,
+        "intro_loop_requested": true,
+        "paced_blend": true,
+        "bass_swap": true,
+        "reactive": true,
+        "stage": "reach",
+        "cue_seconds": 0.0
+      }
+    },
+    {
+      "at": 47.4,
+      "received": 48.95,
+      "action": {
+        "control": "cross",
+        "value": 100
+      },
+      "accepted": 48.95,
+      "model": "gpt-6.3-astra",
+      "seconds": 4.0,
+      "cue_seconds": 0.0,
+      "proposed": {
+        "control": "cross",
+        "value": 100
+      },
+      "skill": "retract",
+      "controls": {
+        "active": {
+          "control": "loopB",
+          "value": 0
+        },
+        "proposed": {
+          "control": "cross",
+          "value": 100
+        },
+        "remaining_calls": 36,
+        "completed": [
+          {
+            "control": "filterB",
+            "value": 26
+          },
+          {
+            "control": "loopB",
+            "value": 0
+          },
+          {
+            "control": "playB",
+            "value": 0
+          },
+          {
+            "control": "matchB",
+            "value": 0
+          },
+          {
+            "control": "cross",
+            "value": 50
+          },
+          {
+            "control": "bassSwap",
+            "value": 26
+          }
+        ],
+        "playing": [
+          true,
+          true
+        ],
+        "follower": "B",
+        "audio_only": true,
+        "intro_remaining_s": 22.4,
+        "intro_loop_requested": true,
+        "paced_blend": true,
+        "bass_swap": true,
+        "reactive": true,
+        "stage": "retract",
+        "cue_seconds": 0.0
+      }
+    },
+    {
+      "at": 49.0,
+      "received": 50.5,
+      "action": {
+        "control": "listen",
+        "value": 0
+      },
+      "model": "gpt-6.3-astra",
+      "seconds": 4.0,
+      "cue_seconds": 0.0,
+      "proposed": null,
+      "skill": "approach",
+      "controls": {
+        "active": {
+          "control": "cross",
+          "value": 100
+        },
+        "proposed": null,
+        "remaining_calls": 35,
+        "completed": [
+          {
+            "control": "filterB",
+            "value": 26
+          },
+          {
+            "control": "loopB",
+            "value": 0
+          },
+          {
+            "control": "playB",
+            "value": 0
+          },
+          {
+            "control": "matchB",
+            "value": 0
+          },
+          {
+            "control": "cross",
+            "value": 50
+          },
+          {
+            "control": "bassSwap",
+            "value": 26
+          },
+          {
+            "control": "loopB",
+            "value": 0
+          }
+        ],
+        "playing": [
+          true,
+          true
+        ],
+        "follower": "B",
+        "audio_only": true,
+        "intro_remaining_s": 20.8,
+        "paced_blend": true,
+        "bass_swap": true,
+        "reactive": true,
+        "stage": "approach",
+        "cue_seconds": 0.0
+      }
+    },
+    {
+      "at": 50.5,
+      "received": 52.25,
+      "action": {
+        "control": "listen",
+        "value": 0
+      },
+      "model": "gpt-6.3-astra",
+      "seconds": 4.0,
+      "cue_seconds": 0.0,
+      "proposed": null,
+      "skill": "reach",
+      "controls": {
+        "active": {
+          "control": "cross",
+          "value": 100
+        },
+        "proposed": null,
+        "remaining_calls": 34,
+        "completed": [
+          {
+            "control": "filterB",
+            "value": 26
+          },
+          {
+            "control": "loopB",
+            "value": 0
+          },
+          {
+            "control": "playB",
+            "value": 0
+          },
+          {
+            "control": "matchB",
+            "value": 0
+          },
+          {
+            "control": "cross",
+            "value": 50
+          },
+          {
+            "control": "bassSwap",
+            "value": 26
+          },
+          {
+            "control": "loopB",
+            "value": 0
+          }
+        ],
+        "playing": [
+          true,
+          true
+        ],
+        "follower": "B",
+        "audio_only": true,
+        "intro_remaining_s": 19.3,
+        "paced_blend": true,
+        "bass_swap": true,
+        "reactive": true,
+        "stage": "reach",
+        "cue_seconds": 0.0
+      }
+    },
+    {
+      "at": 52.25,
+      "received": 53.8,
+      "action": {
+        "control": "listen",
+        "value": 0
+      },
+      "model": "gpt-6.3-astra",
+      "seconds": 4.0,
+      "cue_seconds": 0.0,
+      "proposed": null,
+      "skill": "reach",
+      "controls": {
+        "active": {
+          "control": "cross",
+          "value": 100
+        },
+        "proposed": null,
+        "remaining_calls": 33,
+        "completed": [
+          {
+            "control": "filterB",
+            "value": 26
+          },
+          {
+            "control": "loopB",
+            "value": 0
+          },
+          {
+            "control": "playB",
+            "value": 0
+          },
+          {
+            "control": "matchB",
+            "value": 0
+          },
+          {
+            "control": "cross",
+            "value": 50
+          },
+          {
+            "control": "bassSwap",
+            "value": 26
+          },
+          {
+            "control": "loopB",
+            "value": 0
+          }
+        ],
+        "playing": [
+          true,
+          true
+        ],
+        "follower": "B",
+        "audio_only": true,
+        "intro_remaining_s": 17.6,
+        "paced_blend": true,
+        "bass_swap": true,
+        "reactive": true,
+        "stage": "reach",
+        "cue_seconds": 0.0
+      }
+    },
+    {
+      "at": 53.8,
+      "received": 55.55,
+      "action": {
+        "control": "listen",
+        "value": 0
+      },
+      "model": "gpt-6.3-astra",
+      "seconds": 4.0,
+      "cue_seconds": 0.0,
+      "proposed": null,
+      "skill": "listen",
+      "controls": {
+        "active": {
+          "control": "cross",
+          "value": 100
+        },
+        "proposed": null,
+        "remaining_calls": 32,
+        "completed": [
+          {
+            "control": "filterB",
+            "value": 26
+          },
+          {
+            "control": "loopB",
+            "value": 0
+          },
+          {
+            "control": "playB",
+            "value": 0
+          },
+          {
+            "control": "matchB",
+            "value": 0
+          },
+          {
+            "control": "cross",
+            "value": 50
+          },
+          {
+            "control": "bassSwap",
+            "value": 26
+          },
+          {
+            "control": "loopB",
+            "value": 0
+          }
+        ],
+        "playing": [
+          true,
+          true
+        ],
+        "follower": "B",
+        "audio_only": true,
+        "intro_remaining_s": 16.0,
+        "paced_blend": true,
+        "bass_swap": true,
+        "reactive": true,
+        "stage": "listen",
+        "cue_seconds": 0.0
+      }
+    },
+    {
+      "at": 55.55,
+      "received": 57.15,
+      "action": {
+        "control": "listen",
+        "value": 0
+      },
+      "model": "gpt-6.3-astra",
+      "seconds": 4.0,
+      "cue_seconds": 0.0,
+      "proposed": null,
+      "skill": "listen",
+      "controls": {
+        "active": {
+          "control": "cross",
+          "value": 100
+        },
+        "proposed": null,
+        "remaining_calls": 31,
+        "completed": [
+          {
+            "control": "filterB",
+            "value": 26
+          },
+          {
+            "control": "loopB",
+            "value": 0
+          },
+          {
+            "control": "playB",
+            "value": 0
+          },
+          {
+            "control": "matchB",
+            "value": 0
+          },
+          {
+            "control": "cross",
+            "value": 50
+          },
+          {
+            "control": "bassSwap",
+            "value": 26
+          },
+          {
+            "control": "loopB",
+            "value": 0
+          }
+        ],
+        "playing": [
+          true,
+          true
+        ],
+        "follower": "B",
+        "audio_only": true,
+        "intro_remaining_s": 14.2,
+        "paced_blend": true,
+        "bass_swap": true,
+        "reactive": true,
+        "stage": "listen",
+        "cue_seconds": 0.0
+      }
+    },
+    {
+      "at": 57.15,
+      "received": 58.65,
+      "action": {
+        "control": "listen",
+        "value": 0
+      },
+      "model": "gpt-6.3-astra",
+      "seconds": 4.0,
+      "cue_seconds": 0.0,
+      "proposed": null,
+      "skill": "listen",
+      "controls": {
+        "active": {
+          "control": "cross",
+          "value": 100
+        },
+        "proposed": null,
+        "remaining_calls": 30,
+        "completed": [
+          {
+            "control": "filterB",
+            "value": 26
+          },
+          {
+            "control": "loopB",
+            "value": 0
+          },
+          {
+            "control": "playB",
+            "value": 0
+          },
+          {
+            "control": "matchB",
+            "value": 0
+          },
+          {
+            "control": "cross",
+            "value": 50
+          },
+          {
+            "control": "bassSwap",
+            "value": 26
+          },
+          {
+            "control": "loopB",
+            "value": 0
+          }
+        ],
+        "playing": [
+          true,
+          true
+        ],
+        "follower": "B",
+        "audio_only": true,
+        "intro_remaining_s": 12.7,
+        "paced_blend": true,
+        "bass_swap": true,
+        "reactive": true,
+        "stage": "listen",
+        "cue_seconds": 0.0
+      }
+    },
+    {
+      "at": 58.65,
+      "received": 60.15,
+      "action": {
+        "control": "listen",
+        "value": 0
+      },
+      "model": "gpt-6.3-astra",
+      "seconds": 4.0,
+      "cue_seconds": 0.0,
+      "proposed": null,
+      "skill": "blend",
+      "controls": {
+        "active": {
+          "control": "cross",
+          "value": 100
+        },
+        "proposed": null,
+        "remaining_calls": 29,
+        "completed": [
+          {
+            "control": "filterB",
+            "value": 26
+          },
+          {
+            "control": "loopB",
+            "value": 0
+          },
+          {
+            "control": "playB",
+            "value": 0
+          },
+          {
+            "control": "matchB",
+            "value": 0
+          },
+          {
+            "control": "cross",
+            "value": 50
+          },
+          {
+            "control": "bassSwap",
+            "value": 26
+          },
+          {
+            "control": "loopB",
+            "value": 0
+          }
+        ],
+        "playing": [
+          true,
+          true
+        ],
+        "follower": "B",
+        "audio_only": true,
+        "intro_remaining_s": 11.1,
+        "paced_blend": true,
+        "bass_swap": true,
+        "reactive": true,
+        "stage": "blend",
+        "cue_seconds": 0.0
+      }
+    },
+    {
+      "at": 60.15,
+      "received": 60.3,
+      "error": "APIConnectionError",
+      "proposed": null,
+      "skill": "blend",
+      "controls": {
+        "active": {
+          "control": "cross",
+          "value": 100
+        },
+        "proposed": null,
+        "remaining_calls": 28,
+        "completed": [
+          {
+            "control": "filterB",
+            "value": 26
+          },
+          {
+            "control": "loopB",
+            "value": 0
+          },
+          {
+            "control": "playB",
+            "value": 0
+          },
+          {
+            "control": "matchB",
+            "value": 0
+          },
+          {
+            "control": "cross",
+            "value": 50
+          },
+          {
+            "control": "bassSwap",
+            "value": 26
+          },
+          {
+            "control": "loopB",
+            "value": 0
+          }
+        ],
+        "playing": [
+          true,
+          true
+        ],
+        "follower": "B",
+        "audio_only": true,
+        "intro_remaining_s": 9.6,
+        "paced_blend": true,
+        "bass_swap": true,
+        "reactive": true,
+        "stage": "blend",
+        "cue_seconds": 0.0
+      }
+    },
+    {
+      "at": 60.65,
+      "received": 62.25,
+      "action": {
+        "control": "listen",
+        "value": 0
+      },
+      "model": "gpt-6.3-astra",
+      "seconds": 4.0,
+      "cue_seconds": 0.0,
+      "proposed": null,
+      "skill": "blend",
+      "controls": {
+        "active": {
+          "control": "cross",
+          "value": 100
+        },
+        "proposed": null,
+        "remaining_calls": 27,
+        "completed": [
+          {
+            "control": "filterB",
+            "value": 26
+          },
+          {
+            "control": "loopB",
+            "value": 0
+          },
+          {
+            "control": "playB",
+            "value": 0
+          },
+          {
+            "control": "matchB",
+            "value": 0
+          },
+          {
+            "control": "cross",
+            "value": 50
+          },
+          {
+            "control": "bassSwap",
+            "value": 26
+          },
+          {
+            "control": "loopB",
+            "value": 0
+          }
+        ],
+        "playing": [
+          true,
+          true
+        ],
+        "follower": "B",
+        "audio_only": true,
+        "intro_remaining_s": 9.1,
+        "paced_blend": true,
+        "bass_swap": true,
+        "reactive": true,
+        "stage": "blend",
+        "cue_seconds": 0.0
+      }
+    },
+    {
+      "at": 62.25,
+      "received": 63.75,
+      "action": {
+        "control": "listen",
+        "value": 0
+      },
+      "model": "gpt-6.3-astra",
+      "seconds": 4.0,
+      "cue_seconds": 0.0,
+      "proposed": null,
+      "skill": "retract",
+      "controls": {
+        "active": {
+          "control": "cross",
+          "value": 100
+        },
+        "proposed": null,
+        "remaining_calls": 26,
+        "completed": [
+          {
+            "control": "filterB",
+            "value": 26
+          },
+          {
+            "control": "loopB",
+            "value": 0
+          },
+          {
+            "control": "playB",
+            "value": 0
+          },
+          {
+            "control": "matchB",
+            "value": 0
+          },
+          {
+            "control": "cross",
+            "value": 50
+          },
+          {
+            "control": "bassSwap",
+            "value": 26
+          },
+          {
+            "control": "loopB",
+            "value": 0
+          }
+        ],
+        "playing": [
+          true,
+          true
+        ],
+        "follower": "B",
+        "audio_only": true,
+        "intro_remaining_s": 7.6,
+        "paced_blend": true,
+        "bass_swap": true,
+        "reactive": true,
+        "stage": "retract",
+        "cue_seconds": 0.0
+      }
+    },
+    {
+      "at": 63.75,
+      "received": 65.4,
+      "action": {
+        "control": "end",
+        "value": 0
+      },
+      "accepted": 65.4,
+      "model": "gpt-6.3-astra",
+      "seconds": 4.0,
+      "cue_seconds": 0.0,
+      "proposed": null,
+      "skill": "ready",
+      "controls": {
+        "active": null,
+        "proposed": null,
+        "remaining_calls": 25,
+        "completed": [
+          {
+            "control": "filterB",
+            "value": 26
+          },
+          {
+            "control": "loopB",
+            "value": 0
+          },
+          {
+            "control": "playB",
+            "value": 0
+          },
+          {
+            "control": "matchB",
+            "value": 0
+          },
+          {
+            "control": "cross",
+            "value": 50
+          },
+          {
+            "control": "bassSwap",
+            "value": 26
+          },
+          {
+            "control": "loopB",
+            "value": 0
+          },
+          {
+            "control": "cross",
+            "value": 100
+          }
+        ],
+        "playing": [
+          true,
+          true
+        ],
+        "follower": "B",
+        "audio_only": true,
+        "intro_remaining_s": 6.1,
+        "paced_blend": true,
+        "bass_swap": true,
+        "reactive": true,
+        "stage": "ready",
+        "cue_seconds": 0.0
+      }
+    }
+  ]
+}

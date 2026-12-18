@@ -1,273 +1,292 @@
 # Taku Live
 
-**Give an agent a robot with reusable skills. Mix two records, tune an instrument, connect a cable, assemble a console or sort moving trays.**
+**Two robot arms mix two records in Isaac Sim 6.** Astra 6.3 listens to the mix and calls one gesture at a time. Taku finds the controls in RGB, checks the beat in its headphones and moves the actual simulated knobs, buttons, wheel and fader. Their measured travel drives the audio.
 
-## Two hands on the mix | Astra 6.3 and Isaac Sim 6
+[![Two Taku arms at a two-deck controller. Click to play the full set.](docs/media/bass-swap.jpg)](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/bass-swap.mp4)
 
-> Start B, match it to A by ear with the pitch slider, crossfade to 50% B once aligned, scratch B twice, then finish at 100% B.
+[Watch the full set with sound · 1:41 · 33 MiB](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/bass-swap.mp4) · [Run it](#run-it) · [Architecture](#architecture) · [Learned vs programmed](#what-is-learned) · [Reproduce in Isaac](#run-a-new-set-in-isaac) · [Inspect the data](benchmarks/bass-swap/)
 
-[![Taku operating the jog wheel and the crossfader together](docs/media/taku-duet.jpg)](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-duet.mp4)
+**Watch the hands at 0:41.** With both records playing and the crossfader near the middle, one hand removes the bass from A while the other brings it back on B. The two filters move together for 12 control steps. Listen for the low end changing sides while the rest of the mix stays up.
 
-[Watch with sound](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-duet.mp4) · [Use your music](docs/duet.md) · [Continuous Astra direction](docs/duet.md#continuous-astra-direction) · [Astra decisions](benchmarks/duet/report.json) · [Six record pairs](benchmarks/duet/trials.json)
+The film is a 60 fps RTX render of a recorded live session. We replaced the commercial tracks with two original practice tracks for the public video, running them through the same recorded controls. Astra heard the original music. The [session log](benchmarks/bass-swap/report.json), [audio verification](benchmarks/bass-swap/audit.json) and [arm traces](benchmarks/bass-swap/) let you inspect the take separately from its soundtrack.
 
-Astra directed a 108-second set from audio clips and live camera views. The left hand adjusted the pitch fader and nudged the incoming jog wheel. The right moved the crossfader. Playback follows measured controls with both Sync buttons disabled. Replaying those inputs reproduced the stereo samples exactly. The [benchmark](docs/duet.md#results) covers simultaneous motion, timing and two failures that changed the controller.
+## Run it
 
-Run `uv run python -m taku_live.console_live` and open [the replay monitor](http://127.0.0.1:8794). The soundtrack uses “Enter the Party” and “EDM Detection Mode” by [Kevin MacLeod](https://incompetech.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The excerpts were repitched, scratched and mixed.
+Choose how much of the experiment to repeat.
 
-## Earlier single-arm set | Astra 6.3, audio feedback and a learned scratch
+| Goal | What runs again | Requirements |
+| --- | --- | --- |
+| [Rebuild the mix](#rebuild-the-mix-on-cpu) | The audio engine, using the recorded motions and timing. Video frames are reused. | CPU, Git and uv |
+| [Recover the original audio](#use-the-original-recordings) | The original intro edit and the same mixer, with a PCM hash check | Your own matching recordings |
+| [Rehearse the eight requests](#rehearse-without-an-api-key) | Fresh cameras, policy inference, contacts, audio feedback and physics | Linux RTX machine with Isaac Sim |
+| [Let Astra direct a new set](#let-astra-direct-a-new-set) | All of the above plus new musical decisions | Same GPU setup and paid model access |
+| [Render or audit the motion](#verify-and-render) | Full arm clearance checks on CPU, optional new camera render on GPU | Robot meshes, Isaac only for rendering |
 
-> Start B, match it to A by ear with the pitch slider, crossfade to 50% B once aligned, scratch B twice, then finish at 100% B.
+### Rebuild the mix on CPU
 
-[![Taku controlling two decks from audio and vision](docs/media/taku-listening.jpg)](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-listening.mp4)
-
-[Watch with sound](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-listening.mp4) · [Listen to the WAV](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/benchmarks/listening/master.wav) · [Run a live set](docs/listening.md) · [Decisions and physical readings](benchmarks/listening/report.json)
-
-Astra received rolling audio clips, live cameras and meter readings. It asked for two more listens while Taku adjusted the tempo. A trained wrist policy reversed the platter twice. The arm completed all five gestures in Isaac Sim 6. The mixer streamed 48 kHz stereo throughout. The film re-renders the recorded poses on the audio clock.
-
-Run `uv run python -m taku_live.console_live --replay benchmarks/listening` from the repository and open [the replay monitor](http://127.0.0.1:8794). For a new performance, see [live setup and limitations](docs/listening.md#play-a-new-set).
-
-“Enter the Party” and “EDM Detection Mode” by [Kevin MacLeod](https://incompetech.com/) are used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The excerpts were repitched, scratched and mixed.
-
-## Earlier two-deck demo | Hardware Sync
-
-> Play B, beatmatch it to A, blend to 45% B, scratch B twice, turn A's filter to +32 degrees, then crossfade all the way to B.
-
-[![Taku mixing two tracks in Isaac Sim](docs/media/taku-decks.jpg)](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-decks.mp4)
-
-[Watch in 1080p with sound](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-decks.mp4) · [Load your own tracks or prompt Astra](docs/performance.md) · [Astra plan](benchmarks/performance/plan.json) · [Measured results](benchmarks/performance/tuned/score.json)
-
-Astra chose six moves. The arm pressed Sync to align 128 BPM with 120, moved the crossfader, scratched the incoming track and finished on B. The mixer reads the physical controls at 30 Hz. All 17 worked across three recorded sequences. The [guide](docs/performance.md#what-is-learned) explains the learned RGB and motor skills, fixed panel layout and automatic beat grid.
-
-Run `uv run python -m taku_live.console_decks` from the checkout and open [the player](http://127.0.0.1:8792) to remix the recorded gestures with two WAV files. New arm motion requires Isaac Sim.
-
-## The listening room | Astra 6.3 and RGB skills in Isaac Sim 6
-
-Ask Taku to patch in a deck, blend two tracks, tune a filter and hit record. Astra planned this take from one instruction and a survey image. The arm used RGB feedback to operate four physical controls. Their measured motion drives the stereo mix.
-
-[![Taku at the DJ booth](docs/media/taku-astra.jpg)](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-astra.mp4)
-
-[Watch the set](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-astra.mp4) · [Skills vs. generated code](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-compare.mp4) · [Prompt your own take](docs/booth.md) · [Recordings](benchmarks/booth)
-
-In one matched comparison the RGB skills passed all four checks. Astra's direct motion program passed three and missed the dial. [See the timing and limitations](docs/booth.md#one-comparison-two-interfaces). Run `uv run python -m taku_live.console_booth` and open [the replay dashboard](http://127.0.0.1:8790) to hear both clips without a GPU or API key.
-
-## Signal chain | RGB control in Isaac Sim 6
-
-A Taku arm seats a guided plug, sets the fader, turns the dial and presses record. Watch the wrist images and seven joint commands beside the RTX footage. The released take uses a local plan. The [Astra adapter](docs/rgb.md#give-astra-a-request) can select the sequence and targets from language and an optional photograph.
-
-[![Taku operating the four controls with RGB feedback](docs/media/taku-rgb.jpg)](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-rgb.mp4)
-
-[Watch in 1080p](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-rgb.mp4) | [Run and retrain](docs/rgb.md) | [Measured results](benchmarks/rgb) | [Checkpoints](src/taku_live/checkpoints/rgb)
-
-The video shows the original RGB controller. After tuning, the adaptive controller with recovery completed **6/6 new trials** across three console designs. [See the camera images and failure analysis](docs/rgb.md#how-well-did-it-transfer).
-
-## Earlier depth baseline | Isaac Sim 6
-
-Watch a Dyna Taku use camera depth and joint feedback to seat a guided plug, move a fader, turn a dial and press record in one continuous PhysX run. The film uses RTX path tracing. The [Isaac guide](docs/isaac.md) explains the learned controllers, the calibrated vision system and the parts of the sequence specified by hand.
-
-[![The Taku arm at a studio console, with close-ups of the four controls](docs/media/taku-isaac.jpg)](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-isaac.mp4)
-
-[Watch the 1080p film](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-isaac.mp4) · [Run in Isaac](docs/isaac.md) · [Recorded poses and scores](benchmarks/isaac) · [Source](experiments/isaac)
-
-## Desktop experiments
-
-The earlier desktop dashboards use **MuJoCo 4.0.1**. Give the OpenAI API a task in plain language, use local controls, or hand the dashboard to Skydive on a supported desktop. The robot handles motion and contact checks locally.
-
-[![Taku Live sorting bench with live MuJoCo video and skill controls](docs/media/dashboard.png)](docs/media/sort-seed42.mp4)
-
-[Watch the adaptive pick film](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/adaptive-pick.mp4) · [OpenAI API](docs/openai.md) · [Skydive](docs/skydive.md) · [Architecture](docs/architecture.md) · [Train policies](docs/training.md) · [Results](benchmarks/README.md)
-
-## Run the desktop dashboard
-
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and Git. Run these commands from a terminal. The first setup downloads Python 3.12, the locked dependencies and approximately 68 MB of verified robot assets.
+Install [Git](https://git-scm.com/downloads) and [uv](https://docs.astral.sh/uv/getting-started/installation/). Run from a terminal. The project pins Python 3.12 and locks the client dependencies. No API key, song downloads, robot assets or Isaac installation are needed for this step.
 
 ```sh
-git clone https://github.com/ryanrahman27/taku-live.git
+git clone --depth 1 https://github.com/ryanrahman27/taku-live.git
 cd taku-live
 uv sync --locked
-uv run python scripts/fetch_assets.py
-uv run taku serve --seed 42
+uv run --locked python -m experiments.isaac.duet_demo --out runs/practice
 ```
 
-Open [the local dashboard](http://127.0.0.1:8000). Select **Pick → Blue → Execute skill**. Wait for **Succeeded** and check the gripper. Select **Place → Left bin · Teal → Execute skill**. Try moving the same block to the other bin. **Cancel & hold** interrupts a skill without resetting the scene. Stop the server with Ctrl+C.
+Open **`runs/practice/mix.mp4`**. You also get `master.wav` at 48 kHz stereo and `replay.json`. Use a fresh `--out` directory each time. The program refuses to overwrite a take.
 
-The dashboard, video export and RGB experiments need a working OpenGL context. State-based training and evaluation also work without a display. Local runs require no cloud credentials.
+Expect **101.4 seconds, 9 mechanism checks and 12 paired filter ticks**. The practice pair should report `matches_original_audio: false`. That field compares the generated PCM with the private commercial mix. The practice tracks are [synthesized from scratch](experiments/isaac/duet_audio.py) at 120 BPM. They share the reference beat spacing but have a different arrangement. Replaying actions on them measures whether the mixer reproduces the recorded moves. Only a fresh run can show how Astra responds to those sounds.
 
-### Find and turn a knob with the full arm
+### Use the original recordings
 
-[![Taku turning a raised, tilted knob with a learned seven-joint controller](docs/media/taku-joint.jpg)](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-joint.mp4)
-
-Start the [full-arm viewer](http://127.0.0.1:8018) after fetching the assets above.
+The reference session put **I Adore You** by HUGEL, Topic and Arash featuring Daecolm on A, and the **Move** version featuring Camila Cabello by Adam Port, Stryv, Keinemusik, Orso and Malachiii on B. Supply your own authorized copies of the matching edits, in that order. Start with the unextended files.
 
 ```sh
-uv run --locked taku arm-dial --serve --port 8018
+uv run --locked python -m experiments.isaac.duet_demo --tracks "/music/I Adore You.mp3" "/music/Move.mp3" --out runs/reference
 ```
 
-Set **Goal °** to **45** and click **Randomize**. The seven-joint right arm starts away from the knob. It finds the center in an overview image, refines the approach through its palm camera, grasps the knob and turns it by friction. Try **Long turn** for a 152° move with a regrasp. Use **Knock dial** and **Run arm** to test a disturbance.
+The [preparation code](experiments/isaac/duet_audio.py) decodes stereo float32 at 48 kHz. We deliberately gave B a longer drum intro. Starting at 0.354 s, the edit alternates two four-second regions beginning at 0.354 and 8.354 s, eight regions in total, with 27 ms crossfades. Then the original resumes from 0.354 s. This adds **32 seconds** before the live set begins. The cues are 24 s on A and 8.388 s on the prepared B. A separate loop is engaged and released by the robot during the set.
 
-The default controller predicts joint changes directly. It uses a calibrated RGB-D image, palm RGB and hand sensors. The reach and withdrawal networks run without waypoints or a runtime IK solver. A PPO policy controls the grasp and turn. Fixture height, shaft tilt and camera mounts vary with the seed. In 512 held-out simulated trials the arm finished within 5° every time, including 96 trials with a 5 mm fixture shift during approach.
+The reference inputs have 10,276,781 and 10,192,771 stereo frames respectively **after** preparation. `matches_original_audio: true` means the reconstructed 16-bit PCM matches the [reference SHA-256](benchmarks/bass-swap/audit.json) byte for byte, before AAC encoding. Different masters, leading silence, encoder padding or decoder builds can change the hash. A false result still leaves the local preview available. Keep recordings and outputs in `runs/` or outside the checkout.
 
-[Watch the 18-second demo](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-joint.mp4) · [What is learned, limits and training](docs/joint-dial.md) · [Trial results](benchmarks/joint/summary.json) · [Fixed-height baseline](docs/arm-dial.md)
+## Architecture
 
-### Markerless dial control with an isolated wrist
+The controller separates **what to do musically**, **how to move**, and **what sound the instrument makes**. The language model can ask for a 26° filter cut. It has no operation that sets the filter gain directly.
 
-[![A simulated gripper turning a dial beside the policy camera and angle measurements](docs/media/selector.jpg)](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/selector.mp4)
+```mermaid
+flowchart TD
+    A["Astra 6.3 · next gesture"] -->|one validated request| B["Local session and gesture scheduler"]
+    B -->|target or revision| C["Isaac worker · skill state machines"]
+    D["Overhead RGB, wrist RGB and robot encoders"] --> E["Learned perception, reach, contact and motor models"]
+    C --> E
+    E -->|joint and jaw targets| F["PhysX · two arms and a movable deck"]
+    F --> D
+    F -->|measured instrument travel| G["Local two-deck audio engine"]
+    G -->|overlapping master clips and initial cue| A
+    G -->|separate headphone channels| H["Beat, phase and intro estimates"]
+    H -->|pitch, nudge, timing and readiness| B
+    B -->|history and estimated state| A
+    F -.-> I["Recorded poses, scoring and offline film"]
+```
 
-Try the **Isaac Lab trained wrist and gripper policy** locally in MuJoCo 4. It takes a fresh camera reading and hand measurements every 1/30 simulated second. The dial rotates through pad contact. This experiment starts with the wrist aligned above the shaft.
+| Clock | Work done | Source |
+| --- | --- | --- |
+| Musical decisions | In reactive mode the session can start a new request about every 1.5 s, with one request in flight. Latency and available actions affect the interval. | [Session](src/taku_live/console_session.py) · [model contract](src/taku_live/console_conductor.py) |
+| Audio | Every 50 ms the local mixer renders 2,400 stereo samples at 48 kHz, consuming any new instrument measurements. Music keeps playing between worker packets. | [Radio](src/taku_live/console_radio.py) · [headphones](src/taku_live/console_headphones.py) |
+| Motion | Each arm receives one incremental target for seven joints and two jaws at 30 Hz of simulation time. Six physics substeps per target give 180 Hz. | [Worker](experiments/isaac/listening_worker.py) · [two-arm controller](experiments/isaac/duet.py) |
+| Film | Offline interpolation and camera cuts on the recorded audio timeline produce 60 frames per second. | [Pose clock](experiments/isaac/film_motion.py) · [RTX renderer](experiments/isaac/performance_film.py) |
+
+The physics clock can run slower than wall time. The film uses the arrival times of measurements, including pauses, to keep sound and motion together. It uses interpolated body poses and authored cameras. It does not run a second policy or present the live dashboard frame rate as 60 fps.
+
+### Follow one gesture through the system
+
+![Close view of the two grippers on separate filter knobs during the bass exchange](docs/media/paired-filters.jpg)
+
+1. **Listen.** In the featured `--sensory --by-ear` mode Astra gets overlapping master audio, normally the last four seconds, plus a short B cue at the start. Its context includes estimated playback, previous requests, the active and proposed gesture, remaining calls and an estimated intro countdown when available. The robot uses cameras locally. This take sent **zero images** to Astra.
+2. **Choose.** The only model tool is `gesture`. At the midpoint it returned `{"control":"bassSwap","value":26}`. This mode explicitly asks for a smooth A-to-B transition, separated leads and a two-handed bass exchange. The instructions recommend preparing B, matching and pausing near halfway. The model chooses when to act and the individual targets within that brief.
+3. **Validate.** The [validator](src/taku_live/console_conductor.py) accepts one typed action per response. A paired cut must be 21–29°. The [scheduler](src/taku_live/console_session.py) checks that B is the matched follower, prior requests put the fader near center and cut B, and the exchange has not already happened. These checks use the request history and the listener’s estimate. A released request can still miss its physical target.
+4. **Acquire.** Each hand approaches its own estimated knob location, observes the wrist view, closes and checks its grip. The pair waits for a beat check. A low-confidence survey or insufficient estimated separation can stop the operation.
+5. **Turn.** Both arms use the shared dial reader and feedback controller. A aims for +26° and B aims for center. The crossfader stays where the previous gesture left it. The measured results were **+24.73°, −0.89° and 49.22% B**.
+6. **Hear and score.** Measured dial motion updates the filters. The next master clip contains the result. After release, an independent [scorer](src/taku_live/console_mix.py) checks whether the mechanisms actually moved together, settled near target and were released.
+
+The [gesture vocabulary](src/taku_live/console_conductor.py) also includes play, cue, loop, echo, individual filters, pitch, jog, match, cross, listen and end. A pending gesture can be replaced. Selected active gestures accept [bounded revisions](src/taku_live/console_revisions.py) during execution. The recorded take used no in-flight revisions or scratches.
+
+## What is learned
+
+This is a **hybrid control system**. Learned models solve perception and local motion problems. Explicit code supplies the task structure, musical constraints, kinematics, timing and signal processing. There is no single end-to-end reinforcement learning policy from song and pixels to torques.
+
+| Component | Learned part and training signal | Programmed part or assumption |
+| --- | --- | --- |
+| Musical direction | Hosted Astra 6.3 infers the next gesture from audio and context. No local fine-tuning. | The brief, tool schema, legal ranges, call budget, availability checks and dispatch rules are supplied. |
+| Board survey | A [CNN](experiments/isaac/deck_net.py) predicts 15 control heatmaps and yaw from one 576 × 384 RGB frame. Two regressions fit pixel coordinates to workspace positions using rendered labels. A [crop network](experiments/isaac/deck_slider.py) reads slider positions. | Known board family, symbols, height classes, rail directions and limits. The pose estimate is cached. Confidence below 0.65 on a required detection can stop a run. |
+| Close manipulation | [Wrist networks](experiments/isaac/rgb_control.py) read the local hand-to-control offset and dial orientation from 160 × 160 RGB crops. They train on simulated examples with labels. | Code schedules new views near descent and during turns, sets approach heights and decides when to grip, recover, release and retract. |
+| Reach and joint motion | The [reach policy and motor map](src/taku_live/joint_policy.py) learn incremental reach commands, readiness and a local map from six motion components to seven joint increments. Training uses imitation and forward-kinematic error. | Known robot geometry, encoder feedback, mirrored left-arm coordinates, integration, bounds and joint drives. No open-loop action chunk is played during a live reach. |
+| Contact | A small policy trained through [differentiable rollouts](experiments/console/train.py) shapes motion from residual error and jaw feedback. | The skill selects the axis, goal, speed limits, grip checks and retries. Press, slide, turn, hold and withdraw are explicitly sequenced. |
+| Listening | A [pulse detector](src/taku_live/console_listen.py) trained on synthetic audio and a learned tempo adjustment model help estimate and correct beat mismatch. | Spectral analysis, phase tracking, confidence tests, preview registration, wheel commands and confirmation criteria are programmed. |
+| Scratch | A separately trained scratch policy is available in the [listening experiment](docs/listening.md). | Gesture selection, timing limits and the simulated platter response are explicit. This film provides no scratch evaluation. |
+| Sound, collisions and film | No learned model is required to rebuild the recorded master or verify the poses. | Contact simulation, player transport, filters, looping, mixing, clearance bounds, camera choreography and video encoding are implemented in code. |
+
+### Who has access to ground truth?
+
+* **Astra** hears sampled audio clips. It receives a summary of its own interaction and acoustic estimates. The sensory adapter withholds filenames, true tempos, transport positions, scene coordinates, mechanism scores and camera images. The model reviews overlapping clips at intervals subject to network latency.
+* **The arm controller** gets RGB and proprioception. Simulated robot link transforms supply joint and finger encoder readings. The sensory path does not query ground-truth instrument poses, calibrated depth, segmentation masks or a success oracle to aim the hands. It does use fitted image-to-workspace mappings and known geometry. Calling this “RGB only” would omit the encoders and priors.
+* **The local listener** gets independent pre-fader mono audio for A and B, including a preview of B in phrase-aware mode. It can hear a silent-in-the-master deck. This is more information than a listener to the public mix has.
+* **The simulator, mixer and evaluator** know exact mechanism state. The audio engine needs it to turn physical travel into sound. Training uses ground-truth labels and evaluation uses true movement. These are software boundaries inside the application. They do not provide process isolation.
+
+### How beatmatching and phrasing work
+
+The [headphone controller](src/taku_live/console_headphones.py) listens over a rolling window of roughly seven seconds. It estimates tempo and phase, then asks the robot to move the pitch fader if needed and nudge the wheel. It waits for fresh audio to check the result. Hardware Sync is disabled. The pitch range is ±10%. Physical corrections can be slow.
+
+With `--phrase-aware`, the [intro estimator](src/taku_live/console_phrase.py) auditions up to 48 seconds of B locally before play. It compares short tempo measurements and repeated musical textures. During the set it correlates recent headphone audio with the preview, including a possible repeat of the opening bar. With a confident registration and a tempo gap of at most 0.10 BPM it can skip the pitch fader and go straight to the wheel. That happened in this take. A three-second match on two near-120 BPM tracks says little about a large tempo change.
+
+The controller budgets up to six bars for a full fade, capped at 14 seconds, reserving 4.5 seconds before a predicted arrangement change when possible. It can shorten the fade if the estimate arrives late. **The estimate detects a texture change.** It can mistake a new instrument for a vocal or miss a repeating voice. The prepared intro, cue selection and requested musical goal all helped separate these vocals.
+
+The [mixer](src/taku_live/console_radio.py) uses equal-power crossfading. Positive filter turns high-pass the signal, negative turns low-pass it and a ±3° detent leaves it flat. In paired mode both decks use overlapping 100 ms windows with 50 ms hops and equal delay. The unfiltered headphone feeds remain available throughout.
+
+## What happened in the featured take
+
+The [decision log](benchmarks/bass-swap/report.json) records eight completed requests. The paired gesture produces two physical checks, so the score contains nine rows.
+
+| Order | Astra request | Measured outcome |
+| --- | --- | --- |
+| 1 | `filterB 26` | Incoming high-pass reached +24.24° |
+| 2–3 | `loopB`, `playB` | Both buttons travelled 9 mm. B started inside the intro loop. |
+| 4 | `matchB` | Wheel-only alignment took 3.00 s including withdrawal. The worker records `alignB`. The pitch fader stayed put. |
+| 5 | `cross 50` | Crossfader reached 49.22% B |
+| 6 | `bassSwap 26` | Filter motion at 41.25–42.95 s. Both controls moved on 12 shared ticks. |
+| 7–8 | `loopB`, `cross 100` | Loop released. B reached 99.5% at 61.10 s and settled at 100%. |
+
+* **Listening.** [39 attempts](benchmarks/bass-swap/verification.json), four unanswered. Overlapping successful clips covered the audio through 63.75 s with no gap. The remainder is play-out after direction ended. The median request interval was 1.6 s.
+* **Timing.** The [audit](benchmarks/bass-swap/audit.json) counts 31.65 s of matched overlap with both decks playing between 5% and 95% B, including the midpoint hold. Median absolute phase error was 3.25 ms by the listener’s own estimate and 11.57 ms against an approximate fixed 120 BPM grid. The latter assumes beat origins at 55 and 390 ms. Neither is a perceptual listening score.
+* **Bass.** In the [two-second windows before and after](benchmarks/bass-swap/bass.json), the louder original channel in the 40–100 Hz band changed from A by 23.39 dB to B by 23.62 dB. These pre-limiter levels and the approximate incoming vocal at 74.1 s describe the private sources. The fade finished about 13 seconds before that entrance.
+* **Clearance.** On the [recorded trajectories](benchmarks/bass-swap/clearance-report.json), the conservative cross-arm lower bounds were 11.48 mm in physics, 11.63 mm in the render and 36.47 mm during the swap. All nine mechanism checks passed.
+
+### What generalizes?
+
+The [visual benchmark](benchmarks/sensory/summary.json) randomizes layout, control size, button order, starting positions, camera, illumination and image noise. The survey trained on 3,000 boards. The wide-layout slider reader received 960 additional examples. The earlier compact-board evaluation found all 15 controls on 376/400 held-out normal images, 316/400 degraded images and 0/400 blank images. A detection required confidence ≥0.65 and XY error ≤12 mm.
+
+The updated controller completed six fixed manipulations on 36/36 fresh simulated layouts and 12/12 additional dark, noisy layouts. Those trials excluded the paired filter gesture, music selection and Astra. Development failures and repeated seeds appear in the [full evaluation](docs/sensory.md#physical-evaluation). A single wide-board performance cannot establish a success rate on unseen controllers, music or real hardware. The system assumes a stationary board after the survey, familiar controls, a fixed torso and constrained joints.
+
+## Run a new set in Isaac
+
+The regular `.venv` runs the client, audio and tests. A **separate Python environment** runs Isaac and the vision networks. Keep both checkouts at the same commit when using two machines. The model weights are already in [checkpoints](src/taku_live/checkpoints/).
+
+### Prepare the GPU host
+
+The tested host used Linux, an NVIDIA L40S with working RTX/Vulkan, Python 3.12, Isaac Sim 6.0.0.1, CUDA PyTorch 2.11.0+cu130 and Pillow 12.1.1. These are the versions we used. Other hardware and driver combinations can affect timing and contact outcomes. Review the [Isaac installation and license instructions](https://docs.isaacsim.omniverse.nvidia.com/6.0.0/installation/install_python.html) before installing. Accept the license yourself if you agree. Allow time for the first headless launch to populate the renderer caches.
+
+On the GPU host, start in the checkout root after `uv sync --locked`. Keep the client environment active only through `uv run`. The following commands use Bash.
 
 ```sh
-uv run --locked taku rotary --serve --kick --shift --locate --port 8017
+uv run --locked python scripts/fetch_assets.py
+uv run --locked python experiments/isaac/fetch_studio.py
+uv venv --python 3.12 .venv-isaac
+uv pip install --python .venv-isaac/bin/python --index https://pypi.nvidia.com \
+  --index-strategy unsafe-best-match 'isaacsim[all,extscache]==6.0.0.1'
+.venv-isaac/bin/python -c "import torch, PIL; print(torch.__version__, PIL.__version__); assert torch.cuda.is_available()"
 ```
 
-Open the [dial viewer](http://127.0.0.1:8017). Leave **Shift camera 5 mm** enabled, toggle **Locate center**, and run the same target twice. Try **Blank the camera** as a control. The viewer computes the entire trial locally before replay.
+If the last check fails, verify the GPU driver, Vulkan and the CUDA-enabled PyTorch build inside `.venv-isaac`. The [Isaac setup](docs/isaac.md#reproduce-on-linux) includes the root-container setting. You need the Taku meshes and studio textures on the GPU host. Song files and credentials stay on the client.
 
-[Path-traced replay](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/selector.mp4) · [Learned components and limits](experiments/rotary/README.md) · [GPU results](benchmarks/rotary/isaac.json) · [Local transfer](benchmarks/rotary/shifted.json)
+<details>
+<summary>Using a remote GPU from Linux, macOS or WSL</summary>
 
-### Contact lab
-
-The older full-arm bench below uses colored visual references, programmed motion sequences and fitted control parameters. The markerless experiment above runs separately.
-
-[![Taku driving the instrument bench](docs/media/instrument.png)](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/instrument.mp4)
-
-[Watch a measured rollout](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/instrument.mp4) · [Primitive API and training](docs/instrument.md) · [Evaluation](benchmarks/README.md#instrument-bench)
+Clone the same revision on the GPU host. The default remote checkout is `/workspace/taku-live`. Create `/workspace/taku-runtime/isaac-env.sh` on that host with the following contents, adjusting the path if necessary. The file is sourced before starting the worker. Keep its standard output empty so it cannot interfere with the worker protocol.
 
 ```sh
-uv run --locked taku instrument --serve --port 8015
+. /workspace/taku-live/.venv-isaac/bin/activate
+export OPENBLAS_NUM_THREADS=1
+export OMP_NUM_THREADS=2
 ```
 
-Open [Contact Lab](http://127.0.0.1:8015) and try **Cycle**. The robot grips a rotating crank, tunes a fader on an angled track and inserts a plug with a flexible lead. **Recover** adds physical disturbances and missing image data. Use `dial 75, plug in, fader 17, plug out, dial 35, plug in` to set your own sequence. Each step builds on the last.
+Use an SSH alias with a verified host key and noninteractive key access. Test `ssh -o BatchMode=yes -o StrictHostKeyChecking=yes my-gpu true` on the client. The [launcher](src/taku_live/console_booth.py) also supports `--remote-root`, `--remote-env` and `--port-ssh`. Remote paths must be absolute with no spaces. Replace `--isaac-python .venv-isaac/bin/python` with `--vm my-gpu` in the following commands. There is no need to expose the dashboard port on the GPU host.
 
-For language orders, run `uv run --locked taku instrument --serve --port 8016 --controller openai --model gpt-6.3-astra`. Each nonempty instruction makes one paid request. The language planner selects setpoints. A local controller composes the motion primitives and checks the camera after release.
+</details>
 
-### Assembly workshop
-
-[![Taku carrying a red switch module from an open drawer toward a console](docs/media/workshop.png)](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/workshop.mp4)
-
-[Watch the workshop film](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/workshop.mp4) · [Skill dictionary, prompts and training](docs/workshop.md) · [Rollout log](benchmarks/workshop/release.json)
+### Rehearse without an API key
 
 ```sh
-uv run --locked taku workshop --serve --port 8012
+uv run --locked python -m experiments.isaac.duet_demo --isaac-python .venv-isaac/bin/python --out runs/rehearsal
 ```
 
-Open [Studio 03](http://127.0.0.1:8012) and select **Build** or **Rewire**, then **Run work order**. The robot grips the green drawer handle, retrieves the switch modules, seats their stems in the numbered sockets, closes the drawer and presses the spring-loaded test switch. Rewire starts with three misplaced modules and takes 15 skills.
-
-For language planning, run `uv run --locked taku workshop --serve --port 8013 --controller openai --model gpt-6.3-astra`. Open [the prompt-enabled workshop](http://127.0.0.1:8013). Each nonempty instruction makes one paid request. The model specifies the skill sequence. Local checks reject an invalid schedule before movement.
-
-### Tower of Hanoi
-
-[Watch the uncut transfer at 2×](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/hanoi.mp4) · [Prompts, training and limitations](docs/hanoi.md) · [Physical evaluation](benchmarks/hanoi/release.json)
+Or run from a client connected to the remote worker.
 
 ```sh
-uv run --locked taku hanoi --serve --port 8009
+uv run --locked python -m experiments.isaac.duet_demo --vm my-gpu --out runs/rehearsal
 ```
 
-Open the [stacking dashboard](http://127.0.0.1:8009), select **Tour**, then **Start new scene**. The robot rebuilds the tower on C, then B, then A in one uninterrupted episode. A local planner reads the board from RGB after every transfer and chains height-conditioned lift and stack policies. **Reorder** splits the tower, changes the order of the pieces across the stations and rebuilds it. To enable paid natural-language goals, add `--controller openai --model gpt-6.3-astra`.
+Only the eight high-level requests and seed 226 come from the reference. The hands must find, grasp, turn and release the controls again. The listener must re-estimate the beat from the practice tracks. The program verifies that the request sequence completed. **Read the worker’s `score.json` to check the actual mechanisms.** On one fresh L40S rehearsal with the generated tracks, all nine checks passed and both knobs moved on 11 shared ticks. The timing can vary.
 
-The local planner and policies passed 180/180 randomized simulation missions on two held-out piece profiles, including 36 tours of 42 skill calls each. The workcell uses fixed colors, three known station regions and an independent simulator check at every handoff.
+### Let Astra direct a new set
 
-### Reactive pick and place
-
-[Watch two full-speed transfers](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/reactive-transfer.mp4) · [Training and evaluation](docs/reactive.md) · [Results and failure cases](benchmarks/README.md#reactive-transfers)
+This step requires an account with access to `gpt-6.3-astra`. It can make **up to 64 paid requests per started set**, including failed attempts. OpenAI receives audio excerpts, the initial cue and interaction state. Use only material you may send. Skip this step if you only want the local reproduction.
 
 ```sh
-uv run --locked taku demo --reactive --moving-trays --seed 42
-uv run --locked taku serve --reactive --moving-trays --port 8007
+uv run --locked python -m taku_live.console_live --isaac-python .venv-isaac/bin/python --sensory --phrase-aware --bass-swap --astra --by-ear --reactive --practice-pair --seed 226 --limit 64
 ```
 
-On the [local dashboard](http://127.0.0.1:8007), select **Table** and look for **REACTIVE**. Pick blue, place it in teal and watch the tray slide during the reach. Put green in the same tray to see the policy choose the remaining space. The arm can withdraw and reacquire a disturbed object, track a moving tray and decline to open over a full one. The actor sends a single command every 40 ms of simulation time from RGB and joint measurements. Omit `--moving-trays` to use the standard layout.
+1. Enter the key in the **masked terminal prompt**. If `OPENAI_API_KEY` is already set the client uses that instead. The launcher strips `OPENAI_*` variables from the worker environment.
+2. Open [the local monitor](http://127.0.0.1:8794) and select **Start the set**. The musical brief comes from `--bass-swap`. Every new start has its own request budget. There is no guarantee of the same sequence.
+3. To use the original edits, replace `--practice-pair` with `--reference-pair "/music/I Adore You.mp3" "/music/Move.mp3"`. For unrelated music use `--tracks "/music/A.flac" "/music/B.flac"` instead. That dashboard option uses the standard decoder without the demo-specific edit. Add `--intro-cue 12` to set B’s cue in seconds if desired.
+4. Let the audio tail finish and inspect the result. Stop the server with Ctrl+C when done. Connection failures back off and count toward the limit. Four consecutive connection failures stop the set after the current movement.
 
-The controller passed [384/384 fresh simulation tasks](benchmarks/README.md#release-evaluation), including 48 three-object chains and 48 full-tray refusals. The tests use a calibrated tabletop, distinct colors, two known tray designs and a scripted caller. For API orchestration with the same skills, add `--controller openai --model gpt-6.3-astra` and choose an available port. Only API missions require billing.
+The plain `console_live` command without a worker opens an [older recorded duet](docs/duet.md). The current paired demo needs the flags above for a fresh performance.
 
-### Adaptive picking from two cameras
+### Collect a new take
+
+The client writes `master.wav`, `timeline.jsonl` and `report.json` under `runs/rehearsal/` or the dashboard’s `runs/radio/SESSION/`. The `job` field in the report identifies the worker folder `runs/radio/JOB/`. It contains `episode.json`, `arm-transforms.npy`, `score.json` and `worker.log`. Copy the first three files into the client session folder when the worker finishes. Keep raw sessions private because they can contain camera frames, audio and model inputs.
+
+For example, after the remote rehearsal run the following on the client in Bash. Adjust the remote checkout path for your machine.
 
 ```sh
-uv run taku demo --adaptive --seed 42
-uv run taku serve --adaptive --port 8006
+uv run --locked python scripts/fetch_assets.py
+JOB=$(uv run --locked python -c 'import json; print(json.load(open("runs/rehearsal/report.json"))["job"])')
+for file in episode.json arm-transforms.npy score.json; do
+  scp "my-gpu:/workspace/taku-live/runs/radio/$JOB/$file" runs/rehearsal/
+done
+uv run --locked python -m experiments.isaac.duet_benchmark runs/rehearsal
+uv run --locked python -m experiments.isaac.arm_clearance runs/rehearsal
 ```
 
-On the [local dashboard](http://127.0.0.1:8006), look for **DUAL RGB**. Pick a color, then place it in a tray. The new pick actor reads simultaneous external and wrist images, the requested appearance and arm encoders. It can correct a reach during descent and retry once after an empty grasp. The existing direct policy handles placement. Use `--controller openai --model gpt-6.3-astra` for API planning or `--controller skydive` for desktop control.
+For a live Astra session also run `uv run --locked python -m experiments.isaac.verify_direction runs/radio/SESSION` using the complete private log. This verifies the model-facing audio hashes and dispatch history. The public copy omits the original audio and cannot repeat that part of the audit.
 
-The [randomized workcells](docs/adaptive.md) vary object shape, dimensions, mass, friction, appearance, camera position and the starting arm pose. They run separately from the standard sorting dashboard. The new policy passed [125 of 128 combined stress trials](benchmarks/README.md#adaptive-picking), including two second attempts. The target must be visually distinctive. Placement still assumes fixed trays.
+## Verify and render
 
-### Direct joint control from live RGB
+### Audit the public recording on CPU
 
 ```sh
-uv run taku demo --direct --seed 42
-uv run taku serve --direct --port 8005
+uv run --locked python -m experiments.isaac.duet_benchmark benchmarks/bass-swap
+uv run --locked python scripts/fetch_assets.py
+uv run --locked python -m experiments.isaac.arm_clearance benchmarks/bass-swap --film benchmarks/bass-swap
 ```
 
-Open [the direct controller](http://127.0.0.1:8005) and choose **Policy RGB**. Try **Pick → Blue**, then **Place → Left bin · Teal**. Every 40 ms of simulation, a recurrent network reads the image, joint positions and velocities, finger gap, target and elapsed skill time. It predicts seven joint positions, a gripper command and a stop score. Both skills share a camera encoder. A separate planner chooses the order of the skills.
-
-The [bundled policy](src/taku_live/checkpoints/direct/direct.npz) learned from demonstrations followed by eight on-policy actor-critic updates. It completed 20/20 reference sorts from the standard starting pose with three colored blocks and two fixed trays. Its timing closely follows the demonstrations.
-
-[Watch the sort](docs/media/direct-seed42.mp4) · [See the policy viewpoint](docs/media/direct-camera-seed42.mp4) · [Training and limitations](docs/direct.md) · [Live versus frozen camera trials](benchmarks/README.md#direct-joint-control)
-
-### Continuous visual feedback with inverse kinematics
+The first command requires a complete bimanual episode, checks each measured control against the audio timeline and scores the physical actions. The second downloads and verifies the pinned Taku meshes. The third checks both physics and rendered transforms. On Linux, add an independent triangle test with the optional FCL package.
 
 ```sh
-uv run taku demo --servo --seed 42
-uv run taku serve --servo --controller openai --model gpt-6.3-astra --port 8002
+uv run --locked --with python-fcl python -m experiments.isaac.arm_clearance benchmarks/bass-swap --film benchmarks/bass-swap --triangles
 ```
 
-Open [mission control](http://127.0.0.1:8002) and select **Policy RGB**. The local controller reads a new 128 × 128 image and seven joint encoders every 40 ms of simulated time. A trained convolutional network estimates the next horizontal correction. The robot tracks the target during approach and holds its last reliable estimate during contact. Each update emits one command. The high-level planner only runs between skills.
+The original compact layout allowed wrist and jaw intersections. In the featured version we moved each module outward by 50 mm, added convex link colliders alongside the fingertip shapes, required 185 mm estimated spacing for paired grasps and checked proposed poses against a 5 mm cross-arm margin.
 
-For a local session without an API key use `uv run taku serve --servo`. For desktop control add `--controller skydive`. [How training, reaction time and the single-frame comparison work](docs/servo.md).
+The [swept check](experiments/isaac/arm_clearance.py) bounds all 81 opposing link pairs over each interval under linear translation and shortest-arc rotation. It fails on an inconclusive interval. The [triangle test](experiments/isaac/mesh_audit.py) found zero intersections across 387 tested pairs at each of 6,870 physics samples and 6,084 rendered samples. It includes non-adjacent links and the fixed robot body. Adjacent joints, intentional hand-to-control contact and arbitrary scene collisions are outside this claim. The audit applies to one simulated trajectory and offers no hardware safety guarantee.
 
-### Single-frame vision baseline
+### Render new camera frames
 
-Run a local six-skill sort first. Then start a separate interactive session with Astra.
+From the GPU checkout, first create `runs/practice/master.wav` with the [CPU replay](#rebuild-the-mix-on-cpu) or copy it over. Install FFmpeg with H.264 and AAC support. Use a new frame directory with room for 6,084 JPEGs. For a quick preview, append `--scout 41.9 49.6` to the render command and use a separate output folder.
 
 ```sh
-uv run taku demo --vision --seed 42
-uv run taku serve --vision --controller openai --model gpt-6.3-astra --port 8002
+PYTHONPATH="$PWD/src" .venv-isaac/bin/python experiments/isaac/performance_film.py \
+  --input benchmarks/bass-swap --timeline benchmarks/bass-swap \
+  --cuts benchmarks/bass-swap/cuts.json --fps 60 --width 1280 --samples 0 --out runs/frames
+uv run --locked python -m experiments.isaac.arm_clearance benchmarks/bass-swap --film runs/frames
+ffmpeg -framerate 60 -i runs/frames/%04d.jpg -i runs/practice/master.wav \
+  -map 0:v:0 -map 1:a:0 -c:v libx264 -crf 18 -pix_fmt yuv420p \
+  -c:a aac -b:a 224k -movflags +faststart runs/film.mp4
 ```
 
-Open [the vision dashboard](http://127.0.0.1:8002). The planner gets a fresh table image, your instruction, its declared goals, a fixed skill menu and recent outcomes. The two skills use a calibrated overhead RGB image and arm encoders. Each has its own trained neural network. **Reported done** is the model’s assessment. Use `uv run taku grade runs/<session>` to score its claims offline.
+For a new completed set, point `--input` and `--timeline` at the collected session directory, omit `--cuts` to generate a camera path for its duration and pair it with its own `master.wav`. Change the audit directory as well. Different RTX and encoder versions can produce different pixels.
 
-For local buttons run `uv run taku serve --vision`. For desktop control add `--controller skydive`. All three paths use the same visual policies. [See the observation boundary, checkpoints, training and limitations](docs/vision.md).
+## Develop and retrain
 
-### Use the simulator-assisted baseline
+| Where to start | What you can change |
+| --- | --- |
+| [Sensory training and evaluation](docs/sensory.md#refit-the-visual-models) | Render randomized boards, train the survey and rail readers, fine-tune the wrist reader, run ablations and score held-out seeds. |
+| [Joint policies](docs/joint-dial.md) · [contact training](experiments/console/train.py) · [listening training](experiments/isaac/train_listening.py) | Inspect losses, training targets and the limits of skill reuse. |
+| [Instrument design](experiments/isaac/performance_board.py) · [board randomization](experiments/isaac/deck_domain.py) | Change control geometry or camera distribution. Re-evaluate perception, reachability and clearances before combining them. |
+| [Experiment archive](docs/experiments.md) · [MuJoCo results](benchmarks/README.md) | Run the older two-deck and single-arm demos, assembly workshop, dial control, Hanoi and desktop manipulation experiments. These use different observation spaces. |
+| [Desktop dashboard](docs/experiments.md#run-the-desktop-dashboard) · [Skydive adapter design](docs/skydive.md) | Explore the MuJoCo 4.0.1 workcell and alternate orchestration interfaces. The featured run uses the direct API adapter. |
 
-Stop the manual server first. Run this command in an interactive terminal.
+Run the checks below from the root. On a headless Linux machine use `xvfb-run -a uv run --locked python -m pytest -q` for the rendering tests. The [CI workflow](.github/workflows/test.yml) also exercises replay and the two recorded arm traces. It requires neither Isaac nor paid model calls.
 
 ```sh
-uv run taku serve --controller openai
+uv run --locked python scripts/fetch_assets.py
+uv run --locked ruff check
+uv run --locked ruff format --check
+uv run --locked python -m pytest -q
 ```
 
-The server reads `OPENAI_API_KEY` or prompts for a hidden, session-only [API key](https://platform.openai.com/api-keys). Open [the dashboard](http://127.0.0.1:8000), enter “Put blue and green in the left bin and red in the right bin” and click **Start mission**. This baseline sends measured state and a filtered action menu. The visual backends (`--vision`, `--servo`, `--direct` and `--adaptive`) switch to image-based planning. API usage is billed separately and capped at 12 model calls per submitted goal by default.
+**Troubleshooting.** If Windows reports a OneDrive hardlink error, run `uv sync --locked --link-mode copy` or clone outside the synced directory. If application control blocks native MuJoCo libraries, use the Linux test setup in Ubuntu. For a worker that exits before the first camera view, inspect `worker.log` on the GPU host, check the two revisions and confirm that the Isaac interpreter can import CUDA PyTorch. For incorrect replay timing, verify that the episode, timeline and render all came from the same job. Avoid mixing files from the older `benchmarks/duet` set into this one.
 
-Use **Replace goal** with a complete revised instruction or **Stop & hold** to interrupt. To hand off, select **Controller → Skydive** and give the remaining goal to the desktop app. The workcell and checkpoints stay loaded. The switch cannot launch or grant access to Skydive. [Read the setup and data flow guide](docs/openai.md).
+## License and credits
 
-### Run the same experiment without a browser
-
-```sh
-uv run taku inspect
-uv run taku demo --seed 42 --out runs/first
-uv run taku replay runs/first --camera wrist
-uv run taku demo --reverse --classical
-uv run taku evaluate --seed 20000 --count 10
-uv run pytest -q
-```
-
-Choose a new output directory for each recorded episode. Use `--video` with `demo` to encode an overview immediately. The scripted caller selects six atomic actions. Its final grade comes from the settled positions of all three blocks.
-
-## What works today
-
-- **Physical manipulation.** Seven dynamic arm joints, a coupled parallel gripper, free rigid blocks and two open trays. Blocks move under gravity and contact. There are no scripted attachments.
-- **Direct motor policies.** The [RGB-to-joint actor](docs/direct.md) handles picking and placing without a runtime motion sequencer or inverse kinematics. The [original policies](docs/training.md) use episodic cross-entropy search within a hand-designed phase sequence.
-- **Visual policies.** Two additional [neural checkpoints](src/taku_live/checkpoints/vision) completed 20/20 scripted sorts. Training reduced mean simulated duration from 26.75 to 24.65 seconds on the same camera-based controller.
-- **Interruptible execution.** One owner at a time, revision checks, duplicate protection, explicit cancellation and timeouts. Four camera angles, a live timeline and replayable state traces.
-- **Measured results.** The trained and classical backends each completed 20/20 scripted sorting trials and 10/10 scripted recovery trials on seeds 20000–20009. These are small, sim-state-assisted tests in one workcell. See [the full trial records and limitations](benchmarks/README.md).
-
-## Where Skydive fits
-
-The dashboard is the desktop interface. Give the goal and corrections directly to Skydive on a supported device. [The setup guide](docs/skydive.md) includes a starting instruction, a live change of plan, and a scoring protocol. Automated tests exercise the real SDK against simulated responses and switch controllers in Chrome while the robot holds a block. Live OpenAI model decisions and a live Skydive session remain unvalidated. The linked replay uses the scripted caller.
-
-## Scope and next experiments
-
-This release fixes the base, torso and left arm. Each bin has two slots. The three blocks share one mass and shape. The visual backend assumes a calibrated camera, stable colors and known table height. The original baseline reads simulator geometry and contacts.
-
-1. Measure actual desktop orchestration, live correction latency and recovery with the same seeds.
-2. Generalize placement to movable trays, train on repeated colors and occlusions, and test recovery from a dropped object during transport.
-3. Add a drawer and a button with physical success checks, then validate navigation and carrying between stations before combining them into a coffee task.
-
-See [contributing](CONTRIBUTING.md), [the local API](docs/architecture.md#local-api) and [third-party notices](THIRD_PARTY_NOTICES.md). Project code and bundled policy parameters are MIT licensed. Simulation only. This independent project has no hardware interface or affiliation with the upstream organizations.
+[MIT](LICENSE) covers the original project code, learned parameters and generated practice music. The robot comes from Dyna Taku via MuJoCo Menagerie. The studio uses Poly Haven assets. Isaac Sim, the hosted model, upstream assets and music from earlier experiments have separate terms. See [third-party notices and music credits](THIRD_PARTY_NOTICES.md). The commercial recordings used for the featured live session are excluded.

@@ -2,7 +2,6 @@
 
 import argparse
 import base64
-import gzip
 import json
 import subprocess
 from io import BytesIO
@@ -10,6 +9,7 @@ from pathlib import Path
 
 import numpy as np
 from edit import font
+from film_motion import display_row, read_rows
 from PIL import Image, ImageDraw
 
 from taku_live.console_radio import HZ
@@ -203,12 +203,46 @@ def overlay(im, row, report, wrist):
     return im
 
 
+def pictures(rows, count, fps):
+    if fps is not None:
+        # Don't pin a sparse sensor image over a continuous camera shot.
+        for i in range(count):
+            yield i, display_row(rows, i, fps), None
+        return
+    wrist = None
+    idx = 0
+    final_motion = max(i for i, row in enumerate(rows) if row["inputs"])
+    for n, row in enumerate(rows):
+        idx += len(row["inputs"])
+        wrist = row.get("wrist", wrist)
+        frame = idx + 90
+        if idx == 0:
+            frame = min(89, n)
+        if idx == count - 271:
+            frame = (
+                count - 1 - round(179 * (len(rows) - 1 - n) / max(1, len(rows) - 1 - final_motion))
+            )
+        yield frame, row, wrist
+
+
 def edit(folder, record, out):
     report = json.loads((record / "report.json").read_text())
-    with gzip.open(record / "timeline.jsonl.gz", "rt") as f:
-        rows = [json.loads(x) for x in f]
-    shots = json.loads((folder / "shots.json").read_text())
-    if len(shots) != 270 + 1 + sum(len(r["inputs"]) for r in rows):
+    rows = read_rows(record)
+    count = len(json.loads((folder / "shots.json").read_text()))
+    clock = folder / "clock.json"
+    fps = None
+    if clock.is_file():
+        meta = json.loads(clock.read_text())
+        fps = meta["fps"]
+        if (
+            not isinstance(fps, int)
+            or fps < HZ
+            or fps % HZ
+            or count != meta["frames"]
+            or count != len(rows) * (fps // HZ)
+        ):
+            raise ValueError("Render does not match the audio clock")
+    elif count != 270 + 1 + sum(len(r["inputs"]) for r in rows):
         raise ValueError("Mismatched telemetry and pose counts")
     with Image.open(folder / "0000.jpg") as first:
         w, h = first.size
@@ -224,7 +258,7 @@ def edit(folder, record, out):
         "-s",
         f"{w}x{h}",
         "-r",
-        str(HZ),
+        str(fps or HZ),
         "-i",
         "-",
         "-an",
@@ -240,22 +274,8 @@ def edit(folder, record, out):
         "yuv420p",
         str(out),
     ]
-    wrist = None
-    idx = 0
-    final_motion = max(i for i, row in enumerate(rows) if row["inputs"])
     with subprocess.Popen(cmd, stdin=subprocess.PIPE) as p:
-        for n, row in enumerate(rows):
-            idx += len(row["inputs"])
-            wrist = row.get("wrist", wrist)
-            frame = idx + 90
-            if idx == 0:
-                frame = min(89, n)
-            if idx == len(shots) - 271:
-                frame = (
-                    len(shots)
-                    - 1
-                    - round(179 * (len(rows) - 1 - n) / max(1, len(rows) - 1 - final_motion))
-                )
+        for frame, row, wrist in pictures(rows, count, fps):
             with Image.open(folder / f"{frame:04d}.jpg") as im:
                 p.stdin.write(overlay(im, row, report, wrist).tobytes())
         p.stdin.close()

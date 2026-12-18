@@ -1,10 +1,24 @@
 """Two-deck transport and physical input tests, independent of the arm controller."""
 
+import itertools
 import math
 
 import numpy as np
 
 from .console_performance import PADS, SLIDE, kind
+
+
+def filter_ticks(frames):
+    """Count concurrent movement toward a bass handoff from A to B."""
+    threshold = math.radians(0.05)
+    return sum(
+        1
+        for prev, now in itertools.pairwise(frames)
+        if now["skill"] == "swap"
+        and now["both"]
+        and now["score"]["filterA"] - prev["score"]["filterA"] > threshold
+        and prev["score"]["filterB"] - now["score"]["filterB"] > threshold
+    )
 
 
 def assess(ep):
@@ -13,11 +27,37 @@ def assess(ep):
         key = move["control"]
         k = kind(key)
         target = move["value"]
-        frames = [f for f in ep["frames"] if f["segment"] == n and f.get("task", key) == key]
+        if key == "bassSwap":
+            trace = [f for f in ep["frames"] if f["segment"] == n]
+            motion = [f for f in trace if f["skill"] == "swap" and f["both"]]
+            simultaneous = filter_ticks(trace)
+            for name, goal in (("filterA", target), ("filterB", 0.0)):
+                arm = [f for f in trace if f["task"] == name]
+                measured = math.degrees(trace[-1]["score"][name]) if trace else 0.0
+                ok = bool(
+                    arm
+                    and arm[-1]["skill"] == "retract"
+                    and arm[-1]["gap"] > 0.030
+                    and simultaneous >= 3
+                    and abs(measured - goal) <= 4
+                    and all(abs(f["score"]["cross"]) <= 0.25 * SLIDE for f in motion)
+                )
+                checks.append(
+                    {
+                        "control": name,
+                        "value": goal,
+                        "measured": round(measured, 3),
+                        "paired_ticks": simultaneous,
+                        "passed": ok,
+                    }
+                )
+            continue
+        part = "jog" + key[-1] if k == "align" else key
+        frames = [f for f in ep["frames"] if f["segment"] == n and f.get("task", part) == part]
         finished = bool(
             frames and frames[-1]["skill"] in ("retract", "wait") and frames[-1]["gap"] > 0.030
         )
-        values = np.array([f["score"].get(key, 0) for f in frames] or [0.0])
+        values = np.array([f["score"].get(part, 0) for f in frames] or [0.0])
         if k != "wait" and finished:
             wrist_key = "left_link6" if frames[-1].get("arm") == "left" else "link6"
             p, r = frames[-1]["poses"][wrist_key]
@@ -26,6 +66,14 @@ def assess(ep):
         if k in PADS:
             measured = -1000 * min(values)
             ok = 7 <= measured <= 10 and abs(values[-1]) < 0.0005
+        elif k == "align":
+            # Wheel-only matching can legitimately hold an aligned beat.
+            # Check physical grip and release here. Score beat offset from audio separately.
+            measured = math.degrees(float(values[-1] - values[0]))
+            ok = ep.get("sensory") and any(
+                f["skill"] == "grasp" and 0.010 < f["gap"] < 0.030 and f.get("nudge")
+                for f in frames
+            )
         elif k == "jog":
             diffs = np.diff(np.unwrap(values))
             forward = float(np.maximum(diffs, 0).sum())

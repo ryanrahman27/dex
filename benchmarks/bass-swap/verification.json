@@ -1,0 +1,51 @@
+{
+  "model": "gpt-6.3-astra",
+  "requests": 39,
+  "unanswered": [
+    2,
+    25,
+    26,
+    36
+  ],
+  "reviewed_until_s": 63.75,
+  "audio_gaps_s": 0.0,
+  "total_s": 101.4,
+  "image_inputs": 0,
+  "distinct_images": 0,
+  "completed_gestures": [
+    {
+      "control": "filterB",
+      "value": 26
+    },
+    {
+      "control": "loopB",
+      "value": 0
+    },
+    {
+      "control": "playB",
+      "value": 0
+    },
+    {
+      "control": "matchB",
+      "value": 0
+    },
+    {
+      "control": "cross",
+      "value": 50
+    },
+    {
+      "control": "bassSwap",
+      "value": 26
+    },
+    {
+      "control": "loopB",
+      "value": 0
+    },
+    {
+      "control": "cross",
+      "value": 100
+    }
+  ],
+  "revisions": [],
+  "result": "Set complete"
+}

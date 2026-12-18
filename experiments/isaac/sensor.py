@@ -7,17 +7,17 @@ from stage import quat
 
 
 class Camera:
-    def __init__(self, app, stage, width, height, depth=True):
+    def __init__(self, app, stage, width, height, depth=True, path="/World/Lens"):
         self.app = app
         self.aspect = width / height
-        self.cam = c = UsdGeom.Camera.Define(stage.s, "/World/Lens")
+        self.cam = c = UsdGeom.Camera.Define(stage.s, path)
         self.p = c.AddTranslateOp()
         self.r = c.AddOrientOp()
         c.CreateClippingRangeAttr(Gf.Vec2f(0.002, 25))
         c.CreateHorizontalApertureAttr(36.0)
         c.CreateVerticalApertureAttr(36.0 / self.aspect)
         self.focal = c.CreateFocalLengthAttr(32.0)
-        self.rp = rep.create.render_product("/World/Lens", (width, height))
+        self.rp = rep.create.render_product(path, (width, height))
         self.rgb = self.attach("rgb")
         self.depth = self.attach("distance_to_image_plane") if depth else None
 

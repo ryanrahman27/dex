@@ -43,6 +43,33 @@ def monitor(sources, heads, rates=(1.0, 1.0)):
     return heads, observed
 
 
+class SweepFilter:
+    """Stereo overlap-add with one block of latency on both channels."""
+
+    window = np.sin(np.pi * (np.arange(2 * N) + 0.5) / (2 * N))[:, None]
+    frequency = np.fft.rfftfreq(2 * N, 1 / RATE)
+
+    def __init__(self):
+        self.previous = np.zeros((N, 2))
+        self.overlap = np.zeros((N, 2))
+
+    def process(self, pcm, angle):
+        frame = np.concatenate((self.previous, pcm)) * self.window
+        self.previous = pcm.copy()
+        # Centre detent for the physical dial's neutral range. The two
+        # adjacent window gains add to one even during a fast filter turn.
+        depth = float(np.clip((abs(angle) - 3) / 62, 0, 1))
+        if depth:
+            cutoff = 30 * 2 ** (6 * depth) if angle > 0 else 20000 * 2 ** (-7 * depth)
+            low = 1 / (1 + (self.frequency / cutoff) ** 4)
+            gain = 1 - min(1.0, depth * 18) * (low if angle > 0 else 1 - low)
+            frame = np.fft.irfft(np.fft.rfft(frame, axis=0) * gain[:, None], axis=0)
+        frame *= self.window
+        result = self.overlap + frame[:N]
+        self.overlap = frame[N:]
+        return result
+
+
 class Deck:
     def __init__(self, source, playing, cue_seconds=None):
         self.source = source
@@ -65,6 +92,7 @@ class Deck:
         self.turn_history = deque([0.0, 0.0], maxlen=2)
         self.echo = False
         self.filter = 0.0
+        self.sweep = None
         self.history = deque(maxlen=50)
         self.tail = np.zeros(2)
         self.turn = 0.0
@@ -131,7 +159,9 @@ class Deck:
                 self.source[j % len(self.source)] * (1 - a)
                 + self.source[(j + 1) % len(self.source)] * a
             )
-            if abs(self.filter) > 0.8:
+            if getattr(self, "monitor_enabled", False):
+                self.monitor_pcm = x.mean(1).astype(np.float32)
+            if self.sweep is None and abs(self.filter) > 0.8:
                 cutoff = (
                     20000 * 2 ** (7 * self.filter / 65)
                     if self.filter < 0
@@ -142,10 +172,14 @@ class Deck:
                 x = low if self.filter < 0 else x - low
         else:
             x = np.zeros((N, 2))
+            if getattr(self, "monitor_enabled", False):
+                self.monitor_pcm = np.zeros(N, dtype=np.float32)
         if rotating and not distance:
             x.fill(0)
         x[:96] += (self.tail - x[0]) * np.linspace(1, 0, 96)[:, None]
         self.tail = x[-1].copy()
+        if self.sweep is not None:
+            x = self.sweep.process(x, self.filter)
         delay = round(0.75 * 60 * HZ / (self.tempo * rate))
         self.history.append(x.copy() if self.echo else None)
         for i in range(1, 4):
@@ -157,8 +191,11 @@ class Deck:
 
 
 class Radio:
-    def __init__(self, sources, cue_b=None):
+    def __init__(self, sources, cue_b=None, *, smooth_filters=False):
         self.decks = [Deck(s, i == 0, cue_b if i else None) for i, s in enumerate(sources)]
+        if smooth_filters:
+            for deck in self.decks:
+                deck.sweep = SweepFilter()
         parity = [backbeat(d.source, d.tempo, d.start, d.phase) for d in self.decks]
         self.period = 1 if None in parity else 2
         for d, offset in zip(self.decks, parity):

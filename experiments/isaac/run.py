@@ -130,6 +130,7 @@ def execute(app, args):
 
     live = getattr(args, "live", None)
     dual = live is not None
+    sensory = dual and getattr(live, "sensory", False)
     duet = None
     arm = Taku(dual=dual)
     arms = {"right": arm}
@@ -145,13 +146,19 @@ def execute(app, args):
     if performance:
         from performance_board import build, position
 
-        position(layout, args.seed, dual)
-    q = start(arm, brain, args.seed) if dual else arm.reset(args.seed, brain.starts, layout.origin)
+        if sensory:
+            from deck_domain import arrange, park
+
+            arrange(layout, args.seed, wide=getattr(live, "bass_swap", False))
+        else:
+            position(layout, args.seed, dual)
+    reset = park if sensory else start
+    q = reset(arm, brain, args.seed) if dual else arm.reset(args.seed, brain.starts, layout.origin)
     stage = Stage(layout)
     stage.robot(arm, q)
     if dual:
         arms["left"] = Taku(side="left", dual=True)
-        left_q = start(arm, brain, args.seed + 172) * SIGNS
+        left_q = reset(arm, brain, args.seed + 172) * SIGNS
         stage.robot(arms["left"], left_q, "left_")
     if performance:
         build(stage)
@@ -163,6 +170,26 @@ def execute(app, args):
         from rgb_rig import Rig, decorate
 
         decorate(stage, args.seed, booth=args.booth)
+        if sensory:
+            from deck_domain import RES, camera_noise, overhead
+            from sensor import Camera
+
+            lens = overhead(args.seed)
+            overview = Camera(app, stage, *RES, depth=False, path="/World/Overview")
+            overview.look(lens)
+            for _ in range(18):
+                app.update()
+            overview.read(lens, frames=3)
+            pixels, _ = overview.read(lens, frames=4)
+            overview_rgb = camera_noise(pixels, np.random.default_rng(7 + args.seed))
+            if getattr(args, "ablation", None) == "blank":
+                overview_rgb.fill(0)
+            if getattr(args, "ablation", None) == "dark_noise":
+                noise = np.random.default_rng(args.seed + 574).normal(0, 16, overview_rgb.shape)
+                overview_rgb = np.clip(overview_rgb * 0.48 + noise, 0, 255).astype("uint8")
+            Image.fromarray(overview_rgb).save(args.out / "overview.png")
+            overview.rgb.detach([overview.rp])
+            overview.rp.destroy()
         rig = Rig(app, stage, arm, args.seed, args.out)
         if performance:
             from taku_live.joint_vision import Lens
@@ -225,6 +252,13 @@ def execute(app, args):
     if dual:
         target = np.r_[target, np.rad2deg(left_q), -OPEN, OPEN]
     readings = {}
+    trace = []
+    guarded = sensory and getattr(live, "bass_swap", False)
+    if guarded:
+        from arm_clearance import LINKS, Clearance
+
+        clearance = Clearance(arms)
+        links = [stage.bodies[name] for name in LINKS]
 
     def read(side):
         data = {k: pose(v) for k, v in stage.bodies.items()}
@@ -247,6 +281,8 @@ def execute(app, args):
         if duet and duet.assisting:
             other = 9 - offset
             end[other : other + 9] = duet.accompany()
+        if guarded:
+            command_gap = clearance.check_target(end)
         if reactive:
             moving = np.flatnonzero(end != target)
         for j in range(1, substeps + 1):
@@ -260,10 +296,12 @@ def execute(app, args):
                     attr.Set(float(v))
             sim.simulate(dt, time)
             sim.fetch_results()
+            if guarded:
+                trace.append([np.asarray(node.ComputeLocalToWorldTransform(0)) for node in links])
             time += dt
         target = end
         enc, aperture, data = read(side)
-        # This branch records ground truth only. No instrument state goes to the controller.
+        # Instrument transducers feed the sound engine and the offline evaluator.
         score = {}
         for name, (x, y) in layout.centers.items():
             p, r = data[name]
@@ -283,6 +321,7 @@ def execute(app, args):
         record.append(
             {
                 "task": task,
+                **({"command_clearance": command_gap} if guarded else {}),
                 **(duet.update(readings) if duet else {}),
                 **({"segment": segment} if performance else {}),
                 "elapsed": perf_counter() - active_start if active_start is not None else 0.0,
@@ -355,6 +394,10 @@ def execute(app, args):
                 vision.nets["hand"].load_state_dict(
                     torch.load(net, map_location="cpu", weights_only=True)
                 )
+                if sensory:
+                    vision.nets["turn"].load_state_dict(
+                        torch.load(net.with_name("turn.pt"), map_location="cpu", weights_only=True)
+                    )
                 print("Wrist encoder", net.name, flush=True)
             controller = RGBController
             if performance:
@@ -388,7 +431,14 @@ def execute(app, args):
                 for segment, item in enumerate(performance["moves"]):
                     policy.play(item)
             else:
-                duet = Duet(live, arms, brain, vision, rig, step, readings, performance)
+                if sensory:
+                    from deck_control import SurveyDuet
+                    from deck_net import Survey
+
+                    observation = Survey(wide=guarded)(overview_rgb)
+                    duet = SurveyDuet(live, arms, brain, vision, rig, step, readings, observation)
+                else:
+                    duet = Duet(live, arms, brain, vision, rig, step, readings, performance)
                 performance["moves"].clear()
                 args.tasks.clear()
                 live.ready(survey)
@@ -404,6 +454,8 @@ def execute(app, args):
         if record and (not live or live.started):
             result = {
                 **({"dual": True} if dual else {}),
+                **({"sensory": True} if sensory else {}),
+                **({"bass_swap": True} if getattr(live, "bass_swap", False) else {}),
                 "execution_seconds": perf_counter() - active_start if active_start else None,
                 "seed": args.seed,
                 "style": args.style,
@@ -421,6 +473,10 @@ def execute(app, args):
             }
             if performance:
                 result["performance"] = performance
+            if guarded:
+                result["wide_deck"] = True
+                result["physics_substeps"] = substeps
+                np.save(args.out / "arm-transforms.npy", np.asarray(trace))
             (args.out / "episode.json").write_text(json.dumps(result))
             if performance:
                 if live is not None:
@@ -436,6 +492,9 @@ def execute(app, args):
             (args.out / "score.json").write_text(json.dumps(summary, indent=2))
             print("RESULT", summary)
         sim.detach_stage()
+        if sensory:
+            rig.camera.rgb.detach([rig.camera.rp])
+            rig.camera.rp.destroy()
         if record and args.booth and not performance:
             from music import mix
 

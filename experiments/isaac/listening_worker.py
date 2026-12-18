@@ -43,7 +43,15 @@ class Stream:
         self.inputs = LiveInput()
         reader = os.fdopen(os.dup(sys.stdin.fileno()), "rb")
         threading.Thread(target=self.inputs.read, args=(reader,), daemon=True).start()
-        self.send(ready=self.job, scene=image(survey), reactive=self.reactive)
+        self.send(
+            ready=self.job,
+            scene=image(survey),
+            reactive=self.reactive,
+            sensory=self.sensory,
+            phrase_aware=self.phrase_aware,
+            paced_blend=self.phrase_aware,
+            bass_swap=self.bass_swap,
+        )
 
     def moves(self):
         for self.segment in range(20):
@@ -51,17 +59,30 @@ class Stream:
             if item is None:
                 break
             self.mode = item.pop("mode", "solo")
+            self.blend_pace = None
             self.follower = item.pop("follower", "B")
             if self.follower not in ("A", "B"):
                 raise ValueError("Bad deck")
-            if self.mode not in ("solo", "match", "ride") or (
-                self.mode == "match"
+            if self.mode == "align" and not self.phrase_aware:
+                raise ValueError("Cue matching unavailable")
+            if self.mode not in ("solo", "match", "ride", "align") or (
+                self.mode in ("match", "align")
                 and item["control"] != "pitch" + self.follower
                 or self.mode == "ride"
                 and item["control"] != "cross"
             ):
                 raise ValueError("Bad physical gesture")
-            validate([item])
+            if item["control"] == "bassSwap":
+                from taku_live.console_conductor import valid
+
+                if not self.bass_swap or self.mode != "solo" or self.follower != "B":
+                    raise ValueError("Paired filters unavailable")
+                valid(item, bass_swap=True)
+            else:
+                validate([item])
+            if self.mode == "align":
+                # Log the mechanism actually used. No pitch movement or scratch.
+                item = {"control": "align" + self.follower, "value": 0}
             if item["control"] in ("syncA", "syncB"):
                 raise ValueError("Sync unavailable")
             self.started = True
@@ -80,10 +101,26 @@ class Stream:
         return self.current["value"]
 
     def ask(self, control):
+        if self.sensory:
+            # Listen to a fresh post-movement window while holding the control.
+            if control == "pitch":
+                time.sleep(7.6)
+            elif control == "jog" and getattr(self, "last_jog", False):
+                time.sleep(1.35 if self.mode == "align" else 2.5)
         self.send(adjust=control)
         delta = self.inputs.commands.get()
+        if self.phrase_aware and control == "verify" and isinstance(delta, dict):
+            from taku_live.console_phrase import BlendPace
+
+            if delta.get("verified") is not True or self.mode != "ride":
+                raise ValueError("Unexpected fade verification")
+            if delta["sweep_s"] is not None:
+                self.blend_pace = BlendPace(delta["sweep_s"])
+            return 1.0
         if type(delta) not in (float, int) or not -1 <= delta <= 1:
             raise ValueError("Invalid adjustment")
+        if self.sensory and control == "jog":
+            self.last_jog = abs(delta) >= 0.009
         return delta
 
     def observe(self, frame, rig, segment):
@@ -116,6 +153,11 @@ class Stream:
         )
 
     def complete(self, performance, record):
+        if self.sensory:
+            # No oracle-based success gate. The movement controller has released
+            # and retracted, the instrument outcome is checked offline.
+            self.send(done={"released": True})
+            return
         result = assess({"performance": performance, "frames": record})
         self.send(done=result["checks"][-1], passed=result["passed"])
         if not result["passed"]:
@@ -136,6 +178,9 @@ if __name__ == "__main__":
     os.dup2(log.fileno(), 1)
     os.dup2(log.fileno(), 2)
     stream = Stream(pipe, out.name, config.get("reactive") is True)
+    stream.sensory = config.get("sensory") is True
+    stream.phrase_aware = stream.sensory and config.get("phrase_aware") is True
+    stream.bass_swap = stream.phrase_aware and config.get("bass_swap") is True
     try:
         args = settings(doc, seed, out)
         args.live = stream

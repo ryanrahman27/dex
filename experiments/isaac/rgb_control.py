@@ -23,6 +23,8 @@ def stable_grasp(gaps, jaw):
 
 
 class RGBController:
+    recoverable = ("patch", "level")
+
     def __init__(self, arm, brain, vision, snap, step, q, gap, angle, level, profile="adaptive"):
         self.arm = arm
         self.brain = brain
@@ -125,7 +127,7 @@ class RGBController:
                 self.can_retry
                 and blocked >= 4
                 and self.updates >= 2
-                and self.task in ("patch", "level")
+                and self.task in self.recoverable
             ):
                 self.can_retry = False
                 target = self.goal_point.copy()
@@ -206,10 +208,15 @@ class RGBController:
         raise ValueError("Linear motion timed out")
 
     def rotate(self, adjust=None):
+        for dq, jaw in self.turn_actions(adjust):
+            self.send(dq, jaw, "rotate")
+
+    def turn_actions(self, adjust=None, max_step=None):
+        """One wrist inference per command, also usable on a shared physics tick."""
         estimated = None
         last = 0
         steady = 0
-        for tick in range(70):
+        for tick in range(120 if max_step else 70):
             if adjust:
                 target = np.deg2rad(adjust("rotate"))
                 if target != self.goal:
@@ -229,9 +236,12 @@ class RGBController:
             last = yaw
             error = self.goal - estimated
             delta, jaw, _ = self.contact(0.034 * error, self.gap, self.effort, self.width)
-            self.yaw = yaw + delta / 0.034
+            angle = delta / 0.034
+            if max_step:
+                angle = np.clip(angle, -max_step, max_step)
+            self.yaw = yaw + angle
             dq, _ = self.brain.motion(self.q, r, self.axes @ rz(self.yaw), np.zeros(3), False)
-            self.send(dq, jaw, "rotate")
+            yield dq, jaw
             if tick % 4 == 0:
                 print("TURN", tick, np.degrees([yaw, measured, estimated]).round(2))
             steady = steady + 1 if abs(error) < np.deg2rad(1.8) else 0

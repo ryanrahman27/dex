@@ -19,13 +19,17 @@ INTRO_GOAL = "Loop one bar of B, play it, match it by ear, blend to 100% B with 
 CHOICES = sorted(set(PARTS) - {"syncA", "syncB"}) + ["matchA", "matchB", "listen", "end"]
 
 
-def valid(move):
+def valid(move, *, bass_swap=False):
     if (
         not isinstance(move, dict)
         or set(move) != {"control", "value"}
         or type(move["value"]) not in (float, int)
     ):
         raise ValueError("Invalid gesture")
+    if bass_swap and move["control"] == "bassSwap":
+        if not 21 <= move["value"] <= 29:
+            raise ValueError("Choose a bass cut from 21 to 29 degrees")
+        return move
     if move["control"] not in CHOICES:
         raise ValueError("Unknown control")
     if move["control"] in ("matchA", "matchB", "listen", "end"):
@@ -90,14 +94,15 @@ Jog is 1 to 6 integer scratch strokes. All other actions take zero."""
 EAR_RULES = _DIRECTION.format(
     motion="A move takes\nabout 6-25 s. The active move will finish first, do not duplicate it."
 )
-REACTIVE_RULES = _DIRECTION.format(
-    motion="""A button press takes about 3 s, a matched fade 7-12 s. You control live targets.
+_LIVE_TARGETS = """You control live targets.
 During an active crossfade, filter, direct pitch slide or scratch, returning the same
 control with a DIFFERENT absolute value edits the gesture now, even mid-movement.
 You can extend or reverse a slide without releasing it. Scratch count updates apply
 between strokes. A target may finish before you reply. Use listen to leave an active
 gesture alone and wait. A DIFFERENT control proposes a subsequent move. Button
 presses and match are atomic. Never resend an unchanged target."""
+REACTIVE_RULES = _DIRECTION.format(
+    motion="A button press takes about 3 s, a matched fade 7-12 s. " + _LIVE_TARGETS
 )
 
 
@@ -122,13 +127,59 @@ def decide_by_ear(client, state, master, cue):
         "images": [],
     }
     rules = REACTIVE_RULES if state.get("reactive") else EAR_RULES
-    return _request(client, content, rules, evidence)
+    if state.get("audio_only"):
+        if state.get("paced_blend"):
+            motion = """Make a gradual, beatmatched handoff with one lead vocal at a time.
+Budget 4 s per button press. Allow 5-8 s for a matched crossfader approach and
+up to six bars for a full sweep. Start early enough to finish before the next
+vocal. A single full travel request blends progressively. Stopping partway costs
+another approach unless you extend the target while the hand is still moving.
+The arm may shorten the blend if the estimated intro is running out. """
+            rules = _DIRECTION.format(
+                motion=motion + (_LIVE_TARGETS if state.get("reactive") else "")
+            )
+        rules += """
+You have action history and estimated playback from headphone audio. There are
+no direct control readings. Completed means the gripper has released the control.
+Matching uses sound from both decks. If the tempo agrees, a wheel-only match takes
+about 4-7 seconds. Otherwise the pitch fader can take 20-45 seconds with listening.
+During a match propose the next gesture or listen. Do not repeat match."""
+        if "intro_remaining_s" in state:
+            rules += """
+The DJ wants clear phrases with no overlapping vocals. intro_remaining_s is the
+estimated time before the incoming repeated intro changes, measured by auditioning
+the cue locally. Before playback it is the full interval. It is a forecast, not a
+guarantee of silence. Leave a safety margin before the change.
+If intro_loop_requested is true, the last loop request holds the opening bar.
+The countdown then estimates the time available after releasing that loop.
+Release a loop you requested before ending the set.
+Choose the gestures, targets and timing yourself. When matched the robot can
+start a fade near a four-beat boundary. A pending proposal must be reconfirmed."""
+    swap = state.get("bass_swap", False)
+    if swap:
+        rules += """
+Make a smooth A to B transition with an audible two-handed bass swap during
+the blend. Keep the fast by-ear match and separate the vocal leads. Choose
+your timing and filter strength by ear. The bassSwap gesture simultaneously
+turns filterA up to the requested 21-29 degrees and returns filterB to neutral.
+It takes about 7 seconds including grip and release. It requires matched B,
+the fader near the middle (45-55 percent) and filterB already high-passed
+21-29 degrees. Prepare B's filter while B is inaudible. Keep the opening
+percussion loop available through the swap. Releasing it just after the swap
+can let the intro develop through the second half of the blend.
+Each fader move has its own approach. Let each target complete. Avoid a
+direct fade to 100 before the swap. Finish on B at full bass with its loop
+released. You may leave the silent deck A filtered. Only request the swap once."""
+    return _request(client, content, rules, evidence, bass_swap=swap)
 
 
-def _request(client, content, instructions, evidence):
+def _request(client, content, instructions, evidence, *, bass_swap=False):
     schema = {
         "type": "object",
-        "properties": {"control": {"type": "string", "enum": CHOICES}, "value": {"type": "number"}},
+        "properties": {
+            "control": {"type": "string", "enum": CHOICES + (["bassSwap"] if bass_swap else [])},
+            "value": {"type": "number"},
+        },
         "required": ["control", "value"],
         "additionalProperties": False,
     }
@@ -146,4 +197,7 @@ def _request(client, content, instructions, evidence):
     calls = [t for t in res.output if t.type == "function_call"]
     if res.status != "completed" or len(calls) != 1 or calls[0].name != "gesture":
         raise ValueError("No valid action")
-    return valid(json.loads(calls[0].arguments)), {**evidence, "model": res.model}
+    return valid(json.loads(calls[0].arguments), bass_swap=bass_swap), {
+        **evidence,
+        "model": res.model,
+    }

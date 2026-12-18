@@ -57,6 +57,7 @@ def angles(arm, data):
 
 class Hand(DeckArm):
     panel = (PANEL[0], 0.0, PANEL[2])
+    raised = ("level",)
 
     def actuate(self, action, value):
         if self.live.preparing:
@@ -76,7 +77,7 @@ class Hand(DeckArm):
 
     def reach(self, retreat=False, reacquiring=False):
         # Clear the raised cap before letting a wrist image refine the descent.
-        if not retreat and not reacquiring and self.task == "level":
+        if not retreat and not reacquiring and self.task in self.raised:
             for _ in range(80):
                 p, r = self.arm.pose(self.q)
                 error = self.address - p
@@ -107,11 +108,13 @@ class Hand(DeckArm):
 
 
 class Duet:
+    hand_type = Hand
+
     def __init__(self, live, arms, brain, vision, rig, step, readings, doc):
         self.live, self.rig = live, rig
         self.hands = {}
         for side, actor in zip(("right", "left"), (brain, LeftActor(brain))):
-            hand = Hand(arms[side], actor, vision, rig, step, *readings[side], 0, 0)
+            hand = self.hand_type(arms[side], actor, vision, rig, step, *readings[side], 0, 0)
             hand.configure(doc)
             hand.fast = live.reactive
             hand.live = live
@@ -173,7 +176,9 @@ class Duet:
     def play(self, item):
         key = item["control"]
         hand = self.select("left" if key.endswith("B") else "right")
-        if self.live.mode == "match":
+        if self.live.mode == "align":
+            self.align()
+        elif self.live.mode == "match":
             hand.acquire(key)
             hand.actuate("pitch", item["value"])
             for _ in range(3):
@@ -189,10 +194,14 @@ class Duet:
             self.assisting = True
             fader = self.select("right" if self.assist_side == "left" else "left")
             fader.acquire(key)
-            for _ in range(5):
+            phrase = getattr(self.live, "phrase_aware", False)
+            for check in range(17 if phrase else 5):
                 if self.live.ask("verify"):
                     break
-                for _ in range(13):
+                # A fixed network round trip plus six ticks can be exactly
+                # one beat. Vary the hold so we can sample the bar boundary.
+                hold = (4, 9, 5, 6)[check % 4] if phrase else 13
+                for _ in range(hold):
                     fader.send(np.zeros(7), fader.effort, "listen")
             else:
                 raise ValueError("Could not verify alignment")

@@ -61,6 +61,9 @@ def app_for(
     continuous=False,
     by_ear=False,
     reactive=False,
+    sensory=False,
+    phrase_aware=False,
+    bass_swap=False,
 ):
     if reactive and not by_ear:
         raise ValueError("Reactive direction requires by-ear mode")
@@ -73,7 +76,7 @@ def app_for(
     goal = DEFAULT if intro_cue is None else INTRO_GOAL
     if by_ear:
         goal = ""
-        tail = 18
+        tail = 36 if bass_swap else 18
     elif continuous:
         tail = 10
         goal = "Make a smooth two-handed transition from A into B. Keep the beats aligned and the vocals apart. Choose the gestures and timing. Finish on B alone with its loop off."
@@ -157,6 +160,9 @@ def app_for(
                         continuous=continuous,
                         by_ear=by_ear,
                         reactive=reactive,
+                        sensory=sensory,
+                        phrase_aware=phrase_aware,
+                        bass_swap=bass_swap,
                         demo_tracks=original,
                         cue_b=intro_cue,
                         tail=tail,
@@ -229,13 +235,45 @@ def main():
     parser.add_argument("--limit", type=int, default=10, help="Paid calls per set (default 10)")
     parser.add_argument("--seed", type=int, default=226)
     parser.add_argument("--replay", type=Path)
-    parser.add_argument("--tracks", type=Path, nargs=2)
+    audio = parser.add_mutually_exclusive_group()
+    audio.add_argument("--tracks", type=Path, nargs=2)
+    audio.add_argument(
+        "--practice-pair", action="store_true", help="Synthesize the two open demo tracks"
+    )
+    audio.add_argument(
+        "--reference-pair",
+        type=Path,
+        nargs=2,
+        metavar=("A", "B"),
+        help="Use the original radio edits with the demo's 32-second extension on B",
+    )
     parser.add_argument(
         "--intro-cue",
         type=float,
         help="Set B's cue in seconds. Only the local preset forces a loop and release.",
     )
+    parser.add_argument(
+        "--sensory",
+        action="store_true",
+        help="Use an RGB survey on a randomized deck and match from streaming headphone audio",
+    )
+    parser.add_argument(
+        "--phrase-aware",
+        action="store_true",
+        help="Pre-listen locally to up to 48 seconds of B to anticipate the intro change",
+    )
+    parser.add_argument(
+        "--bass-swap",
+        action="store_true",
+        help="Ask Astra to trade bass with a two-handed filter gesture during a matched blend",
+    )
     args = parser.parse_args()
+    if args.bass_swap and not (args.phrase_aware and args.by_ear and args.astra):
+        parser.error("--bass-swap requires --phrase-aware --by-ear --astra")
+    if args.phrase_aware and not args.sensory:
+        parser.error("--phrase-aware requires --sensory")
+    if args.sensory and args.astra and not args.by_ear:
+        parser.error("--sensory with --astra needs --by-ear")
     if args.reactive and not args.by_ear:
         parser.error("--reactive requires --by-ear")
     if args.by_ear and not args.astra:
@@ -250,10 +288,18 @@ def main():
         args.replay = ROOT / "benchmarks" / "duet"
     if bool(cmd) == bool(args.replay) or (args.astra and not cmd):
         parser.error("Use --vm HOST, --isaac-python PATH or --replay SESSION_DIR")
-    if not cmd and (args.tracks or args.intro_cue is not None):
+    special = args.practice_pair or args.reference_pair is not None
+    if special and (not args.bass_swap or args.intro_cue is not None):
+        parser.error("Demo pairs require --bass-swap and set their own B cue")
+    if not cmd and (args.tracks or special or args.intro_cue is not None):
         parser.error("Track and cue options require an Isaac worker")
     sources = client = None
-    if cmd:
+    if cmd and special:
+        from experiments.isaac.duet_audio import CUE_B, practice_pair, reference_pair
+
+        sources = practice_pair() if args.practice_pair else reference_pair(args.reference_pair)
+        args.intro_cue = CUE_B
+    elif cmd:
         from experiments.isaac.performance_sound import decode
 
         tracks = args.tracks or RECORDS
@@ -265,11 +311,12 @@ def main():
     if args.astra:
         from openai import OpenAI
 
-        inputs = (
-            "mix and cue audio and control state"
-            if args.by_ear
-            else "music excerpts, camera images and the goal"
-        )
+        if args.sensory:
+            inputs = "mix and cue audio, estimated playback and gesture history"
+        elif args.by_ear:
+            inputs = "mix and cue audio and control state"
+        else:
+            inputs = "music excerpts, camera images and the goal"
         print(f"Each set can send up to {args.limit} paid requests with {inputs} to OpenAI.")
         key = (
             os.getenv("OPENAI_API_KEY", "").strip()
@@ -290,6 +337,7 @@ def main():
             args.replay,
             args.seed,
             not args.tracks
+            and not special
             and (
                 cmd is not None
                 or args.replay.resolve()
@@ -299,6 +347,9 @@ def main():
             args.continuous,
             args.by_ear,
             args.reactive,
+            args.sensory,
+            args.phrase_aware,
+            args.bass_swap,
         ),
         host="127.0.0.1",
         port=args.port,

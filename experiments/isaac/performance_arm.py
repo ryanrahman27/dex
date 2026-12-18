@@ -98,6 +98,17 @@ class DeckArm(RGBController):
         self.release()
 
     def acquire(self, part):
+        self.prepare(part)
+        x, y = PARTS[self.part]
+        # A coarse, fixed address on the faceplate. No simulator poses or score access.
+        self.goal_point = np.array(getattr(self, "panel", PANEL)) + [
+            x,
+            y + self.offsets.get(self.part, 0),
+            0.05 if self.task == "key" else 0.025,
+        ]
+        self.approach()
+
+    def prepare(self, part):
         self.part = part
         action = kind(part)
         self.task = {"jog": "dial", "filter": "dial", "cross": "level", "pitch": "level"}.get(
@@ -108,13 +119,8 @@ class DeckArm(RGBController):
         self.heading = self.yaw = 0.0
         self.updates = 0
         self.axes = np.eye(3)
-        x, y = PARTS[self.part]
-        # A coarse, fixed address on the faceplate. No simulator poses or score access.
-        self.goal_point = np.array(getattr(self, "panel", PANEL)) + [
-            x,
-            y + self.offsets.get(self.part, 0),
-            0.05 if self.task == "key" else 0.025,
-        ]
+
+    def approach(self):
         self.address = self.goal_point.copy()
         self.survey_height = self.goal_point[2]
         self.reach()

@@ -1,0 +1,551 @@
+{
+  "checkpoint_sha256": {
+    "survey.pt": "0bd1bf7cd90d6b13ff4f9cfe6fb1c34608be8e30a0f68b1b6f7d7600a8af570f",
+    "turn.pt": "da9d1445510de588abcbe5e8ab77c0cd01a66f5537d044b2012cd0f49bfc7b00",
+    "sliders.pt": "da8d24d44a6661db26b7f625d4ac8967c69c602f4d0f569efb1228ba7d2e6a4a",
+    "hand.pt": "247bc5502fcd9360f2e872a1e17d3b9556eb314bed29feffb5a1d9e5fb360130"
+  },
+  "survey": {
+    "first_seed": 90000,
+    "count": 400,
+    "percentiles": [
+      50,
+      95,
+      99
+    ],
+    "xy_limit_mm": 12,
+    "min_confidence": 0.65,
+    "before_slider_mm": {
+      "rgb": [
+        0.674,
+        2.814,
+        4.701
+      ],
+      "dark_noise": [
+        5.251,
+        17.83,
+        24.096
+      ],
+      "mispaired": [
+        16.057,
+        52.532,
+        61.737
+      ],
+      "blank": [
+        12.95,
+        31.97,
+        32.979
+      ]
+    },
+    "after": {
+      "rgb": {
+        "boards": 400,
+        "controls": 6000,
+        "hits": 5968,
+        "complete_boards": 376,
+        "xy_mm": [
+          2.972,
+          7.563,
+          10.449
+        ],
+        "yaw_deg": [
+          0.205,
+          0.57,
+          0.726
+        ],
+        "pixel_error": [
+          0.175,
+          0.5,
+          0.938
+        ],
+        "low_confidence": 3,
+        "slider_mm": [
+          0.525,
+          2.612,
+          3.904
+        ],
+        "hits_per_control": {
+          "cross": 399,
+          "cueA": 394,
+          "playA": 395,
+          "loopA": 394,
+          "jogA": 400,
+          "filterA": 400,
+          "pitchA": 400,
+          "echoA": 400,
+          "cueB": 394,
+          "playB": 397,
+          "loopB": 395,
+          "jogB": 400,
+          "filterB": 400,
+          "pitchB": 400,
+          "echoB": 400
+        }
+      },
+      "dark_noise": {
+        "boards": 400,
+        "controls": 6000,
+        "hits": 5872,
+        "complete_boards": 316,
+        "xy_mm": [
+          3.041,
+          7.749,
+          11.724
+        ],
+        "yaw_deg": [
+          0.394,
+          1.114,
+          1.429
+        ],
+        "pixel_error": [
+          0.412,
+          1.257,
+          2.597
+        ],
+        "low_confidence": 88,
+        "slider_mm": [
+          0.747,
+          3.232,
+          6.458
+        ],
+        "hits_per_control": {
+          "cross": 370,
+          "cueA": 390,
+          "playA": 394,
+          "loopA": 384,
+          "jogA": 397,
+          "filterA": 399,
+          "pitchA": 388,
+          "echoA": 399,
+          "cueB": 388,
+          "playB": 394,
+          "loopB": 388,
+          "jogB": 390,
+          "filterB": 400,
+          "pitchB": 391,
+          "echoB": 400
+        }
+      },
+      "mispaired": {
+        "boards": 400,
+        "controls": 6000,
+        "hits": 468,
+        "complete_boards": 0,
+        "xy_mm": [
+          37.513,
+          122.724,
+          154.493
+        ],
+        "yaw_deg": [
+          4.251,
+          11.304,
+          12.739
+        ],
+        "pixel_error": [
+          29.885,
+          96.955,
+          121.417
+        ],
+        "low_confidence": 3,
+        "slider_mm": [
+          16.042,
+          51.959,
+          62.107
+        ],
+        "hits_per_control": {
+          "cross": 27,
+          "cueA": 10,
+          "playA": 11,
+          "loopA": 12,
+          "jogA": 46,
+          "filterA": 58,
+          "pitchA": 45,
+          "echoA": 43,
+          "cueB": 11,
+          "playB": 13,
+          "loopB": 15,
+          "jogB": 48,
+          "filterB": 52,
+          "pitchB": 39,
+          "echoB": 38
+        }
+      },
+      "blank": {
+        "boards": 400,
+        "controls": 6000,
+        "hits": 0,
+        "complete_boards": 0,
+        "xy_mm": [
+          266.067,
+          557.655,
+          604.19
+        ],
+        "yaw_deg": [
+          3.518,
+          8.237,
+          8.972
+        ],
+        "pixel_error": [
+          220.532,
+          466.026,
+          514.445
+        ],
+        "low_confidence": 6000,
+        "slider_mm": [
+          12.948,
+          32.869,
+          32.869
+        ],
+        "hits_per_control": {
+          "cross": 0,
+          "cueA": 0,
+          "playA": 0,
+          "loopA": 0,
+          "jogA": 0,
+          "filterA": 0,
+          "pitchA": 0,
+          "echoA": 0,
+          "cueB": 0,
+          "playB": 0,
+          "loopB": 0,
+          "jogB": 0,
+          "filterB": 0,
+          "pitchB": 0,
+          "echoB": 0
+        }
+      }
+    }
+  },
+  "physical": {
+    "initial_rgb": {
+      "ablation": "rgb",
+      "first_seed": 82000,
+      "trials": 36,
+      "complete": 29,
+      "failed_seeds": [
+        82004,
+        82005,
+        82010,
+        82011,
+        82013,
+        82021,
+        82033
+      ],
+      "steps": 216,
+      "passed_steps": 202,
+      "unscored_steps": 6,
+      "hits": {
+        "playB 0": 36,
+        "pitchB -6.25": 35,
+        "filterA 24": 31,
+        "cross 40": 33,
+        "cross 100": 33,
+        "cueA 0": 34
+      }
+    },
+    "initial_noisy": {
+      "ablation": "dark_noise",
+      "first_seed": 82000,
+      "trials": 12,
+      "complete": 0,
+      "failed_seeds": [
+        82000,
+        82001,
+        82002,
+        82003,
+        82004,
+        82005,
+        82006,
+        82007,
+        82008,
+        82009,
+        82010,
+        82011
+      ],
+      "steps": 72,
+      "passed_steps": 45,
+      "unscored_steps": 0,
+      "hits": {
+        "playB 0": 12,
+        "pitchB -6.25": 10,
+        "filterA 24": 11,
+        "cross 40": 0,
+        "cross 100": 0,
+        "cueA 0": 12
+      }
+    },
+    "updated_rgb": {
+      "ablation": "rgb",
+      "first_seed": 83000,
+      "trials": 36,
+      "complete": 36,
+      "failed_seeds": [],
+      "steps": 216,
+      "passed_steps": 216,
+      "unscored_steps": 0,
+      "hits": {
+        "playB 0": 36,
+        "pitchB -6.25": 36,
+        "filterA 24": 36,
+        "cross 40": 36,
+        "cross 100": 36,
+        "cueA 0": 36
+      }
+    },
+    "updated_noisy_same": {
+      "ablation": "dark_noise",
+      "first_seed": 82000,
+      "trials": 12,
+      "complete": 11,
+      "failed_seeds": [
+        82005
+      ],
+      "steps": 72,
+      "passed_steps": 70,
+      "unscored_steps": 0,
+      "hits": {
+        "playB 0": 12,
+        "pitchB -6.25": 11,
+        "filterA 24": 12,
+        "cross 40": 12,
+        "cross 100": 11,
+        "cueA 0": 12
+      }
+    },
+    "updated_noisy_fresh": {
+      "ablation": "dark_noise",
+      "first_seed": 84000,
+      "trials": 12,
+      "complete": 12,
+      "failed_seeds": [],
+      "steps": 72,
+      "passed_steps": 72,
+      "unscored_steps": 0,
+      "hits": {
+        "playB 0": 12,
+        "pitchB -6.25": 12,
+        "filterA 24": 12,
+        "cross 40": 12,
+        "cross 100": 12,
+        "cueA 0": 12
+      }
+    },
+    "blank_rejection": {
+      "ablation": "blank",
+      "first_seed": 82000,
+      "trials": 1,
+      "complete": 0,
+      "failed_seeds": [
+        82000
+      ],
+      "steps": 6,
+      "passed_steps": 0,
+      "unscored_steps": 6,
+      "hits": {
+        "playB 0": 0,
+        "pitchB -6.25": 0,
+        "filterA 24": 0,
+        "cross 40": 0,
+        "cross 100": 0,
+        "cueA 0": 0
+      }
+    }
+  },
+  "sessions": {
+    "reference_bpm": [
+      120,
+      128
+    ],
+    "cues_s": [
+      36,
+      36
+    ],
+    "astra_before_finetuning": {
+      "direction": {
+        "model": "gpt-6.3-astra",
+        "requests": 37,
+        "unanswered": [
+          1
+        ],
+        "reviewed_until_s": 76.25,
+        "audio_gaps_s": 0.0,
+        "total_s": 90.0,
+        "image_inputs": 0,
+        "distinct_images": 0,
+        "completed_gestures": [
+          {
+            "control": "playB",
+            "value": 0
+          },
+          {
+            "control": "matchB",
+            "value": 0
+          },
+          {
+            "control": "cross",
+            "value": 100
+          }
+        ],
+        "revisions": [],
+        "result": "Set complete"
+      },
+      "motion": {
+        "seed": 71041,
+        "seconds": 90.0,
+        "matched_overlap_s": 4.45,
+        "estimated_ms": {
+          "median": 10.6,
+          "p95": 11.2,
+          "max": 11.25
+        },
+        "reference_ms": {
+          "median": 5.477,
+          "p95": 6.231,
+          "max": 6.317
+        },
+        "min_tip_distance_mm": 158.0,
+        "together_steps": 84,
+        "both_controls_moved": 0,
+        "frames": 506,
+        "mechanisms": [
+          {
+            "control": "playB",
+            "value": 0,
+            "measured": 9.0,
+            "passed": true
+          },
+          {
+            "control": "pitchB",
+            "value": -6.283,
+            "measured": -6.214,
+            "passed": true
+          },
+          {
+            "control": "cross",
+            "value": 100,
+            "measured": 99.49,
+            "passed": true
+          }
+        ],
+        "pcm_identical": true
+      },
+      "end_jog_b_deg": -31.942
+    },
+    "fixed_before_finetuning": {
+      "seed": 71041,
+      "seconds": 72.6,
+      "matched_overlap_s": 16.7,
+      "estimated_ms": {
+        "median": 1.625,
+        "p95": 12.35,
+        "max": 12.7
+      },
+      "reference_ms": {
+        "median": 5.328,
+        "p95": 7.631,
+        "max": 8.034
+      },
+      "min_tip_distance_mm": 158.5,
+      "together_steps": 89,
+      "both_controls_moved": 0,
+      "frames": 763,
+      "mechanisms": [
+        {
+          "control": "playB",
+          "value": 0,
+          "measured": 9.0,
+          "passed": true
+        },
+        {
+          "control": "pitchB",
+          "value": -6.26,
+          "measured": -6.204,
+          "passed": true
+        },
+        {
+          "control": "cross",
+          "value": 40,
+          "measured": 39.659,
+          "passed": true
+        },
+        {
+          "control": "filterA",
+          "value": 24,
+          "measured": 23.531,
+          "passed": true
+        },
+        {
+          "control": "cross",
+          "value": 100,
+          "measured": 98.488,
+          "passed": true
+        },
+        {
+          "control": "cueA",
+          "value": 0,
+          "measured": 9.0,
+          "passed": true
+        }
+      ],
+      "pcm_identical": true
+    },
+    "fixed_after_finetuning": {
+      "seed": 71041,
+      "seconds": 74.1,
+      "matched_overlap_s": 14.4,
+      "estimated_ms": {
+        "median": 5.275,
+        "p95": 8.432,
+        "max": 8.8
+      },
+      "reference_ms": {
+        "median": 1.521,
+        "p95": 3.123,
+        "max": 3.415
+      },
+      "min_tip_distance_mm": 158.4,
+      "together_steps": 87,
+      "both_controls_moved": 0,
+      "frames": 777,
+      "mechanisms": [
+        {
+          "control": "playB",
+          "value": 0,
+          "measured": 9.0,
+          "passed": true
+        },
+        {
+          "control": "pitchB",
+          "value": -6.286,
+          "measured": -6.29,
+          "passed": true
+        },
+        {
+          "control": "cross",
+          "value": 40,
+          "measured": 39.194,
+          "passed": true
+        },
+        {
+          "control": "filterA",
+          "value": 24,
+          "measured": 23.222,
+          "passed": true
+        },
+        {
+          "control": "cross",
+          "value": 100,
+          "measured": 97.95,
+          "passed": true
+        },
+        {
+          "control": "cueA",
+          "value": 0,
+          "measured": 9.0,
+          "passed": true
+        }
+      ],
+      "pcm_identical": true
+    }
+  }
+}

@@ -49,7 +49,7 @@ def capture(app, args):
     for i in range(args.count):
         if i % 14 == 0:
             vary(stage, rng, "loft")
-        group = i % 3
+        group = 2 if args.turn else i % 3
         part = rng.choice(groups[group])
         task = ["key", "level", "dial"][group]
         shift = rng.uniform(-0.033, 0.033) if group == 1 else 0.0
@@ -68,6 +68,13 @@ def capture(app, args):
         if group == 2 and near and rng.random() < 0.38:
             gap = 0.023
             yaw = rng.uniform(-1.15, 1.15)
+        if args.turn:
+            # Closed fingers, realistic slip, off-center grasps and small
+            # pointer offsets are underrepresented in the approach dataset.
+            gap = rng.uniform(0.020, 0.025)
+            yaw = angle + rng.uniform(-0.42, 0.42)
+            p = target + rng.uniform(-1, 1, 3) * [0.005, 0.004, 0.005]
+            h = float(p[2] - target[2])
         r = frame(np.r_[rng.uniform(-0.032, 0.032, 2), 1.0]) @ rz(yaw)
         wrist = p - r @ TIP
         pose("link6", wrist, r)
@@ -103,6 +110,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--seed", type=int, default=894)
     parser.add_argument("--count", type=int, default=1800)
+    parser.add_argument("--turn", action="store_true")
     parser.add_argument("--out", type=Path, default=Path("runs/set/data"))
     args = parser.parse_args()
     app = launch()

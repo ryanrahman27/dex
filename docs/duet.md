@@ -1,5 +1,7 @@
 # Two hands on the mix
 
+For the newer controller with randomized layouts and audio-only direction, see [RGB and headphone control](sensory.md). The film below uses the earlier controller.
+
 [Watch with sound](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-duet.mp4) · [Stereo master](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/benchmarks/duet/master.wav) · [Astra decisions](../benchmarks/duet/report.json) · [Trials](../benchmarks/duet/trials.json)
 
 ![Two arms working the pitch fader, jog and crossfader](media/taku-duet.jpg)
@@ -66,6 +68,28 @@ The robot can change an active crossfader, filter or direct pitch target without
 The controller sends wheel corrections asynchronously during a matched blend. The arms retain their alignment check and minimum separation. The faster profile batches drive updates, takes six PhysX substeps per 30 Hz control tick, reduces redundant camera renders and increases joint motion during free travel. Actual speed depends on hardware, network delay, camera inference and contact. This is a simulation profile.
 
 Each change request records its `edit_segment`. Only the worker acknowledgement sets `applied` and `edit_stage`. The verifier checks those times against the active targets and reports the final target for each gesture. Calls that failed to connect appear in `unanswered` and contribute no audio coverage. Check the `revisions` list to distinguish a live edit from an unchanged target.
+
+### Render a smooth replay
+
+The live mixer runs at 20 audio blocks per second. A block can receive several robot poses or none. The original monitoring edit displays the last pose received on each tick. For a presentation, the renderer can instead move the camera on a continuous clock and sample the robot at 60 fps. This is an offline reconstruction of a recorded performance. It does not rerun Astra or change the controller, sound, or duration.
+
+Run these commands in the Isaac environment with FFmpeg and the project source on the Python path. The released take includes both the pose archive and the audio timeline. For a new run, point `--input` at the matching Isaac episode directory and `--timeline` at the local session directory. The renderer checks the measured controls before pairing them.
+
+```sh
+export PYTHONPATH="$PWD/src"
+take=benchmarks/duet
+out=runs/duet-60
+python experiments/isaac/performance_film.py --input "$take" --timeline "$take" \
+  --fps 60 --width 1920 --samples 2 --out "$out/frames"
+python experiments/isaac/listening_edit.py --frames "$out/frames" --record "$take" \
+  --out "$out/silent.mp4"
+ffmpeg -i "$out/silent.mp4" -i "$take/master.wav" -map 0:v -map 1:a \
+  -c:v copy -c:a aac -b:a 256k -movflags +faststart "$out/duet.mp4"
+```
+
+The default camera alternates wider shots with details. To direct the camera yourself, pass `--cuts path/to/cuts.json`. Each entry lists start time in seconds, view, and start and end positions along that view's path. For example, `[[0,"wide",0,1],[7,"playB",0.9,0.2],[12,"desk",0,1]]` uses three shots. Available views include `wide`, `portrait`, `arc`, `desk`, `full`, `pair`, and control names. Add `--scout 2 8 13` to preview individual seconds in a separate folder.
+
+The film smooths packet arrival jitter within each gesture and interpolates link transforms relative to their parents. The hands stay still during waits. Intermediate positions are estimates and can differ from individual packet times. Use the original timeline and pose archive for contact measurements. The smooth edit omits the intermittent wrist inset and preserves the recorded buttons and decisions on the audio clock.
 
 ### Local preset
 

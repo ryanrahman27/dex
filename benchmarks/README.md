@@ -1,5 +1,9 @@
 # Manipulation results
 
+For Isaac Sim, see the [paired-filter session and motion audits](bass-swap/), [RGB control trials](sensory/summary.json) and [earlier two-deck experiments](../docs/duet.md).
+
+## MuJoCo workcell
+
 These are local MuJoCo 4.0.1 rollouts. The standard sorting runs use the browser runtime. Randomized trials invoke the same policy classes and actuator adapter in a separate fixture harness. An independent grader reads physical state. These results measure skills and exclude language-model decisions, API latency and billing.
 
 ## Instrument bench

@@ -206,7 +206,7 @@ class Stage:
         drive.CreateDampingAttr(float(d / scale))
         return drive.CreateTargetPositionAttr(float(value * scale))
 
-    def visual(self, taku, path, b):
+    def visual(self, taku, path, b, *, collide=False):
         for g in b.findall("geom"):
             if "visual" not in g.get("class", ""):
                 continue
@@ -223,6 +223,17 @@ class Stage:
                 mesh.SetNormalsInterpolation("vertex")
             transform(mesh, vec(g))
             self.paint(mesh, g.get("material") or "photo_white")
+            if collide:
+                # One hull per shell, not one hull across the open jaws.
+                prim = mesh.GetPrim()
+                P.CollisionAPI.Apply(prim)
+                P.MeshCollisionAPI.Apply(prim).CreateApproximationAttr("convexHull")
+                api = PhysxSchema.PhysxCollisionAPI.Apply(prim)
+                api.CreateContactOffsetAttr(0.00028)
+                api.CreateRestOffsetAttr(0.0)
+                UsdShade.MaterialBindingAPI.Apply(prim).Bind(
+                    self.grip, UsdShade.Tokens.weakerThanDescendants, "physics"
+                )
 
     def robot(self, taku, q, prefix=""):
         for b, p, r in [] if prefix else taku.fixed:
@@ -243,7 +254,7 @@ class Stage:
             path = self.body(
                 name, p, r, inert.get("mass"), vec(inert, "fullinertia")[:3], vec(inert)
             )
-            self.visual(taku, path, b)
+            self.visual(taku, path, b, collide=bool(getattr(self.layout, "wing", 0)))
             angular = i < 7
             offset = taku.offsets[i]
             parent = f"{prefix}link{min(i - 1, 6)}" if i else anchor

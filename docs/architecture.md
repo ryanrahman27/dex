@@ -1,5 +1,7 @@
 # How the workcell runs
 
+This page covers the MuJoCo workcell. For the two-arm DJ system in Isaac Sim, see the [architecture and observation boundaries](../README.md#architecture).
+
 The [reactive controller](reactive.md) pairs the two-camera picker with a learned withdrawal response and a placement actor that reads the tray from live RGB. A separate simulator fixture can move each tray. The fixture positions travel with dashboard snapshots, offline claims and replay traces. Only the rendered view reaches the actor. The orchestrator uses the same one-skill interface across backends.
 
 The [adaptive pick actor](adaptive.md) reads two RGB views and proprioception. Its learned recurrent selector has no elapsed-time input. In this configuration, placement continues to use the direct policy. The orchestrator can issue the same pick and place requests across both backends.

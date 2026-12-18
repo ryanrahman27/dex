@@ -15,5 +15,9 @@ jobs:
       - run: uv run ruff check
       - run: uv run ruff format --check
       - run: uv run python scripts/fetch_assets.py
+      - name: Replay both decks without an API key
+        run: uv run --locked python -m experiments.isaac.duet_demo --out runs/ci-replay
+      - name: Verify the physics and rendered arm traces
+        run: uv run --locked python -m experiments.isaac.arm_clearance benchmarks/bass-swap --film benchmarks/bass-swap
       - run: xvfb-run -a uv run pytest -q
       - run: uv run taku demo --seed 42

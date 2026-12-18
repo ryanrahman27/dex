@@ -1,4 +1,4 @@
-"""Two-deck RTX camera edit. Preserve every 30 Hz pose and use the same audio clock."""
+"""Two-deck RTX edit, either per pose or on a continuous audio clock."""
 
 import argparse
 import json
@@ -9,7 +9,7 @@ from film import shot
 from run import launch
 
 from taku_live.console_mix import assess
-from taku_live.console_performance import PARTS, kind
+from taku_live.console_performance import kind
 from taku_live.console_score import load_take
 from taku_live.joint_vision import Lens
 
@@ -54,10 +54,22 @@ def lens_for(l, name, u):
     if name == "wide":
         return shot(l, "wide", u)
     t = u - 0.5
-    if name == "portrait":
+    if name == "arc":
+        eye = np.array([1.58 * np.cos(t), 1.58 * np.sin(t), 1.46 + 0.24 * t])
+        focus = np.array([0.105, 0, 1.04])
+        height = 1.27 + 0.12 * t
+    elif name == "desk":
+        eye = l.origin + [0.79 - 0.16 * t, -0.78 * t, 0.61 + 0.19 * t]
+        focus = l.origin + [0.014, 0, 0.072]
+        height = 0.65 - 0.09 * t
+    elif name == "portrait":
         eye = np.array([1.45 - 0.18 * t, -0.31 + 0.40 * t, 1.32])
         focus = np.array([0.10, 0.0, 1.034])
         height = 1.19
+    elif name == "filters":
+        eye = l.origin + [0.46 - t * 0.06, 0.12 * t, 0.335 + 0.06 * t]
+        focus = l.origin + [-0.005, 0.0, 0.087]
+        height = 0.256
     elif name == "pair":
         eye = np.array([0.837 - t * 0.16, 0.018 + 0.30 * t, 1.31 + t * 0.14])
         focus = l.origin + [-0.010, 0.032, -0.008]
@@ -67,7 +79,7 @@ def lens_for(l, name, u):
         focus = l.origin + [0.036, 0, 0.057]
         height = 0.50 + 0.07 * u
     else:
-        x, y = PARTS[name]
+        x, y = l.centers[name]
         focus = l.origin + l.axes @ [x, y, 0.046]
         k = kind(name)
         direction = -1 if y > 0 else 1
@@ -100,6 +112,10 @@ def render(app, args):
         raise ValueError("Incomplete set")
     dual = ep.get("dual", False)
     l = position(Layout(ep["seed"], ep["style"]), ep["seed"], dual)
+    if ep.get("sensory"):
+        from deck_domain import arrange
+
+        arrange(l, ep["seed"], wide=ep.get("wide_deck", False))
     stage = Stage(l)
     arm = Taku(dual=dual)
     stage.robot(arm, np.array(ep["frames"][0]["q"]))
@@ -123,21 +139,62 @@ def render(app, args):
     for _ in range(18):
         app.update()
     ops = {k: UsdGeom.Xformable(node).GetOrderedXformOps() for k, node in stage.bodies.items()}
-    shots = sequence(ep)
+    timeline = args.timeline is not None
+    if timeline:
+        from film_motion import camera_clock, default_cuts, pose_clock, read_rows, resample
+
+        positions = pose_clock(ep["frames"], read_rows(args.timeline), args.fps)
+        parts = resample(ep["frames"], positions)
+        cuts = (
+            json.loads(args.cuts.read_text())
+            if args.cuts
+            else default_cuts(ep["frames"], positions, args.fps)
+        )
+        shots = [
+            (name, u, float(positions[i]))
+            for i, (name, u) in enumerate(camera_clock(cuts, len(positions), args.fps))
+        ]
+    else:
+        shots = sequence(ep)
+    metadata = args.out / "clock.json"
+    if metadata.exists():
+        raise ValueError("Choose a fresh output folder for a new render")
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "shots.json").write_text(json.dumps(shots))
     prev = None
-    for i, (name, u, idx) in enumerate(shots):
-        frame = ep["frames"][idx]
-        for k, (p, r) in frame["poses"].items():
+    order = range(len(shots))
+    if args.scout:
+        order = sorted({round(t * args.fps) for t in args.scout})
+        if order[0] < 0 or order[-1] >= len(shots):
+            raise ValueError("Preview time is outside the recording")
+    track_arms = timeline and ep.get("wide_deck") and not args.scout
+    if track_arms:
+        from arm_clearance import LINKS
+
+        rendered = []
+    for i in order:
+        name, u, idx = shots[i]
+        if timeline:
+            poses = ((k, (p[i], r[i])) for k, (p, r) in parts.items())
+        else:
+            poses = ep["frames"][idx]["poses"].items()
+        for k, (p, r) in poses:
             ops[k][0].Set(Gf.Vec3d(*p))
             ops[k][1].Set(quat(np.asarray(r)))
-        rgb, _ = cam.read(lens_for(l, name, u), 2 if prev == name else 8)
+        rgb, _ = cam.read(lens_for(l, name, u), 2 if prev == name and not args.scout else 8)
+        if track_arms:
+            rendered.append(
+                [np.asarray(stage.bodies[k].ComputeLocalToWorldTransform(0)) for k in LINKS]
+            )
         Image.fromarray(rgb).save(args.out / f"{i:04d}.jpg", quality=97, subsampling=0)
         if i % 40 == 0:
             print("FILM", i, len(shots), name, idx, flush=True)
         prev = name
-    print("EXPORTED", len(shots))
+    if track_arms:
+        np.save(args.out / "rendered-arms.npy", np.asarray(rendered))
+    if timeline and not args.scout:
+        metadata.write_text(json.dumps({"fps": args.fps, "frames": len(shots)}))
+    print("EXPORTED", len(order))
 
 
 if __name__ == "__main__":
@@ -147,8 +204,16 @@ if __name__ == "__main__":
     parser.add_argument("--width", type=int, default=1920)
     parser.add_argument("--samples", type=int, default=2)
     parser.add_argument("--replay", action="store_true")
+    parser.add_argument("--timeline", type=Path, help="Live recording directory with timeline")
+    parser.add_argument("--cuts", type=Path, help="JSON camera path on the audio clock")
+    parser.add_argument("--fps", type=int, default=60)
+    parser.add_argument("--scout", type=float, nargs="+", help="Preview selected seconds only")
     parser.add_argument("--tracks", type=Path, nargs=2)
     args = parser.parse_args()
+    if args.timeline and args.replay:
+        parser.error("Choose either --timeline for an RTX film or --replay for a scene export")
+    if (args.scout or args.cuts) and not args.timeline:
+        parser.error("--scout and --cuts need a timeline")
     app = launch(args.samples)
     try:
         render(app, args)

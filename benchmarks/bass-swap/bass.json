@@ -1,0 +1,37 @@
+{
+  "swap_s": [
+    41.25,
+    42.95
+  ],
+  "mix_pct": 49.2,
+  "before": {
+    "window": [
+      39.0,
+      41.0
+    ],
+    "gain_db_A_B": [
+      0.0,
+      -22.16
+    ],
+    "dominance_A_minus_B_db": 23.39,
+    "angle_A_B": [
+      -0.0,
+      24.24
+    ]
+  },
+  "after": {
+    "window": [
+      43.25,
+      45.25
+    ],
+    "gain_db_A_B": [
+      -25.15,
+      0.0
+    ],
+    "dominance_A_minus_B_db": -23.62,
+    "angle_A_B": [
+      24.73,
+      -0.89
+    ]
+  }
+}
