@@ -65,6 +65,8 @@ uv run --locked python -m experiments.isaac.duet_demo --tracks "/music/I Adore Y
 
 The [preparation code](experiments/isaac/duet_audio.py) decodes stereo float32 at 48 kHz. We deliberately gave B a longer drum intro. Starting at 0.354 s, the edit alternates two four-second regions beginning at 0.354 and 8.354 s, eight regions in total, with 27 ms crossfades. Then the original resumes from 0.354 s. This adds **32 seconds** before the live set begins. The cues are 24 s on A and 8.388 s on the prepared B. A separate loop is engaged and released by the robot during the set.
 
+For a new performance, add [`--short-intro`](docs/skydive.md#bring-in-the-opening-vocal-sooner) to the live dashboard’s `--reference-pair` command. It cues the prepared B track at 32.388 s, equivalent to 0.388 s in the original file. This skips 24 seconds of extra drums while keeping the same loop audio and pre-roll for analysis. The original benchmark retains its recorded cues.
+
 The reference inputs have 10,276,781 and 10,192,771 stereo frames respectively **after** preparation. `matches_original_audio: true` means the reconstructed 16-bit PCM matches the [reference SHA-256](benchmarks/bass-swap/audit.json) byte for byte, before AAC encoding. Different masters, leading silence, encoder padding or decoder builds can change the hash. A false result still leaves the local preview available. Keep recordings and outputs in `runs/` or outside the checkout.
 
 ## Architecture

@@ -214,6 +214,29 @@ def test_blend_rechecks_live_intro_budget_at_grasp():
     assert sweep_seconds(128, 30) == 11.25
 
 
+def test_short_intro_only_slows_blend_while_audio_confirms_the_loop():
+    pilot = Headphones(CueMap(120.0, 0, np.empty(0), None))
+    pilot.finish(step("loopB"))
+    pair = [(120, 0, 1)] * 2
+    for _ in range(HZ):
+        pilot.push(np.ones(N), np.ones(N))
+    pilot.correct((pilot.tick, pair, 1.0))
+    pilot.motion(step("matchB"))
+    pilot.finish(step("matchB"))
+    assert pilot.blend_duration() is None
+    for _ in range(2 * HZ):
+        pilot.push(np.ones(N), np.ones(N))
+    pilot.correct((pilot.tick, pair))
+    assert pilot.blend_duration() is None
+    pilot.push(np.ones(N), np.ones(N))
+    pilot.correct((pilot.tick, pair, 1.05))
+    assert pilot.blend_duration() == 12
+    pilot.motion(step("loopB"))
+    assert pilot.blend_duration() is None
+    pilot.finish(step("loopB"))
+    assert pilot.blend_duration() is None
+
+
 def test_loop_exit_keeps_a_conservative_budget_without_granting_phase_lock():
     pilot = Headphones(CueMap(120.0, 0, np.empty(0), 28.0))
     pilot.finish(step("loopB"))

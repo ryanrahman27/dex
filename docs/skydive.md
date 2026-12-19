@@ -13,6 +13,18 @@ Skydive can take a typed request in the ChatGPT desktop app for Windows or Mac. 
 
 The command defaults to two synthesized practice tracks. For the original edits append `--reference-pair "/path/to/A.mp3" "/path/to/B.mp3"` in the [documented track order](../README.md#use-the-original-recordings). For another pair use `--tracks A B` and optionally `--intro-cue SECONDS`. The audio files stay on the client. The desktop path makes no Astra API calls. GPU rental and Skydive usage still apply.
 
+### Bring in the opening vocal sooner
+
+For the matching radio edits, `--short-intro` skips the remaining 24 seconds of added drums. The cued bar still starts on the same kick. Keep B’s opening bar looped until A is out, then release it so the first vocal can enter a few beats later. Timing depends on the arm and the point in the bar when the button moves. The short cue leaves little time to blend if B plays without the loop.
+
+```sh
+uv run --locked python -m dex.console_live --skydive --vm my-gpu --reference-pair "/music/I Adore You.mp3" "/music/Move.mp3" --short-intro
+```
+
+Add this to your goal if you want to keep the first vocal clear.
+
+> Loop B before pressing Play B. Keep that loop through the bass swap and the full blend. As soon as the fader reaches B and the hands are free, release B’s loop once and let the opening play.
+
 ### What each side does
 
 Skydive sees the dashboard and clicks the same buttons you can click. Dex does not send an audio stream or a list of future moves to Skydive. The local headphone listener estimates beat alignment and intro time from audio. The display also shows mixer readings, an overview and wrist images. The arm policies and physical servo loops run on the GPU host. They continue between desktop decisions. Desktop response time varies and there is no guarantee that one prompt will complete a set.

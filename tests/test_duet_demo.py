@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from dex.console_score import load_take
-from experiments.isaac.duet_audio import RATE, extended_intro
+from experiments.isaac.duet_audio import CUE_B, RATE, SHORT_INTRO_CUE_B, extended_intro
 from experiments.isaac.duet_benchmark import measure
 from experiments.isaac.duet_demo import TAKE
 from experiments.isaac.film_motion import pose_clock, read_rows
@@ -42,5 +42,8 @@ def test_intro_repeats_only_the_requested_windows():
         dest = p + 4 * i * RATE
         np.testing.assert_array_equal(y[dest : dest + 3 * RATE], x[src : src + 3 * RATE])
     np.testing.assert_array_equal(y[p + 32 * RATE :], x[p:])
+    start, short = (round(c * RATE) for c in (CUE_B, SHORT_INTRO_CUE_B))
+    np.testing.assert_array_equal(y[start : start + 2 * RATE], y[short : short + 2 * RATE])
+    np.testing.assert_array_equal(y[short:], x[round(0.388 * RATE) :])
     with pytest.raises(ValueError, match="12.354"):
         extended_intro(x[:RATE])

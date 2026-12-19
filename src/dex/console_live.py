@@ -291,6 +291,11 @@ def main():
         help="Use the original radio edits with the demo's 32-second extension on B",
     )
     parser.add_argument(
+        "--short-intro",
+        action="store_true",
+        help="With --reference-pair, cue the original opening of Move and skip the extra drums",
+    )
+    parser.add_argument(
         "--intro-cue",
         type=float,
         help="Set B's cue in seconds. Only the local preset forces a loop and release.",
@@ -311,6 +316,8 @@ def main():
         help="Ask Astra to trade bass with a two-handed filter gesture during a matched blend",
     )
     args = parser.parse_args()
+    if args.short_intro and not args.reference_pair:
+        parser.error("--short-intro requires --reference-pair A B")
     if args.skydive:
         if args.replay or args.continuous or args.by_ear:
             parser.error("Use --skydive separately from --replay, --continuous and --by-ear")
@@ -362,10 +369,15 @@ def main():
         parser.error("Track and cue options require an Isaac worker")
     sources = client = None
     if cmd and special:
-        from experiments.isaac.duet_audio import CUE_B, practice_pair, reference_pair
+        from experiments.isaac.duet_audio import (
+            CUE_B,
+            SHORT_INTRO_CUE_B,
+            practice_pair,
+            reference_pair,
+        )
 
         sources = practice_pair() if args.practice_pair else reference_pair(args.reference_pair)
-        args.intro_cue = CUE_B
+        args.intro_cue = SHORT_INTRO_CUE_B if args.short_intro else CUE_B
     elif cmd:
         from experiments.isaac.performance_sound import decode
 

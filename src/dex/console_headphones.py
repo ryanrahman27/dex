@@ -191,9 +191,23 @@ class Headphones:
         """Recheck available time just before moving the crossfader."""
         from .console_phrase import sweep_seconds
 
-        remaining = self.intro_remaining()
-        if self.follower != "B" or not self.matched or not self.fresh or remaining is None:
+        if self.follower != "B" or not self.matched or not self.fresh or self.cue is None:
             return None
+        remaining = self.intro_remaining()
+        if remaining is None:
+            # A short intro may have no detectable repeating section. Allow a
+            # gradual blend only when audio still matches the opening bar after
+            # its first wrap. A loop request alone is insufficient evidence.
+            if not (
+                self.cue_loop
+                and self.exit_bound is None
+                and self.registered
+                and self.cue_start is not None
+                and self.registered[1] - self.cue_start > 240 * HZ / self.cue.bpm
+                and self.tick - self.registered[1] <= 2 * HZ
+            ):
+                return None
+            remaining = float("inf")
         return sweep_seconds(self.cue.bpm, remaining)
 
     def motion(self, requested):

@@ -7,6 +7,9 @@ import numpy as np
 from dex.console_radio import RATE
 
 CUE_B = 8.388
+# The same opening downbeat after all eight four-second extension blocks.
+# The preceding drums are available for analysis but never play on the master.
+SHORT_INTRO_CUE_B = 32.388
 
 
 def extended_intro(b):
