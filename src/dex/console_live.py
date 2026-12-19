@@ -18,6 +18,7 @@ from pydantic import BaseModel, Field
 
 from .console_booth import ROOT, arguments, command, protect_session
 from .console_conductor import DEFAULT, INTRO, INTRO_GOAL
+from .console_desk import BUTTONS, Desk, Selection
 from .console_radio import HZ, N
 from .console_session import EAR_LIMIT, perform
 
@@ -64,8 +65,13 @@ def app_for(
     sensory=False,
     phrase_aware=False,
     bass_swap=False,
+    skydive=False,
 ):
-    if reactive and not by_ear:
+    if skydive:
+        if not cmd or client is not None or by_ear or continuous or recording is not None:
+            raise ValueError("Desktop direction requires its own Isaac worker")
+        reactive = sensory = phrase_aware = bass_swap = True
+    if reactive and not (by_ear or skydive):
         raise ValueError("Reactive direction requires by-ear mode")
     continuous = continuous or by_ear
     if not cmd and recording is None:
@@ -74,6 +80,9 @@ def app_for(
         raise ValueError("Continuous direction requires Astra")
     tail = 26 if intro_cue is not None else 4
     goal = DEFAULT if intro_cue is None else INTRO_GOAL
+    if skydive:
+        goal = ""
+        tail = 12
     if by_ear:
         goal = ""
         tail = 36 if bass_swap else 18
@@ -98,10 +107,17 @@ def app_for(
     @app.get("/")
     def page():
         html = Path(__file__).with_name("live.html").read_text(encoding="utf-8")
-        mode = "astra" if client else "manual" if cmd else "replay"
+        mode = "skydive" if skydive else "astra" if client else "manual" if cmd else "replay"
+        controls = ""
+        if skydive:
+            controls = "".join(
+                f'<button disabled data-skill="{key}">{title}</button>'
+                for key, (title, _) in BUTTONS.items()
+            )
         return HTMLResponse(
             html.replace("SESSION_TOKEN", token)
             .replace("SESSION_MODE", mode)
+            .replace("SESSION_BUTTONS", controls)
             .replace("SESSION_LIMIT", str(limit))
             .replace("SESSION_CONTINUOUS", "true" if continuous else "false")
             .replace("SESSION_EAR", "true" if by_ear else "false")
@@ -118,9 +134,21 @@ def app_for(
 
     @app.post("/stop")
     def stop():
-        if current:
-            current[-1].set()
+        session = current[:]
+        if session:
+            session[0][0].set()
         return {"ok": True}
+
+    @app.post("/gesture")
+    def gesture(selection: Selection):
+        if not skydive:
+            raise HTTPException(404)
+        session = current[:]
+        if session:
+            live, desk = session[0]
+            if not live.is_set() and desk.submit(selection):
+                return {"ok": True}
+        raise HTTPException(409, "Await the next available gesture")
 
     @app.post("/session")
     def start(take: RequestSet):
@@ -133,7 +161,8 @@ def app_for(
         name = secrets.token_hex(12)
         folder = ROOT / "runs" / "radio" / name if cmd else recording
         live = threading.Event()
-        current[:] = [live]
+        desk = Desk() if skydive else None
+        current[:] = [(live, desk)]
         packets = queue.Queue(maxsize=160)
 
         def emit(msg):
@@ -156,7 +185,10 @@ def app_for(
                         goal=take.goal,
                         limit=limit,
                         seed=seed,
-                        manual=INTRO if client is None and intro_cue is not None else None,
+                        manual=INTRO
+                        if not skydive and client is None and intro_cue is not None
+                        else None,
+                        desk=desk,
                         continuous=continuous,
                         by_ear=by_ear,
                         reactive=reactive,
@@ -178,6 +210,9 @@ def app_for(
                     }
                 )
             finally:
+                if desk is not None:
+                    desk.close()
+                current.clear()
                 if not live.is_set():
                     try:
                         packets.put(None, timeout=0.2)
@@ -216,7 +251,13 @@ def main():
 
     parser = arguments()
     parser.set_defaults(port=8794)
-    parser.add_argument("--astra", action="store_true")
+    director = parser.add_mutually_exclusive_group()
+    director.add_argument("--astra", action="store_true")
+    director.add_argument(
+        "--skydive",
+        action="store_true",
+        help="Show desktop gesture controls with an Isaac worker, or present the recorded set locally",
+    )
     parser.add_argument(
         "--continuous",
         action="store_true",
@@ -268,13 +309,37 @@ def main():
         help="Ask Astra to trade bass with a two-handed filter gesture during a matched blend",
     )
     args = parser.parse_args()
-    if args.bass_swap and not (args.phrase_aware and args.by_ear and args.astra):
+    if args.skydive:
+        if args.replay or args.continuous or args.by_ear:
+            parser.error("Use --skydive separately from --replay, --continuous and --by-ear")
+        if not (args.vm or args.isaac_python):
+            if any(
+                (
+                    args.tracks,
+                    args.intro_cue is not None,
+                    args.practice_pair,
+                    args.reference_pair,
+                    args.sensory,
+                    args.reactive,
+                    args.bass_swap,
+                    args.phrase_aware,
+                )
+            ):
+                parser.error("Changing music or controlling skills requires an Isaac worker")
+            from .console_desk import screening
+
+            uvicorn.run(screening(), host="127.0.0.1", port=args.port, access_log=False)
+            return
+        args.sensory = args.phrase_aware = args.bass_swap = args.reactive = True
+        if not args.tracks and not args.reference_pair:
+            args.practice_pair = True
+    if args.bass_swap and not (args.skydive or (args.phrase_aware and args.by_ear and args.astra)):
         parser.error("--bass-swap requires --phrase-aware --by-ear --astra")
     if args.phrase_aware and not args.sensory:
         parser.error("--phrase-aware requires --sensory")
     if args.sensory and args.astra and not args.by_ear:
         parser.error("--sensory with --astra needs --by-ear")
-    if args.reactive and not args.by_ear:
+    if args.reactive and not (args.by_ear or args.skydive):
         parser.error("--reactive requires --by-ear")
     if args.by_ear and not args.astra:
         parser.error("--by-ear requires --astra")
@@ -350,6 +415,7 @@ def main():
             args.sensory,
             args.phrase_aware,
             args.bass_swap,
+            args.skydive,
         ),
         host="127.0.0.1",
         port=args.port,

@@ -135,8 +135,7 @@ class Stream:
         now = time.monotonic()
         # Render a new overview independently of wrist inferences.
         if now - self.last > (1.4 if self.reactive else 0.72):
-            fresh, _ = rig.camera.read(rig.survey, frames=2)
-            keys["scene"] = image(fresh)
+            keys["scene"] = image(rig.overview())
             self.last = now
         name = frame["rgb"]
         if name and name != self.wrist and "hand" in name:

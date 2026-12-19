@@ -32,6 +32,23 @@ textarea{width:100%;resize:vertical;background:#122328;border:1px solid #325155;
 button{border:1px solid var(--line);background:#15272b;color:#fff;font:600 15px system-ui;padding:13px 18px;border-radius:6px;cursor:pointer}
 #start{background:var(--blue);color:#071919;flex:1}
 button:disabled{cursor:default;opacity:.45}
+#deckKeys:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:12px 0}
+#deckKeys button{min-height:44px;padding:9px 4px;font-size:14px}
+#deckKeys button:enabled{color:var(--blue);border-color:#4d8582}
+#deckKeys button:enabled:hover,#deckKeys button:enabled:focus-visible{background:var(--blue);color:#081114}
+#deckKeys [data-skill="swap"]:enabled{background:var(--amber);color:#081114}
+.desktop main{padding-top:0}.desktop h1{font-size:32px;margin:8px 0}
+.desktop #status{display:block;font-size:14px;font-weight:bold}
+.desktop #cost{margin:8px 0}.desktop dl{font-size:13px;gap:6px;margin:6px 0;padding:8px 0}
+.desktop #cueInfo{border-block:1px solid var(--line);color:var(--ink);padding:11px 0;font-size:15px}
+.desktop dd{font-size:16px}.desktop #feed{max-height:78px}
+@media(min-width:801px) and (max-height:840px){
+ .desktop header{padding:9px 0}.desktop h1{font-size:26px;margin:5px 0}
+ .desktop #scope{height:50px}.desktop .deck{padding:6px 0;gap:1px}
+ .desktop .deck b{font-size:26px}.desktop .decks{margin:8px 0}
+ .desktop #cueInfo{margin:8px 0;padding:8px 0}
+ .desktop figure{max-height:39vh;width:100%}.desktop figure canvas{object-fit:contain}
+}
 #feed{max-height:185px;overflow:auto;padding:0;margin:14px 0;list-style:none;font:14px monospace}
 li{margin:8px 0;padding-bottom:7px;border-bottom:1px solid var(--line)}
 .foot{align-items:flex-start;margin-top:24px;border-top:1px solid var(--line);border-bottom:0}
@@ -54,6 +71,7 @@ li{margin:8px 0;padding-bottom:7px;border-bottom:1px solid var(--line)}
 </div>
 <div id="rail"><div id="knob"></div></div>
 <div class="stats"><span id="mix">0% B</span><span id="pitch">Pitch —</span><span id="jog">Jog —</span></div>
+<p id="cueInfo" hidden></p>
 </section>
 <aside>
 <label for="goal" class="info a">Direction</label>
@@ -61,6 +79,7 @@ li{margin:8px 0;padding-bottom:7px;border-bottom:1px solid var(--line)}
 <div class="transport"><button id="start">Play</button><button disabled id="stop">Stop</button></div>
 <p id="cost"></p>
 <output id="status" role="status" class="a">Ready</output>
+<div id="deckKeys" role="group" aria-label="Robot gestures" hidden>SESSION_BUTTONS</div>
 <dl><div><dt>Current move</dt><dd id="active">—</dd></div><div><dt>Estimated phase</dt><dd id="phase">—</dd></div>
 <div><dt>Hands</dt><dd id="skill">Idle</dd></div><div><dt>Model calls</dt><dd id="calls">0</dd></div></dl>
 <ol id="feed"></ol>
@@ -83,6 +102,34 @@ if(astra&&SESSION_EAR){
  $("goal").hidden=true;
  document.querySelector('label[for="goal"]').hidden=true;
  $("cost").textContent="Up to SESSION_LIMIT paid calls per set. OpenAI receives mix excerpts, the B cue and control state. Astra chooses by ear. The arms use the cameras locally.";
+}
+const desktop=mode==="skydive";
+let offer=null, spent=null;
+function showKeys(o){
+ offer=o;
+ for(const b of $("deckKeys").children)b.disabled=!o||o.ticket===spent||!o.enabled.includes(b.dataset.skill);
+}
+if(desktop){
+ document.body.classList.add("desktop");
+ $("mode").textContent="Skydive controls / Live Isaac worker";
+ document.querySelector("h1").textContent="Direct the set";
+ $("goal").hidden=true;
+ document.querySelector('label[for="goal"]').hidden=true;
+ $("deckKeys").hidden=false;
+ $("calls").previousElementSibling.textContent="Completed";
+ $("cost").textContent="Wait for Ready. Match B needs both decks playing. Swap bass needs B cut, a match and 50% blend.";
+ $("deckKeys").onclick=async e=>{
+   const button=e.target.dataset.skill;
+   if(!button||!offer||e.target.disabled)return;
+   const ticket=offer.ticket, id=cycle;
+   spent=ticket;showKeys(null);
+   try{
+     const r=await fetch("/gesture",{method:"POST",headers,body:JSON.stringify({ticket,button})});
+     if(!r.ok)throw Error();
+   }catch{
+     if(id===cycle){spent=null;$("status").textContent="Check the current move before retrying"}
+   }
+ };
 }
 if(SESSION_CREDIT){$("song0").textContent="Enter the Party";$("song1").textContent="EDM Detection Mode"}else{$("credit").hidden=true}
 let audio,next,controller,previous,cycle=0;
@@ -110,16 +157,28 @@ function schedule(p){
  $("knob").style.left=m.mix+"%";$("mix").textContent=m.mix.toFixed(1)+"% B";
  $("pitch").textContent="Pitch "+(m.follower||"B")+" "+m.pitch.toFixed(2)+"%";$("jog").textContent=m.jog==null?"Bend "+m.bend.toFixed(2)+"%":"Jog "+(m.follower||"B")+" "+m.jog.toFixed(1)+"°";
  $("phase").textContent=m.playing.every(Boolean)&&m.heard?(m.phase*60000/m.bpm[0]).toFixed(1)+" ms":"—";
- $("calls").textContent=p.calls;$("skill").textContent=(p.both?"Both":p.arm||"")+" "+p.skill;
+ $("calls").textContent=desktop?p.completed:p.calls;$("skill").textContent=(p.both?"Both":p.arm||"")+" "+p.skill;
  const k=p.active?.control,label=k?({playB:"Play B",matchB:"Match B",matchA:"Match A",loopB:"Loop B",jogB:"Scratch B",cross:"Blend",jogA:"Scratch A"}[k]||k)+(p.active.value?" "+p.active.value+(k==="cross"?"% B":k.startsWith("jog")?"×":""):""):"—";
  $("active").textContent=label;
+ if(desktop){
+   showKeys(p.desk);
+   const d=p.monitor;
+   $("phase").textContent=d.phase_ms==null?"—":d.phase_ms.toFixed(1)+" ms";
+   if(d.bpm)for(const i of [0,1])$("bpm"+i).textContent=d.bpm[i].toFixed(2)+" BPM";
+   $("cueInfo").hidden=false;
+   const progress=m.loop[1]?"B looping":d.intro==null?"B intro unknown":"B intro ~"+Math.ceil(d.intro)+"s";
+   $("cueInfo").textContent=[d.fresh?(d.matched?"Tracking B":"Both decks heard"):"Listening",
+      progress,"Filters A "+d.filters[0]+"° / B "+d.filters[1]+"°","Echo A "+(d.echo_a?"on":"off")].join(" · ");
+   $("status").textContent=p.outro?"Finishing set":k?"Moving · "+label:
+     p.desk&&p.desk.ticket!==spent?(p.desk.expired?"Ready · "+p.desk.expired+" expired":"Ready · choose a gesture"):"Waiting for the robot";
+ }
  if(label!==previous&&k){const item=document.createElement("li");item.textContent=$("time").textContent+"   "+label;$("feed").prepend(item)}
  previous=label;
  ctx.drawImage($("scope"),-10,0);ctx.clearRect(770,0,10,108);
  for(let i=0;i<10;i++){let peak=0;for(let j=0;j<480;j++)peak=Math.max(peak,Math.abs(pcm[i*480+j])/32768);ctx.fillStyle=m.mix>50?"#ffab6c":"#70e4cf";ctx.fillRect(770+i,54-peak*50,1,Math.max(1,peak*100))}
  },lag*1000)
 }
-$("stop").onclick=()=>{cycle++;controller.abort();audio.close();fetch("/stop",{method:"POST",headers});$("status").textContent="Stopped"};
+$("stop").onclick=()=>{cycle++;showKeys(null);controller.abort();audio.close();fetch("/stop",{method:"POST",headers});$("status").textContent="Stopped"};
 $("start").onclick=async()=>{
  $("start").disabled=true;$("stop").disabled=false;$("save").hidden=true;$("feed").replaceChildren();$("status").textContent="Starting";
  cycle++;next=0;previous=null;controller=new AbortController();
@@ -136,6 +195,6 @@ $("start").onclick=async()=>{
  await new Promise(ok=>setTimeout(ok,Math.max(0,(next-audio.currentTime)*1000)+35));
  if(!controller.signal.aborted)$("status").textContent=end;
  }catch(e){if(!controller.signal.aborted)$("status").textContent=e.message}
- finally{if(audio&&audio.state!=="closed")await audio.close();$("start").disabled=false;$("stop").disabled=true}
+ finally{cycle++;showKeys(null);if(audio&&audio.state!=="closed")await audio.close();$("start").disabled=false;$("stop").disabled=true}
 }
 </script></body></html>

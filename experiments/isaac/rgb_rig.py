@@ -92,6 +92,21 @@ class Rig:
         self.root.mkdir(parents=True, exist_ok=True)
         self.count = 0
         self.index = None
+        self.previous_view = None
+
+    def capture(self, view, lens):
+        # Replicator can deliver the previous render product after switching lenses.
+        # Discard that frame on every switch, including dashboard-only surveys.
+        if not getattr(self, "fast", False) or self.previous_view != view:
+            self.camera.read(lens, frames=2)
+        image, depth = self.camera.read(lens, frames=3)
+        self.previous_view = view
+        assert depth is None
+        return image
+
+    def overview(self):
+        """Read the booth without changing the policy's frame index or noise stream."""
+        return self.capture("survey", self.survey)
 
     def __call__(self, view, q):
         if view == "hand":
@@ -101,11 +116,7 @@ class Rig:
             lens = self.survey
         else:
             raise ValueError("Unknown view")
-        # Replicator may return the previous render product after a fast view switch.
-        if not getattr(self, "fast", False):
-            self.camera.read(lens, frames=2)
-        image, depth = self.camera.read(lens, frames=3)
-        assert depth is None
+        image = self.capture(view, lens)
         self.count += 1
         image = np.clip(image.astype(float) + self.rng.normal(0, 2.4, image.shape), 0, 255).astype(
             np.uint8

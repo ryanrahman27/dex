@@ -19,6 +19,7 @@ Choose how much of the experiment to repeat.
 | [Rebuild the mix](#rebuild-the-mix-on-cpu) | The audio engine, using the recorded motions and timing. Video frames are reused. | CPU, Git and uv |
 | [Recover the original audio](#use-the-original-recordings) | The original intro edit and the same mixer, with a PCM hash check | Your own matching recordings |
 | [Rehearse the eight requests](#rehearse-without-an-api-key) | Fresh cameras, policy inference, contacts, audio feedback and physics | Linux RTX machine with Isaac Sim |
+| [Direct a set with Skydive](docs/skydive.md#direct-a-live-dj-set) | A desktop operator chooses one gesture at a time from the camera views and deck meters | Same GPU setup and an eligible desktop session |
 | [Let Astra direct a new set](#let-astra-direct-a-new-set) | All of the above plus new musical decisions | Same GPU setup and paid model access |
 | [Render or audit the motion](#verify-and-render) | Full arm clearance checks on CPU, optional new camera render on GPU | Robot meshes, Isaac only for rendering |
 
@@ -196,6 +197,8 @@ export OPENBLAS_NUM_THREADS=1
 export OMP_NUM_THREADS=2
 ```
 
+On a shared GPU host with a small CPU quota, optionally add `export DEX_ISAAC_THREADS=4` to that file. This limits Isaac’s task scheduler and caps physics at two threads. Leave it unset for the original launch settings. Measure the timing on your host and check the new trajectory after changing worker settings.
+
 Use an SSH alias with a verified host key and noninteractive key access. Test `ssh -o BatchMode=yes -o StrictHostKeyChecking=yes my-gpu true` on the client. The [launcher](src/dex/console_booth.py) also supports `--remote-root`, `--remote-env` and `--port-ssh`. Remote paths must be absolute with no spaces. Replace `--isaac-python .venv-isaac/bin/python` with `--vm my-gpu` in the following commands. There is no need to expose the dashboard port on the GPU host.
 
 </details>
@@ -213,6 +216,12 @@ uv run --locked python -m experiments.isaac.duet_demo --vm my-gpu --out runs/reh
 ```
 
 Only the eight high-level requests and seed 226 come from the reference. The hands must find, grasp, turn and release the controls again. The listener must re-estimate the beat from the practice tracks. The program verifies that the request sequence completed. **Read the worker’s `score.json` to check the actual mechanisms.** On one fresh L40S rehearsal with the generated tracks, all nine checks passed and both knobs moved on 11 shared ticks. The timing can vary.
+
+### Direct a set from the desktop
+
+Use `uv run --locked python -m dex.console_live --skydive --vm my-gpu` on the client and open [the live desk](http://127.0.0.1:8794). The dashboard waits for each decision. Skydive can operate it through the screen, or you can click the same buttons yourself. Dex listens to the cue channels locally and controls the arms. See the [typed prompt, operator limits and test procedure](docs/skydive.md#direct-a-live-dj-set).
+
+Omit `--vm my-gpu` for a read-only chapter player with the public soundtrack. The featured performance was directed by Astra 6.3.
 
 ### Let Astra direct a new set
 

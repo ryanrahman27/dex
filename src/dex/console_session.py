@@ -17,6 +17,7 @@ import numpy as np
 from openai import APIConnectionError, OpenAIError
 
 from .console_conductor import MANUAL, decide, decide_by_ear, valid
+from .console_desk import choices, headphone_meters
 from .console_radio import HZ, RATE, Radio, monitor
 from .console_revisions import ADJUSTABLE
 
@@ -137,6 +138,7 @@ def perform(
     sensory=False,
     phrase_aware=False,
     bass_swap=False,
+    desk=None,
 ):
     folder.mkdir(parents=True, exist_ok=True)
     if bass_swap and not phrase_aware:
@@ -145,7 +147,10 @@ def perform(
         raise ValueError("By-ear direction requires continuous mode and an empty goal")
     if continuous and (client is None or manual is not None):
         raise ValueError("Continuous direction requires a live model and no manual sequence")
-    if client is None:
+    if desk is not None:
+        if client is not None or manual is not None or goal or not (sensory and bass_swap):
+            raise ValueError("Desktop control requires a dedicated sensory session")
+    elif client is None:
         manual = MANUAL if manual is None else manual
         if not 1 <= len(manual) <= 18:
             raise ValueError("Expected 1 to 18 gestures")
@@ -206,8 +211,10 @@ def perform(
         "decisions": [],
         "completed": [],
         "feedback": [],
-        "source": "astra" if client else "manual",
+        "source": "dashboard" if desk is not None else "astra" if client else "manual",
     }
+    if desk is not None:
+        report.update(interface="skydive", operator="unverified", review_interval=None)
 
     def save(final=False):
         tmp = folder / "report.tmp"
@@ -232,11 +239,17 @@ def perform(
 
     emit({"stage": "Opening Isaac Sim on the GPU", "tempo": mixer.bpm})
     with remote(cmd, config) as (inbox, send):
+        # A new RTX host may need several minutes to build its first shader cache.
+        next_update = 5
         while True:
             if stop.is_set():
                 return finish("Stopped")
-            if time.monotonic() - started > 120:
+            elapsed = time.monotonic() - started
+            if elapsed > (600 if desk is not None else 120):
                 raise TimeoutError("Isaac startup timeout")
+            if desk is not None and elapsed >= next_update:
+                emit({"stage": f"Loading the robot on the GPU · {int(elapsed)} s"})
+                next_update = int(elapsed) + 5
             try:
                 msg = inbox.get(timeout=0.25)
             except queue.Empty:
@@ -419,10 +432,21 @@ def perform(
                             blocked = True
                     pending = None
                     save()
+                offer = None
                 if done_at is None and mixer.tick >= 2 * HZ:
                     if blocked:
                         if active is None:
                             done_at = mixer.tick + 4 * HZ
+                    elif desk is not None:
+                        if active is None and planned is None:
+                            allowed = choices(pilot, past, ready_for_swap(pilot, past))
+                            planned, offer = desk.poll(allowed)
+                            if planned:
+                                report["decisions"].append(
+                                    {"at": mixer.tick / HZ, "action": planned}
+                                )
+                            else:
+                                skill = "ready"
                     elif not client:
                         if active is None and not planned:
                             planned = (
@@ -500,7 +524,7 @@ def perform(
                     if active is None and planned and pending is None and not blocked:
                         key = planned["control"]
                         if key == "end":
-                            if client:
+                            if client or desk is not None:
                                 report["decisions"][-1]["accepted"] = mixer.tick / HZ
                             done_at = mixer.tick + round(tail * HZ)
                             planned = None
@@ -521,7 +545,7 @@ def perform(
                             if mixer.tick / HZ - (past and report["completed"][-1]["t"] or 0) > 15:
                                 return finish("Could not verify alignment")
                         else:
-                            if client:
+                            if client or desk is not None:
                                 report["decisions"][-1]["accepted"] = mixer.tick / HZ
                             active = planned
                             planned = None
@@ -567,11 +591,25 @@ def perform(
                     "both": both,
                     **latest,
                 }
+                if desk is not None:
+                    item["available"] = offer["enabled"] if offer else []
+                    item["outro"] = done_at is not None
+                    item["monitor"] = {
+                        **headphone_meters(pilot),
+                        "filters": [round(float(d.filter), 1) for d in mixer.decks],
+                        "echo_a": mixer.decks[0].echo,
+                        "fresh": pilot.fresh,
+                        "matched": pilot.matched,
+                        "intro": pilot.intro_remaining(),
+                    }
                 log.write(
                     json.dumps({**item, "inputs": frame_events}, separators=(",", ":")) + "\n"
                 )
                 latest = {}
                 frame_events = []
+                # Session tickets are ephemeral UI data. Never write them into a replay.
+                if desk is not None:
+                    item["desk"] = offer
                 emit({**item, "pcm": base64.b64encode(pcm).decode()})
                 if mixer.tick % HZ == 0:
                     report["audio_late_ms"] = {

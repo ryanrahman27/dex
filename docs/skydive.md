@@ -1,25 +1,62 @@
 # Operating Dex with Skydive
 
+## Direct a live DJ set
+
+Skydive can take a typed request in the ChatGPT desktop app for Windows or Mac. Check [OpenAI’s setup guide](https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows) for availability, permissions and usage limits. Start Skydive separately and keep the browser visible. Close unrelated private windows before sharing your screen.
+
+1. Set up the [Isaac worker and client](../README.md#prepare-the-gpu-host). Verify SSH access to the GPU host. In the commands below, replace `my-gpu` with your SSH alias.
+2. On the client run `uv run --locked python -m dex.console_live --skydive --vm my-gpu`. For local Isaac on Linux replace `--vm my-gpu` with `--isaac-python .venv-isaac/bin/python`.
+3. Open [the listening room](http://127.0.0.1:8794). Check for **Direct the set**, **Start the set** and the gesture buttons. A chapter list means you opened the replay.
+4. Start Skydive from the ChatGPT sidebar and type a goal there. Stay present to supervise the set. Here is one example.
+
+> Work only in the visible Dex dashboard. Start the set and mix A into B. Keep the vocals apart, use a smooth blend and trade the bass with both hands near halfway. Choose the timing from the live deck meters, intro estimate and camera views. Click one enabled gesture at a time, wait for Ready and check the result before your next move. Finish on B alone with its loop off, then click Finish set. Stop and report any failure.
+
+The command defaults to two synthesized practice tracks. For the original edits append `--reference-pair "/path/to/A.mp3" "/path/to/B.mp3"` in the [documented track order](../README.md#use-the-original-recordings). For another pair use `--tracks A B` and optionally `--intro-cue SECONDS`. The audio files stay on the client. The desktop path makes no Astra API calls. GPU rental and Skydive usage still apply.
+
+### What each side does
+
+Skydive sees the dashboard and clicks the same buttons you can click. Dex does not send an audio stream or a list of future moves to Skydive. The local headphone listener estimates beat alignment and intro time from audio. The display also shows mixer readings, an overview and wrist images. The arm policies and physical servo loops run on the GPU host. They continue between desktop decisions. Desktop response time varies and there is no guarantee that one prompt will complete a set.
+
+- **Match B** becomes available once Dex hears both decks. **Swap bass** needs a cut on B, a match and a halfway blend. The menu uses completed requests and recent audio. Check the actual fader and filter readings after each motion.
+- **Toggle loop B** changes the loop state. Check the B label before clicking it. The intro time is an estimate, not a vocal detector.
+- Each offer accepts one click. The panel locks during motion. An expired choice requires another click. **Finish set** records 12 more seconds. An episode is limited to 18 gestures and five minutes of audio.
+- **Stop** ends the Dex session. Stopping Skydive alone leaves the local audio loop and any accepted gesture running.
+
+The client saves `runs/radio/SESSION/report.json`, `timeline.jsonl` and `master.wav`. Use the report’s `job` to [retrieve and audit the GPU trace](../README.md#collect-a-new-take). The report labels the source as `dashboard` and the operator as `unverified`. A click log records what happened. To attribute the decisions, keep a separate record of the typed prompt, the desktop session and any manual intervention.
+
+### Check the interface without a GPU
+
+Run `uv run --locked python -m dex.console_live --skydive` and open [the chapter player](http://127.0.0.1:8794). It can present the recorded Astra 6.3 performance with the public practice soundtrack. Playback does not control a robot.
+
+```sh
+uv run --locked pytest -q tests/test_skydive_dj.py
+uv run --locked --with playwright python -m scripts.dj_browser_smoke
+```
+
+The browser test requires Google Chrome. It seeks within the film, then clicks the live controls against recorded instrument readings and checks the saved session. These tests do not launch Skydive or measure agent performance.
+
+## Operate the MuJoCo workcell
+
 For the [direct joint controller](direct.md), launch `uv run dex serve --direct --controller skydive`. Hand off between completed skills at the standard posture. Mid-motion restarts and picking objects back out of bins are outside this policy's training distribution.
 
 Use `uv run dex serve --servo --controller skydive` for [continuous visual control](servo.md). The **Policy RGB** tab shows the local controller's camera. Switching controllers preserves this backend.
 
 For a camera-based experiment run `uv run dex serve --vision --controller skydive` or switch from an API session already launched with `--vision`. The dashboard shows **RGB · MLP** and the same targets throughout the task. Inspect the table and wrist views after each skill. The visual dashboard hides the block-location labels and grasp identity described in the baseline instructions below. [Read the vision protocol](vision.md).
 
-The agent sees the dashboard on the desktop and can click the same controls a human uses. This mode requires no API key. Check [OpenAI's setup and eligibility guide](https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac) and [the launch description](https://openai.com/index/meet-skydive/) for current availability. At publication the documented client requires macOS 26 or newer and an eligible account.
+This mode also uses the desktop controls and requires no API key.
 
 ## Switch from an API mission
 
 In the live dashboard choose **Controller → Skydive**. The server cancels any active skill, holds the current arm position and jaw command, discards late API actions and leaves the physical scene intact. Check the actual gripper and object indicators. Then start Skydive separately and tell it what remains. Example for a handoff during transport, “You are holding the green block. Place it in the teal bin, then move red to amber.”
 
-If Skydive becomes available on Windows with the same desktop controls, use this same switch. The menu selects the local control surface and does not detect account or operating-system support. To switch back in an API-enabled session, stop the desktop agent, select **OpenAI API**, and submit a fresh goal. No policy conversion or retraining is involved.
+The menu selects the local control surface and does not detect account or operating-system support. To switch back in an API-enabled session, stop the desktop agent, select **OpenAI API**, and submit a fresh goal. No policy conversion or retraining is involved.
 
 ## Before the first mission
 
-1. On the Mac, follow the repository setup and run `uv run dex serve --controller skydive --seed 42`. Keep the terminal open. Leave developer tools hidden.
+1. On your computer, follow the repository setup and run `uv run dex serve --controller skydive --seed 42`. Keep the terminal open. Leave developer tools hidden.
 2. Open [the workcell](http://127.0.0.1:8000) in a browser. Check **Connected**, advancing simulation time, a live frame, **Learned · CEM**, and **Empty**. Keep the skill panel visible. The service binds only to loopback.
-3. If physics runs on a separate machine with an existing trusted SSH connection, forward the loopback port from the Mac using `ssh -N -L 8000:127.0.0.1:8000 user@simulation-host`. Keep the local and remote port the same for the host check. Never expose the service directly to the network.
-4. In ChatGPT for Mac, start Skydive using the official setup flow. Review screen and input permissions. Keep unrelated or sensitive windows out of view. Give Skydive the instructions below.
+3. If physics runs on a separate machine with an existing trusted SSH connection, forward the loopback port from the client using `ssh -N -L 8000:127.0.0.1:8000 user@simulation-host`. Keep the local and remote port the same for the host check. Never expose the service directly to the network.
+4. In the ChatGPT desktop app, start Skydive using the official setup flow. Review screen and input permissions. Keep unrelated or sensitive windows out of view. Give Skydive the instructions below.
 
 > Work only in the visible Dex dashboard. Pick one block at a time and place it in the requested bin. Left means teal and right means amber from the robot's perspective. After Execute skill, wait for a terminal result and check the gripper and block location. If a target moved, check its location and retry once if the block is on the table and the gripper is empty. If I change the goal, cancel the active motion if appropriate, check what is still held, and continue toward the revised destination. Never reset the scene. Stop and tell me if you cannot complete the goal.
 

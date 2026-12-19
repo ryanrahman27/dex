@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 from pathlib import Path
 
 
@@ -92,8 +93,18 @@ def options():
 def launch(samples=0):
     from isaacsim import SimulationApp
 
+    # On shared GPU hosts the visible CPU count can exceed the container quota.
+    threads = int(os.getenv("DEX_ISAAC_THREADS", "12"))
+    if not 1 <= threads <= 64:
+        raise ValueError("Choose 1 to 64 Isaac threads")
+    limits = {}
+    physics = []
+    if "DEX_ISAAC_THREADS" in os.environ:
+        limits["limit_cpu_threads"] = threads
+        physics.append(f"--/persistent/physics/numThreads={min(2, threads)}")
     return SimulationApp(
         {
+            **limits,
             "headless": True,
             "renderer": "PathTracing" if samples else "RayTracedLighting",
             "samples_per_pixel_per_frame": max(1, samples),
@@ -104,7 +115,8 @@ def launch(samples=0):
             "extra_args": [
                 "--allow-root",
                 "--/rtx/verifyDriverVersion/enabled=false",
-                "--/plugins/carb.tasking.plugin/threadCount=12",
+                f"--/plugins/carb.tasking.plugin/threadCount={threads}",
+                *physics,
                 "--/persistent/physics/updateToUsd=true",
                 "--/crashreporter/enabled=false",
             ],
