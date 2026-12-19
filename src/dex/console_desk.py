@@ -136,10 +136,10 @@ def screening():
 
     @app.get("/film")
     def film():
-        return FileResponse(ROOT / "docs/media/bass-swap.mp4", media_type="video/mp4")
+        return FileResponse(ROOT / "docs/media/skydive.mp4", media_type="video/mp4")
 
     @app.get("/cover")
     def cover():
-        return FileResponse(ROOT / "docs/media/bass-swap.jpg")
+        return FileResponse(ROOT / "docs/media/skydive.jpg")
 
     return app

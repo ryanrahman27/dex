@@ -1,0 +1,230 @@
+{
+  "seed": 226,
+  "source": "dashboard",
+  "interface": "skydive",
+  "operator": "unverified",
+  "sensory": true,
+  "phrase_aware": true,
+  "bass_swap": true,
+  "reactive": true,
+  "cue_seconds": [
+    24.0,
+    32.388
+  ],
+  "decisions": [
+    {
+      "at": 3.1,
+      "action": {
+        "control": "loopB",
+        "value": 0
+      },
+      "accepted": 3.1
+    },
+    {
+      "at": 8.35,
+      "action": {
+        "control": "filterB",
+        "value": 26
+      },
+      "accepted": 8.35
+    },
+    {
+      "at": 13.95,
+      "action": {
+        "control": "playB",
+        "value": 0
+      },
+      "accepted": 13.95
+    },
+    {
+      "at": 20.4,
+      "action": {
+        "control": "matchB",
+        "value": 0
+      },
+      "accepted": 20.4
+    },
+    {
+      "at": 27.75,
+      "action": {
+        "control": "cross",
+        "value": 25
+      },
+      "accepted": 27.75
+    },
+    {
+      "at": 40.2,
+      "action": {
+        "control": "cross",
+        "value": 50
+      },
+      "accepted": 40.2
+    },
+    {
+      "at": 52.45,
+      "action": {
+        "control": "bassSwap",
+        "value": 26
+      },
+      "accepted": 52.45
+    },
+    {
+      "at": 67.55,
+      "action": {
+        "control": "cross",
+        "value": 100
+      },
+      "accepted": 67.55
+    },
+    {
+      "at": 85.5,
+      "action": {
+        "control": "loopB",
+        "value": 0
+      },
+      "accepted": 85.5
+    },
+    {
+      "at": 91.05,
+      "action": {
+        "control": "end",
+        "value": 0
+      },
+      "accepted": 91.05
+    }
+  ],
+  "completed": [
+    {
+      "move": {
+        "control": "loopB",
+        "value": 0
+      },
+      "reading": {
+        "released": true
+      },
+      "t": 7.4
+    },
+    {
+      "move": {
+        "control": "filterB",
+        "value": 26
+      },
+      "reading": {
+        "released": true
+      },
+      "t": 13.15
+    },
+    {
+      "move": {
+        "control": "playB",
+        "value": 0
+      },
+      "reading": {
+        "released": true
+      },
+      "t": 19.3
+    },
+    {
+      "move": {
+        "control": "matchB",
+        "value": 0
+      },
+      "reading": {
+        "released": true
+      },
+      "t": 26.65
+    },
+    {
+      "move": {
+        "control": "cross",
+        "value": 25
+      },
+      "reading": {
+        "released": true
+      },
+      "t": 39.1
+    },
+    {
+      "move": {
+        "control": "cross",
+        "value": 50
+      },
+      "reading": {
+        "released": true
+      },
+      "t": 51.0
+    },
+    {
+      "move": {
+        "control": "bassSwap",
+        "value": 26
+      },
+      "reading": {
+        "released": true
+      },
+      "t": 66.45
+    },
+    {
+      "move": {
+        "control": "cross",
+        "value": 100
+      },
+      "reading": {
+        "released": true
+      },
+      "t": 84.85
+    },
+    {
+      "move": {
+        "control": "loopB",
+        "value": 0
+      },
+      "reading": {
+        "released": true
+      },
+      "t": 90.45
+    }
+  ],
+  "buttons": [
+    [
+      121,
+      "loopB"
+    ],
+    [
+      358,
+      "playB"
+    ],
+    [
+      1778,
+      "loopB"
+    ]
+  ],
+  "result": "Set complete",
+  "final": {
+    "follower": "B",
+    "beat_period": 1,
+    "t": 127.05,
+    "bpm": [
+      119.98,
+      119.99
+    ],
+    "phase": 0.0261,
+    "playing": [
+      true,
+      true
+    ],
+    "loop": [
+      false,
+      false
+    ],
+    "pitch": -0.0,
+    "jog": -31.883,
+    "match": true,
+    "heard": true,
+    "mix": 100.0,
+    "reverse": [
+      0,
+      0
+    ]
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "seed": 226,
+  "seconds": 127.05,
+  "matched_overlap_s": 45.1,
+  "estimated_ms": {
+    "median": 5.901,
+    "p95": 7.301,
+    "max": 7.501
+  },
+  "min_tip_distance_mm": 195.7,
+  "together_steps": 220,
+  "both_controls_moved": 0,
+  "paired_filter_ticks": 12,
+  "frames": 1165,
+  "mechanisms": [
+    {
+      "control": "loopB",
+      "value": 0,
+      "measured": 9.0,
+      "passed": true
+    },
+    {
+      "control": "filterB",
+      "value": 26,
+      "measured": 24.316,
+      "passed": true
+    },
+    {
+      "control": "playB",
+      "value": 0,
+      "measured": 9.0,
+      "passed": true
+    },
+    {
+      "control": "alignB",
+      "value": 0,
+      "measured": -31.34,
+      "passed": true
+    },
+    {
+      "control": "cross",
+      "value": 25,
+      "measured": 23.928,
+      "passed": true
+    },
+    {
+      "control": "cross",
+      "value": 50,
+      "measured": 47.542,
+      "passed": true
+    },
+    {
+      "control": "filterA",
+      "value": 26,
+      "measured": 24.996,
+      "paired_ticks": 12,
+      "passed": true
+    },
+    {
+      "control": "filterB",
+      "value": 0.0,
+      "measured": -1.465,
+      "paired_ticks": 12,
+      "passed": true
+    },
+    {
+      "control": "cross",
+      "value": 100,
+      "measured": 100.0,
+      "passed": true
+    },
+    {
+      "control": "loopB",
+      "value": 0,
+      "measured": 9.0,
+      "passed": true
+    }
+  ],
+  "pcm_sha256": "f656e0050a6e814c366217b6c154b858f5786290d0eb8fa25f7dc2f1fb7fff98"
+}

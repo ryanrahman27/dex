@@ -11,22 +11,22 @@ from dex.console_booth import ROOT, arguments, command
 from dex.console_live import WORKER
 from dex.console_radio import RATE
 from dex.console_score import load_take
-from experiments.isaac.duet_audio import CUE_B, practice_pair, reference_pair
+from experiments.isaac.duet_audio import practice_pair, reference_pair
 from experiments.isaac.duet_benchmark import measure, reproduce
 from experiments.isaac.film_motion import read_rows
 
-TAKE = ROOT / "benchmarks" / "bass-swap"
-MOVIE = ROOT / "docs" / "media" / "bass-swap.mp4"
+TAKES = {"skydive": "skydive", "astra": "bass-swap"}
 
 
-def rebuild(out, sources, movie=True):
+def rebuild(out, sources, take, movie=True):
     """Keep every recorded motion and event time. Only replace the soundtrack."""
-    rows = read_rows(TAKE)
-    ep = load_take(TAKE)
+    rows = read_rows(take)
+    ep = load_take(take)
     stats = measure(rows, ep)
-    pcm = b"".join(reproduce(rows, ep, sources, cue_b=CUE_B))
+    cue_b = json.loads((take / "report.json").read_text())["cue_seconds"][1]
+    pcm = b"".join(reproduce(rows, ep, sources, cue_b=cue_b))
     digest = hashlib.sha256(pcm).hexdigest()
-    reference = json.loads((TAKE / "audit.json").read_text())["pcm_sha256"]
+    reference = json.loads((take / "audit.json").read_text())["pcm_sha256"]
     with wave.open(str(out / "master.wav"), "wb") as audio:
         audio.setparams((2, 2, RATE, 0, "NONE", "NONE"))
         audio.writeframes(pcm)
@@ -49,7 +49,7 @@ def rebuild(out, sources, movie=True):
                 "-nostdin",
                 "-n",
                 "-i",
-                str(MOVIE),
+                str(ROOT / "docs" / "media" / f"{take.name}.mp4"),
                 "-i",
                 str(out / "master.wav"),
                 "-map",
@@ -75,11 +75,11 @@ def rebuild(out, sources, movie=True):
     return result
 
 
-def rehearse(cmd, out, sources):
+def rehearse(cmd, out, sources, take):
     """Replay the *requests* on a fresh scene. Motion and timing must be generated again."""
     from dex.console_session import perform
 
-    log = json.loads((TAKE / "report.json").read_text())
+    log = json.loads((take / "report.json").read_text())
     moves = [row["move"] for row in log["completed"]]
 
     def show(packet):
@@ -98,7 +98,7 @@ def rehearse(cmd, out, sources):
         sensory=True,
         phrase_aware=True,
         bass_swap=True,
-        cue_b=CUE_B,
+        cue_b=log["cue_seconds"][1],
         tail=36,
     )
     report = json.loads((out / "report.json").read_text())
@@ -110,6 +110,9 @@ def rehearse(cmd, out, sources):
 def main():
     parser = arguments()
     parser.description = __doc__
+    parser.add_argument(
+        "--take", choices=TAKES, default="skydive", help="Recorded set to replay or rehearse"
+    )
     parser.add_argument("--out", type=Path, required=True, help="New local output directory")
     parser.add_argument(
         "--tracks",
@@ -119,15 +122,16 @@ def main():
         help="Original radio edits. Applies the specific drum extension to B.",
     )
     args = parser.parse_args()
+    take = ROOT / "benchmarks" / TAKES[args.take]
     cmd = command(args, WORKER)
     if args.out.exists():
         parser.error("Use a new output directory")
     sources = reference_pair(args.tracks) if args.tracks else practice_pair()
     args.out.mkdir(parents=True)
     if cmd:
-        rehearse(cmd, args.out, sources)
+        rehearse(cmd, args.out, sources, take)
     else:
-        print(json.dumps(rebuild(args.out, sources), indent=2))
+        print(json.dumps(rebuild(args.out, sources, take), indent=2))
         print("Replay", args.out / "mix.mp4")
 
 

@@ -2,6 +2,8 @@
 
 ## Direct a live DJ set
 
+For the featured 2:07 set, use the [short-intro launch command](../README.md#direct-a-set-from-the-desktop) and [verbatim prompt](../benchmarks/skydive/prompt.txt). That command selects port 8796. The general setup below uses the default port 8794.
+
 Skydive can take a typed request in the ChatGPT desktop app for Windows or Mac. Check [OpenAI’s setup guide](https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows) for availability, permissions and usage limits. Start Skydive separately and keep the browser visible. Close unrelated private windows before sharing your screen.
 
 1. Set up the [Isaac worker and client](../README.md#prepare-the-gpu-host). Verify SSH access to the GPU host. In the commands below, replace `my-gpu` with your SSH alias.
@@ -38,7 +40,7 @@ The client saves `runs/radio/SESSION/report.json`, `timeline.jsonl` and `master.
 
 ### Check the interface without a GPU
 
-Run `uv run --locked python -m dex.console_live --skydive` and open [the chapter player](http://127.0.0.1:8794). It can present the recorded Astra 6.3 performance with the public practice soundtrack. Playback does not control a robot.
+Run `uv run --locked python -m dex.console_live --skydive` and open [the chapter player](http://127.0.0.1:8794). It plays the recorded Skydive performance with the public practice soundtrack. Playback does not control a robot. The [earlier Astra recording](../README.md#earlier-astra-demo) has separate replay instructions.
 
 ```sh
 uv run --locked pytest -q tests/test_skydive_dj.py

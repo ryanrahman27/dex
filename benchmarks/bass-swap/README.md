@@ -1,6 +1,6 @@
 # Paired filter session · seed 226
 
-This folder records one successful run of the wide controller in Isaac Sim 6. [Rebuild the mix](../../README.md#run-it) or [check the physical trajectory](../../README.md#verify-and-render) from the repository root. The public [film](../../docs/media/bass-swap.mp4) uses the measured movements with a new practice soundtrack.
+This folder records the earlier Astra 6.3 run in Isaac Sim 6. [Rebuild this mix with `--take astra`](../../README.md#earlier-astra-demo) or [check the physical trajectory](../../README.md#verify-and-render) with `benchmarks/bass-swap` in place of `benchmarks/skydive`. The public [film](../../docs/media/bass-swap.mp4) uses the measured movements with a new practice soundtrack.
 
 | Data | Meaning |
 | --- | --- |

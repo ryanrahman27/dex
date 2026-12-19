@@ -1,6 +1,6 @@
 # Manipulation results
 
-For Isaac Sim, see the [paired-filter session and motion audits](bass-swap/), [RGB control trials](sensory/summary.json) and [earlier two-deck experiments](../docs/duet.md).
+For Isaac Sim, see the [Skydive demo](skydive/), [earlier Astra session](bass-swap/), [RGB control trials](sensory/summary.json) and [earlier two-deck experiments](../docs/duet.md).
 
 ## MuJoCo workcell
 

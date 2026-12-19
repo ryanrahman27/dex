@@ -8,27 +8,39 @@ import pytest
 from dex.console_score import load_take
 from experiments.isaac.duet_audio import CUE_B, RATE, SHORT_INTRO_CUE_B, extended_intro
 from experiments.isaac.duet_benchmark import measure
-from experiments.isaac.duet_demo import TAKE
+from experiments.isaac.duet_demo import ROOT, TAKES
 from experiments.isaac.film_motion import pose_clock, read_rows
 
 
-def test_open_trace_agrees_with_the_performance():
-    episode = load_take(TAKE)
-    rows = read_rows(TAKE)
-    log = json.loads((TAKE / "report.json").read_text())
-    summary = json.loads((TAKE / "audit.json").read_text())
-    assert episode["wide_deck"] and log["source"] == "astra"
+@pytest.mark.parametrize(
+    "name,seconds,checks,cue",
+    [("astra", 101.4, 9, CUE_B), ("skydive", 127.05, 10, SHORT_INTRO_CUE_B)],
+)
+def test_open_trace_agrees_with_the_performance(name, seconds, checks, cue):
+    take = ROOT / "benchmarks" / TAKES[name]
+    episode = load_take(take)
+    rows = read_rows(take)
+    log = json.loads((take / "report.json").read_text())
+    summary = json.loads((take / "audit.json").read_text())
+    assert episode["wide_deck"] and log["cue_seconds"] == [24, cue]
     assert not any(set(r) & {"pcm", "scene", "wrist", "cue"} for r in rows)
-    assert len(log["decisions"]) == 39
+    if name == "skydive":
+        assert log["source"] == "dashboard" and log["interface"] == "skydive"
+        assert log["operator"] == "unverified" and len(log["completed"]) == 9
+        assert log["final"]["mix"] == 100 and not log["final"]["loop"][1]
+        assert all(set(r) == {"inputs", "meters"} for r in rows)
+        assert log["decisions"][-1]["action"]["control"] == "end"
+    else:
+        assert log["source"] == "astra" and len(log["decisions"]) == 39
     assert [t["action"] for t in log["decisions"] if "accepted" in t][:-1] == [
         x["move"] for x in log["completed"]
     ]
-    assert len(pose_clock(episode["frames"], rows, 60)) == 6084
+    assert len(pose_clock(episode["frames"], rows, 60)) == round(seconds * 60)
     result = measure(rows, episode)
     assert result["mechanisms"] == summary["mechanisms"]
-    assert len(result["mechanisms"]) == 9
+    assert len(result["mechanisms"]) == checks
     assert result["paired_filter_ticks"] == 12
-    assert result["seconds"] == 101.4
+    assert result["seconds"] == seconds
 
 
 def test_intro_repeats_only_the_requested_windows():

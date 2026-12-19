@@ -74,7 +74,7 @@ def main():
             expect(page.locator("#state")).to_have_text("Bass swap")
             expect(page.locator("video")).to_have_js_property("paused", False)
             deadline = time.monotonic() + 18
-            while page.locator("video").evaluate("v => v.currentTime") < 41.25:
+            while page.locator("video").evaluate("v => v.currentTime") < 62.25:
                 if time.monotonic() > deadline:
                     raise RuntimeError(
                         page.locator("video").evaluate(
@@ -83,7 +83,7 @@ def main():
                     )
                 page.wait_for_timeout(80)
             page.screenshot(path=out / "chapters.png")
-            expect(page.locator("#hold")).to_have_text("Resume", timeout=6000)
+            expect(page.locator("#hold")).to_have_text("Resume", timeout=8000)
             page.get_by_role("button", name="Play full set").click()
             expect(page.locator("#state")).to_have_text("Full set")
             page.goto("about:blank")

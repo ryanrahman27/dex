@@ -1,5 +1,6 @@
 """Desktop direction, independent of hosted model calls and GPU availability."""
 
+import itertools
 import json
 import queue
 import re
@@ -123,7 +124,10 @@ def test_unlocked_actions_follow_headphones_and_confirmed_history():
 def test_player_is_read_only_and_supports_video_seeking():
     client = TestClient(screening(), base_url="http://localhost")
     html = client.get("/").text
-    assert "Astra 6.3 directed" in html and "Bass swap" in html
+    assert "Skydive directed" in html and "Bass swap" in html
+    chapters = re.findall(r'data-start="([\d.]+)" data-end="([\d.]+)"', html)
+    assert chapters[0][0] == "0" and chapters[-1][1] == "127.05"
+    assert all(a[1] == b[0] for a, b in itertools.pairwise(chapters))
     r = client.get("/film", headers={"Range": "bytes=0-15"})
     assert r.status_code == 206 and len(r.content) == 16
     assert client.get("/cover").headers["content-type"] == "image/jpeg"
