@@ -108,7 +108,7 @@ def main():
                     page.screenshot(path=out / "controls.png")
                 target.click()
                 expect(target).to_be_disabled()
-            expect(page.locator("#status")).to_have_text("Set complete", timeout=18000)
+            expect(page.locator("#status")).to_have_text("Set complete", timeout=45000)
             expect(page.locator("#save")).to_be_visible()
             report = json.loads(next(Path(temp).glob("runs/radio/*/report.json")).read_text())
             assert report["source"] == "dashboard" and len(report["completed"]) == 8

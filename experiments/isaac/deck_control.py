@@ -74,7 +74,7 @@ class SurveyHand(Hand):
             if crossing and getattr(self.live, "bass_swap", False):
                 target = self.offsets[self.part] + amount
                 if abs(target) >= SLIDE - 1e-7:
-                    error += np.sign(target) * 0.0013
+                    error += np.sign(target) * 0.0022
             delta, jaw, _ = self.contact(error, self.gap, self.effort, self.width)
             # Saturate free-motion velocities at safe in-contact speeds.
             limit = 0.005 if crossing else 0.003
@@ -115,7 +115,19 @@ class SurveyDuet(Duet):
 
     def play(self, item):
         if item["control"] != "bassSwap":
-            return super().play(item)
+            super().play(item)
+            if item["control"] == "cross" and self.live.bass_swap and self.live.follower == "B":
+                # At the B endpoint, a stationary right wrist can block the left
+                # forearm's path from the wheel to a pad. Both hands have lifted.
+                # Use the encoder estimate of fader travel to withdraw over the
+                # middle of the rail. Keep the same learned reach and target guard.
+                hand = self.hands["right"]
+                offset = hand.offsets["cross"]
+                if offset > SLIDE / 4:
+                    self.select("right")
+                    hand.goal_point = hand.goal_point - hand.axes[:, 1] * offset
+                    hand.reach(retreat=True)
+            return
         # Reject a cramped arrangement from the RGB survey before committing
         # the first hand. The motor guard separately checks each joint target.
         survey = self.hands["right"].targets

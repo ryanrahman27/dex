@@ -7,6 +7,7 @@ import sys
 import threading
 from concurrent.futures import Future, ThreadPoolExecutor
 from contextlib import contextmanager
+from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
@@ -16,9 +17,35 @@ from fastapi.testclient import TestClient
 from dex import console_live
 from dex import console_session as session
 from dex.console_desk import BUTTONS, Desk, Selection, choices, headphone_meters, screening
-from dex.console_performance import step
+from dex.console_performance import SLIDE, step
 from dex.console_radio import RATE
 from experiments.isaac import rgb_domain
+
+
+def test_clear_the_pad_approach_after_releasing_the_fader(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).parents[1] / "experiments" / "isaac"))
+    from deck_control import Duet, SurveyDuet
+
+    actions = []
+    duet = SurveyDuet.__new__(SurveyDuet)
+    duet.live = SimpleNamespace(bass_swap=True, follower="B")
+    duet.rig = SimpleNamespace()
+    hand = SimpleNamespace(
+        axes=np.eye(3),
+        goal_point=np.array([0.16, SLIDE, 0.72]),
+        offsets={"cross": SLIDE},
+        arm=object(),
+        reach=lambda retreat: actions.append(("withdraw", retreat)),
+    )
+    duet.hands = {"right": hand}
+    monkeypatch.setattr(Duet, "play", lambda self, item: actions.append(("release", item["value"])))
+    duet.play(step("cross", 100))
+    assert actions == [("release", 100), ("withdraw", True)]
+    np.testing.assert_allclose(hand.goal_point, [0.16, 0, 0.72])
+    assert hand.offsets["cross"] == SLIDE
+    hand.offsets["cross"] = 0
+    duet.play(step("cross", 50))
+    assert actions[-1] == ("release", 50)
 
 
 def test_fast_camera_discards_stale_image_on_switch(monkeypatch):

@@ -82,7 +82,9 @@ def app_for(
     goal = DEFAULT if intro_cue is None else INTRO_GOAL
     if skydive:
         goal = ""
-        tail = 12
+        # If the last gesture releases a cued drum loop, keep recording long
+        # enough to hear the incoming song beyond the extended intro.
+        tail = 36 if intro_cue is not None else 12
     if by_ear:
         goal = ""
         tail = 36 if bass_swap else 18

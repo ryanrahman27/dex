@@ -19,7 +19,7 @@ Skydive sees the dashboard and clicks the same buttons you can click. Dex does n
 
 - **Match B** becomes available once Dex hears both decks. **Swap bass** needs a cut on B, a match and a halfway blend. The menu uses completed requests and recent audio. Check the actual fader and filter readings after each motion.
 - **Toggle loop B** changes the loop state. Check the B label before clicking it. The intro time is an estimate, not a vocal detector.
-- Each offer accepts one click. The panel locks during motion. An expired choice requires another click. **Finish set** records 12 more seconds. An episode is limited to 18 gestures and five minutes of audio.
+- Each offer accepts one click. The panel locks during motion. An expired choice requires another click. **Finish set** leaves the controls alone and records 36 more seconds for a cued intro, including the demo pairs, or 12 seconds otherwise. An episode is limited to 18 gestures and five minutes of audio.
 - **Stop** ends the Dex session. Stopping Skydive alone leaves the local audio loop and any accepted gesture running.
 
 The client saves `runs/radio/SESSION/report.json`, `timeline.jsonl` and `master.wav`. Use the report’s `job` to [retrieve and audit the GPU trace](../README.md#collect-a-new-take). The report labels the source as `dashboard` and the operator as `unverified`. A click log records what happened. To attribute the decisions, keep a separate record of the typed prompt, the desktop session and any manual intervention.

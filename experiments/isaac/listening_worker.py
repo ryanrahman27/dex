@@ -6,6 +6,7 @@ import os
 import sys
 import threading
 import time
+import traceback
 from io import BytesIO
 from pathlib import Path
 from uuid import uuid4
@@ -180,15 +181,19 @@ if __name__ == "__main__":
     stream.sensory = config.get("sensory") is True
     stream.phrase_aware = stream.sensory and config.get("phrase_aware") is True
     stream.bass_swap = stream.phrase_aware and config.get("bass_swap") is True
+    app = None
     try:
         args = settings(doc, seed, out)
         args.live = stream
         app = launch()
-        try:
-            execute(app, args)
-            stream.send(closed=True)
-        finally:
-            app.close()
+        execute(app, args)
+        stream.send(closed=True)
     except Exception as exc:
+        # Kit may exit the process during close. Record the failure first.
+        traceback.print_exc(file=log)
+        log.flush()
         stream.send(error=type(exc).__name__, job=out.name)
         raise
+    finally:
+        if app is not None:
+            app.close()
