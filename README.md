@@ -1,24 +1,32 @@
 # Dex
 
-**One prompt to OpenAI Skydive. Nine gestures. Two robot arms mixing a live set in Isaac Sim 6.**
+**I turned a robot into a DJ using OpenAI Skydive.**
 
-Skydive operated the same dashboard you can use. It watched the cameras and deck meters, chose a gesture and checked the result before choosing another. Dex listened to each deck locally, found the controls in RGB and drove the arms. The music changed as the simulated buttons, wheel, fader and knobs moved.
+Meet Dex. It sounds like “decks” and it’s short for dexterity.
+
+I gave Skydive one prompt to mix *I Adore You* into *Move*. It ran the whole set in Isaac Sim 6.
+
+**Sound on 🔊 Watch Dex’s hands at 1:01.** One rolls the bass off the first track while the other brings it in on the second. The crossfader stays put.
 
 [![Watch Dex mixing at a two-deck controller in Isaac Sim](docs/media/skydive.jpg)](https://github.com/ryanrahman27/dex/raw/refs/heads/main/docs/media/skydive.mp4)
 
 [Watch the set with sound · 2:07 · 42 MiB](https://github.com/ryanrahman27/dex/raw/refs/heads/main/docs/media/skydive.mp4) · [Exact prompt](#the-skydive-prompt) · [Replay on CPU](#rebuild-the-mix-on-cpu) · [Run it live](#direct-a-set-from-the-desktop) · [Architecture](#architecture) · [Training](#what-is-learned) · [Data](benchmarks/skydive/)
 
-**Watch both hands at 1:01.** With the fader steady at 47.5% B, one hand takes the bass out of A as the other brings it back on B. At 1:29, Dex releases the loop on B. In the original mix the first vocal comes in about three seconds later.
+**Could I recreate the whole mix from a log of what Dex touched?**
 
-The video is a 60 fps RTX replay of the recorded performance. For GitHub we ran two [original practice tracks](experiments/isaac/duet_audio.py) through the same instrument movements. They have no vocals. You can [rebuild the actual mix](#use-the-original-recordings) with your own matching copies of **I Adore You** and **Move**.
+I turned off the simulator and ran the two songs back through the mixer using just the recorded controls and timing. The audio matched the live set **sample for sample**. [Try it with your own copies.](#use-the-original-recordings)
+
+For the public video I ran two [synthesized practice tracks](experiments/isaac/duet_audio.py) through those same movements. The camera shots are a 60 fps RTX render of the recorded performance. The commercial recordings stay out of the repo.
 
 ## The Skydive prompt
 
-With the [live dashboard](#direct-a-set-from-the-desktop) visible, we entered this single instruction into Skydive. [Copy the plain text](benchmarks/skydive/prompt.txt).
+I opened the [live dashboard](#direct-a-set-from-the-desktop) and typed this into Skydive once. [Copy the prompt](benchmarks/skydive/prompt.txt).
 
 > Work only in the visible Dex dashboard. Start the set and mix “I Adore You” into “Move.” Give me a gradual blend with a two-handed bass swap near halfway. Loop B’s opening bar before pressing Play B so the vocals stay apart. Use the live cameras and meters to choose your moves and timing. Click one enabled gesture at a time, wait for Ready, check the result and keep going. Loading takes about 30 seconds. Once B is at full volume and the hands are free, release B’s loop immediately so the opening vocal comes in soon. Confirm Loop is off, click Finish set once and let the outro play. Stop and report any error.
 
-The prompt specifies the musical goal and several moves. Skydive chose the timing and intermediate steps, including a stop at 25% B on the way to halfway. The [dashboard log](benchmarks/skydive/report.json) records which requests were accepted. It cannot authenticate the person or app behind a click. The one-prompt attribution comes from the operator who ran the demo.
+I asked for the loop, the gradual blend and the bass swap. Skydive watched the cameras and meters, clicked one skill and waited to see what happened before choosing the next. It made nine moves in all, including a stop at 25% B that I hadn’t asked for.
+
+**Who actually beatmatched the tracks?** Dex did. When Skydive clicked **Match B**, Dex listened to both decks locally, nudged the jog wheel and listened again. The tracks were already close to 120 BPM, so it left the pitch fader alone.
 
 ## Run it
 
@@ -84,7 +92,9 @@ The matching inputs contain 10,276,781 and 10,192,771 stereo frames after prepar
 
 ## Architecture
 
-Skydive chooses **which gesture to try next**. Dex decides **how to move**. The mixer reads **how far the physical controls actually moved**. A missed grip can leave the music unchanged even when the gesture request was valid.
+Skydive can click **Swap bass**. That gives Dex two filter targets. Getting a hand around each knob and turning them together is up to the robot.
+
+The mixer reads how far the knobs actually turn. If a gripper slips, you hear it.
 
 ```mermaid
 flowchart TD
@@ -109,7 +119,7 @@ flowchart TD
 | Desktop decisions | Each choice is valid once. While the robot moves, the panel locks. When the next offer appears, Skydive can check the result and act again. | [Dashboard](src/dex/live.html) · [buttons and gating](src/dex/console_desk.py) · [session](src/dex/console_session.py) |
 | Audio | Every 50 ms the local mixer renders 2,400 stereo frames at 48 kHz using new instrument readings. Music continues between worker packets. | [Mixer](src/dex/console_radio.py) · [headphones](src/dex/console_headphones.py) |
 | Motion | The arms receive incremental joint and jaw targets at 30 Hz of simulation time. Six physics substeps per target give 180 Hz. | [Worker](experiments/isaac/listening_worker.py) · [two-arm controller](experiments/isaac/duet.py) |
-| Film | We interpolate poses on the recorded audio timeline and render new camera angles at 60 fps. | [Pose clock](experiments/isaac/film_motion.py) · [RTX renderer](experiments/isaac/performance_film.py) |
+| Film | I use the recorded audio clock to interpolate poses and render new camera angles at 60 fps. | [Pose clock](experiments/isaac/film_motion.py) · [RTX renderer](experiments/isaac/performance_film.py) |
 
 Simulation time can run slower than wall time. The camera edit keeps the measured gesture timing, pauses and audio duration. The live dashboard updates less frequently than the film.
 
@@ -125,11 +135,13 @@ Simulation time can run slower than wall time. The camera edit keeps the measure
 
 ## What is learned
 
-This is a **hybrid control system**. Learned models solve perception and local motion problems. Explicit code supplies the task structure, musical constraints, kinematics, timing and signal processing. There is no single end-to-end reinforcement learning policy from song and pixels to torques.
+**How does Dex grab a knob?** I trained a CNN on 3,000 randomized boards to find 15 controls in an overhead RGB image. As a hand gets close, the wrist camera helps center the grip. The finger encoders tell Dex how far the jaws actually closed.
+
+I wrote the sequence inside each skill, including when to approach, grip, retry and let go. Small networks handle the movements. [Here’s how I trained them.](#how-the-arms-learned-to-move)
 
 | Component | Learned part and training signal | Programmed part or assumption |
 | --- | --- | --- |
-| Musical direction | Skydive interprets the typed goal and visible dashboard to select gestures. No local fine-tuning. | We prepared the songs, specified the loop and bass swap in the prompt, and defined the button targets, availability rules and single-click dispatch. |
+| Musical direction | Skydive interprets the typed goal and visible dashboard to select gestures. No local fine-tuning. | I prepared the songs, specified the loop and bass swap in the prompt, and defined the button targets and when they become available. |
 | Board survey | A [CNN](experiments/isaac/deck_net.py) predicts 15 control heatmaps and yaw from one 576 × 384 RGB frame. Two regressions fit pixel coordinates to workspace positions using rendered labels. A [crop network](experiments/isaac/deck_slider.py) reads slider positions. | Known board family, symbols, height classes, rail directions and limits. The pose estimate is cached. Confidence below 0.65 on a required detection can stop a run. |
 | Close manipulation | [Wrist networks](experiments/isaac/rgb_control.py) read the local hand-to-control offset and dial orientation from 160 × 160 RGB crops. They train on simulated examples with labels. | Code schedules new views near descent and during turns, sets approach heights and decides when to grip, recover, release and retract. |
 | Reach and joint motion | The [reach policy and motor map](src/dex/joint_policy.py) learn incremental reach commands, readiness and a local map from six motion components to seven joint increments. Training uses imitation and forward-kinematic error. | Known robot geometry, encoder feedback, mirrored left-arm coordinates, integration, bounds and joint drives. No open-loop action chunk is played during a live reach. |
@@ -140,11 +152,19 @@ This is a **hybrid control system**. Learned models solve perception and local m
 
 ### How the arms learned to move
 
-The small networks update the motion one step at a time. The layer sizes below refer to hidden layers. Each MLP uses SiLU activations.
+**My favorite part is the learned inverse Jacobian.** Say I want the gripper to move a millimeter to the left. Which of the seven joints should move, and by how much? The answer changes as the arm bends.
 
-* **[Reach](experiments/joint/reach.py)** uses three layers of 96 units. It imitates synthetic approach, recovery and withdrawal examples. Given a relative grasp offset and a retreat flag, it predicts a translation step and readiness.
-* **[Joint motion](experiments/joint/motor.py)** uses four layers of 192 units. From seven joint angles it predicts a 7×6 matrix M that maps a small translation and rotation to seven joint increments. Training makes J(q)M approach the identity for a scaled forward Jacobian J and penalizes motion near joint limits. This learns an approximate local right inverse. The [runtime](src/dex/joint_policy.py) evaluates it again at a predicted midpoint and limits the step.
-* **[Contact](experiments/console/train.py)** uses two layers of 64 units. Training backpropagates through six steps of a simplified, randomized gripper model. The policy predicts an incremental move, jaw target and readiness. The [skill code](experiments/isaac/rgb_control.py) determines the direction, phase transitions and retry rules.
+At 30 Hz of simulation time, the [motor network](experiments/joint/motor.py) reads seven joint angles and predicts a 7×6 matrix M. Multiply M by the desired 3D translation and rotation and you get seven small joint updates. The [controller](src/dex/joint_policy.py) evaluates the network again at a predicted midpoint and limits the step.
+
+I trained this by sampling arm postures and asking whether those joint updates would produce the hand motion I wanted. The loss pushes **J(q)M ≈ I**, where J is the scaled forward Jacobian. It also penalizes moving joints close to their limits. That gives the network a training signal without labeling a single correct joint solution.
+
+| Policy | Hidden layers | How I trained it |
+| --- | --- | --- |
+| [Reach](experiments/joint/reach.py) | 3 × 96 | I generated approach, recovery and withdrawal examples with a scripted teacher. The network imitates the next translation step and predicts when the hand is ready. |
+| [Motor](experiments/joint/motor.py) | 4 × 192 | I trained the local inverse map above. The reach and contact skills share it. |
+| [Contact](experiments/console/train.py) | 2 × 64 | I backpropagated through six steps of a simplified gripper simulation, varying the object width, lag and drive response. The network learns a motion increment, a jaw target and when to finish. |
+
+All three are MLPs with SiLU activations. The [skill controller](experiments/isaac/rgb_control.py) uses the latest feedback to produce one step at a time. These policies use imitation and differentiable training. They don’t sample action chunks with diffusion or flow matching.
 
 ### Who has access to ground truth?
 
@@ -165,7 +185,7 @@ The [mixer](src/dex/console_radio.py) uses equal-power crossfading. Positive fil
 
 ## What happened in the featured take
 
-The [log](benchmarks/skydive/report.json) contains nine gestures and a final **Finish set** click. The [physical score](benchmarks/skydive/audit.json) has ten checks because the bass swap moves two filters. All ten passed.
+The [log](benchmarks/skydive/report.json) shows the nine gestures and a final **Finish set** click. It records the dashboard events and their timing. It can’t distinguish a human click from a Skydive click. The [physical score](benchmarks/skydive/audit.json) has ten checks because the bass swap moves two filters. All ten passed.
 
 | Accepted at | Dashboard choice | What changed |
 | --- | --- | --- |
@@ -180,7 +200,9 @@ The [log](benchmarks/skydive/report.json) contains nine gestures and a final **F
 | 85.50 s | Toggle loop B | Loop off at 88.90 s. The first vocal in the original mix entered around 91.92 s. |
 | 91.05 s | Finish set | The recorder kept the next 36 seconds, ending at 127.05 s. |
 
-During 45.1 seconds of matched overlap with the fader between 5% and 95% B, the listener estimated a median absolute beat offset of 5.90 ms. This is an internal estimate on the original tracks. The two songs were already close to 120 BPM.
+In the original mix, the first vocal on *Move* came in about three seconds after the loop released, roughly ten seconds after the fader reached B.
+
+During 45.1 seconds of matched overlap with the fader between 5% and 95% B, the listener estimated a median absolute beat offset of 5.90 ms. This is an internal estimate on the original tracks.
 
 The [clearance audit](benchmarks/skydive/clearance-report.json) found conservative cross-arm lower bounds of 12.32 mm during physics and 12.45 mm during replay. The physics bound during the swap was 36.35 mm. See [what the checks cover](#audit-the-public-recording-on-cpu).
 
@@ -196,7 +218,7 @@ The regular `.venv` runs the client, audio and tests. A **separate Python enviro
 
 ### Prepare the GPU host
 
-The tested host used Linux, an NVIDIA L40S with working RTX/Vulkan, Python 3.12, Isaac Sim 6.0.0.1, CUDA PyTorch 2.11.0+cu130 and Pillow 12.1.1. These are the versions we used. Other hardware and driver combinations can affect timing and contact outcomes. Review the [Isaac installation and license instructions](https://docs.isaacsim.omniverse.nvidia.com/6.0.0/installation/install_python.html) before installing. Accept the license yourself if you agree. Allow time for the first headless launch to populate the renderer caches.
+I ran the demo on Linux with an NVIDIA L40S, working RTX/Vulkan, Python 3.12, Isaac Sim 6.0.0.1, CUDA PyTorch 2.11.0+cu130 and Pillow 12.1.1. Other hardware and driver combinations can affect timing and contact outcomes. Review the [Isaac installation and license instructions](https://docs.isaacsim.omniverse.nvidia.com/6.0.0/installation/install_python.html) before installing. Accept the license yourself if you agree. Allow time for the first headless launch to populate the renderer caches.
 
 Start with a Linux host with Git and uv. In Bash, clone the same revision as the client. For a remote worker the launcher defaults to `/workspace/dex`. If you already cloned it there, skip the clone command.
 
@@ -327,7 +349,9 @@ The first command requires a complete bimanual episode, checks each measured con
 uv run --locked --with python-fcl python -m experiments.isaac.arm_clearance benchmarks/skydive --film benchmarks/skydive --triangles
 ```
 
-The original compact layout allowed wrist and jaw intersections. In the featured version we moved each module outward by 50 mm, added convex link colliders alongside the fingertip shapes, required 185 mm estimated spacing for paired grasps and checked proposed poses against a 5 mm cross-arm margin.
+An early mix sounded great. Then I watched the replay and saw the grippers pass through each other.
+
+I moved each deck 5 cm outward and added convex colliders along the arms. Dex now requires 185 mm of estimated spacing for paired grasps and checks proposed poses against a 5 mm cross-arm margin.
 
 The [swept check](experiments/isaac/arm_clearance.py) bounds all 81 opposing link pairs over each interval under linear translation and shortest-arc rotation. It fails on an inconclusive interval. The [triangle test](experiments/isaac/mesh_audit.py) found zero intersections across 387 tested pairs at each of 6,996 physics samples and 7,623 rendered samples. It includes non-adjacent links and the fixed robot body. Adjacent joints, intentional hand-to-control contact and arbitrary scene collisions are outside this claim. The audit applies to one simulated trajectory and offers no hardware safety guarantee.
 
