@@ -8,14 +8,14 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
-from taku_live import workshop_trials as trials
-from taku_live.planner import OpenAIPlanner, PlanningError
-from taku_live.workshop import Actor, Policy
-from taku_live.workshop_app import Desk, Request, app_for
-from taku_live.workshop_language import ASTRA, LAYOUTS, interpret
-from taku_live.workshop_orders import Order, installed, layout, panel, plan, validate
-from taku_live.workshop_scene import BODY, HELD_OUT, TRAIN, observe
-from taku_live.workshop_vision import SCHEMA
+from dex import workshop_trials as trials
+from dex.planner import OpenAIPlanner, PlanningError
+from dex.workshop import Actor, Policy
+from dex.workshop_app import Desk, Request, app_for
+from dex.workshop_language import ASTRA, LAYOUTS, interpret
+from dex.workshop_orders import Order, installed, layout, panel, plan, validate
+from dex.workshop_scene import BODY, HELD_OUT, TRAIN, observe
+from dex.workshop_vision import SCHEMA
 
 
 def test_all_arrangements_and_invalid_calls():
@@ -159,7 +159,7 @@ def test_dashboard_local_only():
         assert c.get("/").status_code == 200
         assert c.get("/config").json()["model"] is None
         assert c.post("/stop").status_code == 403
-        h = {"X-Taku": "dashboard"}
+        h = {"X-Dex": "dashboard"}
         assert c.post("/stop", headers={**h, "Origin": "https://other.test"}).status_code == 403
         for opt in ({"prompt": "build"}, {"goal": "GGG"}, {"profile": "x"}):
             res = c.post("/start", headers=h, json={**req.model_dump(), **opt})

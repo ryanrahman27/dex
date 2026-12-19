@@ -50,7 +50,7 @@ def caption(rgb, step, count, action, t, verified=False):
     w, h = frame.size
     draw.rounded_rectangle((25, 24, 298, 75), radius=10, fill=(12, 18, 25, 222))
     draw.ellipse((44, 44, 55, 55), fill="#ff9150")
-    draw.text((72, 49), "TAKU   /   STUDIO 03", anchor="lm", fill="#f8f5ee", font=font(18))
+    draw.text((72, 49), "DEX   /   STUDIO 03", anchor="lm", fill="#f8f5ee", font=font(18))
     draw.rounded_rectangle((w - 225, 24, w - 24, 75), radius=10, fill=(12, 18, 25, 222))
     draw.text((w - 43, 49), f"{t:05.1f} s    /    2×", anchor="rm", fill="#eff2ee", font=font(19))
     draw.rounded_rectangle((25, h - 102, 537, h - 25), radius=13, fill=(12, 18, 25, 232))

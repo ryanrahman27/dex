@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Taku • Arm lab</title>
+<title>Dex • Arm lab</title>
 <style>
 :root{color-scheme:dark;--bg:#0e1518;--surface:#172226;--rule:#334348;--dim:#a2b4ba;--mint:#9ce7cc;--fg:#f2f3ec;--gold:#ffca80}
 *{box-sizing:border-box}
@@ -57,7 +57,7 @@ footer{line-height:1.65;color:var(--dim);font-size:13px;margin:15px 0 30px;borde
 @media(max-width:540px){.cameras{display:block}.shots{display:grid;grid-template-columns:1fr 1.15fr;grid-template-rows:1fr;margin-top:7px;height:124px}.sensors{grid-template-columns:1fr 1fr;grid-template-rows:1fr auto}.angles{grid-column:1/3;flex-direction:row;align-items:center;justify-content:space-between}.angles b{font-size:15px}.angles small{font-size:9px}.inputs{grid-template-columns:repeat(3,1fr)}.stats{grid-template-columns:repeat(3,1fr)}#go{flex:1}header small{font-size:10px}#state{font-size:11px}#speed{padding:8px 3px}}
 </style>
 <main>
-<header><span class="brand">TAKU &nbsp; / &nbsp; ARM LAB</span><small>MUJOCO 4 &nbsp; • &nbsp; 7 DOF &nbsp; • &nbsp; 30 HZ</small></header>
+<header><span class="brand">DEX &nbsp; / &nbsp; ARM LAB</span><small>MUJOCO 4 &nbsp; • &nbsp; 7 DOF &nbsp; • &nbsp; 30 HZ</small></header>
 <div class="row"><h1>Visual joint policy</h1><span id="state" class="mono" role="status">Ready</span></div>
 <div class="cameras">
   <figure id="stage"><img id="view" alt="Full Taku right arm"><figcaption id="mainLabel">01 &nbsp; FULL ARM</figcaption></figure>
@@ -161,14 +161,14 @@ async function run(){
  busy=true;pause();frames=[];result=null;idx=0;disabled(true);
  $('seek').disabled=$('play').disabled=true;$('seek').value=0;
  $('state').classList.remove('bad');$('state').textContent='Starting…';
- $('summary').textContent='Loading Taku and the camera models…';
+ $('summary').textContent='Loading Dex and the camera models…';
  for(const k of ['target','actual','estimate','gap','pads','loaded','cycle','lift','tilt','mount','updates'])$(k).textContent='—';
  $('viewpoint').textContent='RGB-D';
  $('timer').value='0.00 s';$('plot').getContext('2d').clearRect(0,0,1080,155);
  for(const k of ['palm','survey','close','view'])image(k,null);
  command={seed:Number($('seed').value),design:$('design').value,kick:$('kick').checked,noise:Number($('noise').value)};
  for(const k of ['start','goal']) command[k]=$(k).value===''?null:Number($(k).value);
- $('mainLabel').textContent='01   TAKU   /   '+command.seed;
+ $('mainLabel').textContent='01   DEX   /   '+command.seed;
  try{
   const res=await fetch('/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(command)});
   if(!res.ok)throw Error('Simulation request failed ('+res.status+')');

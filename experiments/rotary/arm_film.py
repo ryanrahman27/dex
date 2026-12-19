@@ -3,9 +3,9 @@
 import json
 from pathlib import Path
 
-from taku_live.arm_dial import Eyes, Trial
-from taku_live.arm_media import Film
-from taku_live.arm_scene import Bench
+from dex.arm_dial import Eyes, Trial
+from dex.arm_media import Film
+from dex.arm_scene import Bench
 
 if __name__ == "__main__":
     eyes = Eyes()
@@ -14,7 +14,7 @@ if __name__ == "__main__":
         ("nickel", 4021, {"start": -73.0, "goal": 79.0}),
         ("ceramic", 4044, {"kick": True}),
     ]
-    with Film(Path("runs/arm/taku-dial.mp4")) as video:
+    with Film(Path("runs/arm/dex-dial.mp4")) as video:
         for i, (design, seed, options) in enumerate(cases):
             with Bench(design) as b:
                 t = Trial(b, eyes, seed, noise=8, **options)

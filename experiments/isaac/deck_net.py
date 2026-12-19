@@ -7,7 +7,7 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
-ROOT = Path(__file__).resolve().parents[2] / "src/taku_live/checkpoints/performance"
+ROOT = Path(__file__).resolve().parents[2] / "src/dex/checkpoints/performance"
 NAMES = ("cross",) + tuple(
     k + s for s in "AB" for k in ("cue", "play", "loop", "jog", "filter", "pitch", "echo")
 )

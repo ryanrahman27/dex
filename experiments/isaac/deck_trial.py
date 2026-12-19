@@ -7,7 +7,7 @@ from pathlib import Path
 
 from performance import execute, launch, settings
 
-from taku_live.console_performance import local, step
+from dex.console_performance import local, step
 
 
 class Trial:

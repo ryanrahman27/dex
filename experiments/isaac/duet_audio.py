@@ -4,7 +4,7 @@ import subprocess
 
 import numpy as np
 
-from taku_live.console_radio import RATE
+from dex.console_radio import RATE
 
 CUE_B = 8.388
 

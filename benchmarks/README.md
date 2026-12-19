@@ -32,7 +32,7 @@ The [Hanoi evaluation](hanoi/release.json) contains 180 fresh missions with 2,24
 
 ## Reactive transfers
 
-[Training and reproduction](../docs/reactive.md) · [Grading code](../src/taku_live/transfer_trials.py) · [Film](../docs/media/reactive-transfer.mp4) · [Film trials](reactive/film.json)
+[Training and reproduction](../docs/reactive.md) · [Grading code](../src/dex/transfer_trials.py) · [Film](../docs/media/reactive-transfer.mp4) · [Film trials](reactive/film.json)
 
 Each successful transfer requires the requested object held between both fingers, a lift of at least 60 mm and a confirmed release. After settling, the full object must lie inside the tray, on its floor and out of contact with the fingers. Previously placed objects must remain inside. A blocked trial instead requires a refusal with the object still held. A chain requires three complete transfers without a reset.
 
@@ -113,7 +113,7 @@ The same checkpoint hashes occur in several reports because the withdrawal limit
 
 ## Adaptive picking
 
-[Training and reproduction guide](../docs/adaptive.md) · [Four selected rollouts](../docs/media/adaptive-pick.mp4) · [Physical grader](../src/taku_live/pick_trials.py)
+[Training and reproduction guide](../docs/adaptive.md) · [Four selected rollouts](../docs/media/adaptive-pick.mp4) · [Physical grader](../src/dex/pick_trials.py)
 
 Every pass requires a successful skill report and the requested body held between both fingers at least 60 mm above its starting center after 300 ms of settling. Sixteen paired cases use eight seeds, 51000–51007, across two held-out geometry profiles. The same layouts recur across conditions. Physics, colors and starting arm pose vary. The harness permutes colors across body names, so the target field identifies the physical body for grading. The original actor receives the corresponding color label. The adaptive actor receives a reference swatch.
 
@@ -143,7 +143,7 @@ The [standard dashboard sort](pick-sorting.json) reached 6/6 complete sorts with
 
 ## Direct joint control
 
-The [direct actor](../docs/direct.md) completed [20/20 reference sorts and 10/10 early disturbance trials](direct-reference.json) on 20000–20009. Each sort took 24.54 simulated seconds. The first grasp succeeded after each early push. Reproduce with `uv run taku evaluate --direct --seed 20000 --count 10 --out runs/direct-reference.json`.
+The [direct actor](../docs/direct.md) completed [20/20 reference sorts and 10/10 early disturbance trials](direct-reference.json) on 20000–20009. Each sort took 24.54 simulated seconds. The first grasp succeeded after each early push. Reproduce with `uv run dex evaluate --direct --seed 20000 --count 10 --out runs/direct-reference.json`.
 
 We also compared three controllers on a separate set of layouts, seeds 23000–23002. Each layout was tested twice with opposite tray assignments. The final column measures an additional pick and placement after a +X disturbance 80 ms into the reach.
 
@@ -203,12 +203,12 @@ The JSON reports include every attempt. Within each sorting trial the call tuple
 ## Reproduction
 
 ```sh
-uv run taku evaluate --seed 20000 --count 10 --out runs/learned.json
-uv run taku evaluate --classical --seed 20000 --count 10 --out runs/classical.json
+uv run dex evaluate --seed 20000 --count 10 --out runs/learned.json
+uv run dex evaluate --classical --seed 20000 --count 10 --out runs/classical.json
 ```
 
 Earlier development runs on seeds 10000–10009 exposed edge strikes. The first trained controller completed 16/20 sorts. Tightening only the alignment check reduced the count to 14/20. Measured lateral drift during descent reached about 13 mm. A 115 mm/s descent cap and retraining restored 20/20 on those development cases before testing the separate seeds reported above. No test outcome is used in the CEM reward.
 
 ## Replay
 
-The [included overview](../docs/media/sort-seed42.mp4) is an uncut state replay of the scripted seed 42 demo with the learned policies, 377 frames at 25 Hz. Recreate it with `uv run taku demo --seed 42 --video`. The dashboard screenshot shows a separate browser session.
+The [included overview](../docs/media/sort-seed42.mp4) is an uncut state replay of the scripted seed 42 demo with the learned policies, 377 frames at 25 Hz. Recreate it with `uv run dex demo --seed 42 --video`. The dashboard screenshot shows a separate browser session.

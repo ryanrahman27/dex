@@ -8,9 +8,9 @@ from time import perf_counter
 
 import numpy as np
 
-from taku_live.hanoi import SCHEMA, HanoiNet, moved, plan
-from taku_live.hanoi_scene import TRAIN
-from taku_live.hanoi_trials import laboratory, mission
+from dex.hanoi import SCHEMA, HanoiNet, moved, plan
+from dex.hanoi_scene import TRAIN
+from dex.hanoi_trials import laboratory, mission
 
 
 def perturb(net, x):

@@ -2,11 +2,11 @@
 
 The [current two-hand controller](duet.md) uses physical pitch and jog movement for all matching. This page documents the earlier single-arm recording, including its electronic trim. The live setup below runs the current controller.
 
-[Watch the performance](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-listening.mp4) · [Stereo recording](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/benchmarks/listening/master.wav) · [Astra decisions](../benchmarks/listening/report.json) · [Benchmark](../benchmarks/listening/benchmark.json)
+[Watch the performance](https://github.com/ryanrahman27/dex/raw/refs/heads/main/docs/media/dex-listening.mp4) · [Stereo recording](https://github.com/ryanrahman27/dex/raw/refs/heads/main/benchmarks/listening/master.wav) · [Astra decisions](../benchmarks/listening/report.json) · [Benchmark](../benchmarks/listening/benchmark.json)
 
 > Start B, match it to A by ear with the pitch slider, crossfade to 50% B once aligned, scratch B twice, then finish at 100% B.
 
-![Taku using the tempo fader and jog wheel in the studio](media/taku-listening.jpg)
+![Dex using the tempo fader and jog wheel in the studio](media/dex-listening.jpg)
 
 The arm ran in Isaac Sim 6 on an L40S. Audio ran on a separate clock in Ubuntu. This recording lasts 62.95 seconds. It includes the time spent listening, moving the arm and waiting for the model. The film uses new RTX camera angles rendered from the actual poses. The wrist inset, control values and audio come from the session.
 
@@ -16,7 +16,7 @@ Run from a cloned checkout with [uv](https://docs.astral.sh/uv/) installed. Open
 
 ```sh
 uv sync --locked
-uv run python -m taku_live.console_live --replay benchmarks/listening
+uv run python -m dex.console_live --replay benchmarks/listening
 ```
 
 ## Play a new set
@@ -30,14 +30,14 @@ uv run python scripts/fetch_records.py
 For a remote GPU with a verified host key and noninteractive SSH access, run this command locally. The remote environment script should activate the Isaac Python environment. Adjust the paths and use `--port-ssh` if needed.
 
 ```sh
-uv run python -m taku_live.console_live --vm my-gpu --astra \
-  --remote-root /workspace/taku-live --remote-env /workspace/taku-runtime/isaac-env.sh
+uv run python -m dex.console_live --vm my-gpu --astra \
+  --remote-root /workspace/dex --remote-env /workspace/dex-runtime/isaac-env.sh
 ```
 
-- For a local Isaac installation on Linux use `uv run python -m taku_live.console_live --isaac-python .venv-isaac/bin/python --astra`.
+- For a local Isaac installation on Linux use `uv run python -m dex.console_live --isaac-python .venv-isaac/bin/python --astra`.
 - The Python commands serve [port 8794](http://127.0.0.1:8794) by default. Use `--port 8795` to leave the replay monitor running.
-- To use the SSH passphrase helper on Linux or WSL with the default remote paths, run `TAKU_DECKS=2 bash scripts/dj.sh my-gpu 22` after fetching the tracks. Open [port 8795](http://127.0.0.1:8795).
-- For the predefined five gestures with the same live controller, omit `--astra` or set `TAKU_MANUAL=1` on the SSH helper. This uses GPU time only.
+- To use the SSH passphrase helper on Linux or WSL with the default remote paths, run `DEX_DECKS=2 bash scripts/dj.sh my-gpu 22` after fetching the tracks. Open [port 8795](http://127.0.0.1:8795).
+- For the predefined five gestures with the same live controller, omit `--astra` or set `DEX_MANUAL=1` on the SSH helper. This uses GPU time only.
 - In Astra mode, enter an API key at the hidden local terminal prompt or set `OPENAI_API_KEY` locally. Press **Start the set** to begin. Allow time for the simulator to start. **Stop** ends playback and stops scheduling new moves. A gesture or API request already in progress may finish. Ctrl+C shuts down the server.
 - A live set runs up to five minutes and 18 gestures. The default limit is ten paid request attempts per set, including at most one connection retry. Set `--limit` between 1 and 20. A small limit may end a performance early. Each attempt can include the prompt, recent mixed audio, camera images, meters and action history. Use music you have permission to process this way. The key, microphone and local filesystem are never inputs to the model. The SSH worker receives tempo estimates and gestures. The local client sends selected clips and images to OpenAI with `store=False`.
 - New sessions save the mixed WAV, camera stream, control inputs and decisions to `runs/radio/<session>`. The GPU saves poses and worker logs to `runs/radio/<job>`. Use `--replay runs/radio/<session>` locally to review a finished set. Local run directories are ignored by Git.
@@ -50,7 +50,7 @@ Try “Start B. Match it to A by ear. Blend to 60% B, scratch B once, then take 
 
 **The beat detector** receives separate, unblended cue audio from each record. It listens to five windows from the first minute, estimates tempo by consensus and selects a cue point. It then checks the audio behind each playhead about once per second. Eight bands of spectral onset features feed a trained temporal convolution network. A frequency search combines the predicted pulses with harmonic evidence, then refines the phase at recurring transients. This is a hybrid estimator. No filename, track BPM tag, reference tempo or supplied beat grid enters the detector.
 
-**The tempo controller** estimates a pitch setting from the acoustic tempo ratio. Taku physically moves the slider using wrist RGB, joint feedback and the learned grasp and slide skills. A small network then applies temporary electronic speed corrections up to ±6% four times per second. It observes rate and phase errors, updates against fresh sound and coasts through brief ambiguous sections. Playback never jumps to another beat during matching. The slider supplies the base speed. Fine adjustment runs in software. Only fixed-tempo music within roughly 84–164 BPM and the physical ±10% pitch range is supported. Tempo changes affect key. Musical phrase alignment, downbeat identification and harmonic track selection remain open.
+**The tempo controller** estimates a pitch setting from the acoustic tempo ratio. Dex physically moves the slider using wrist RGB, joint feedback and the learned grasp and slide skills. A small network then applies temporary electronic speed corrections up to ±6% four times per second. It observes rate and phase errors, updates against fresh sound and coasts through brief ambiguous sections. Playback never jumps to another beat during matching. The slider supplies the base speed. Fine adjustment runs in software. Only fixed-tempo music within roughly 84–164 BPM and the physical ±10% pitch range is supported. Tempo changes affect key. Musical phrase alignment, downbeat identification and harmonic track selection remain open.
 
 **The scratch actor** learns from whole-stroke rewards in a randomized wrist dynamics approximation. A cross-entropy search selects network parameters using bidirectional travel, direction order, a neutral finish and penalties for wasted motion. Inputs are measured yaw, velocity, cumulative travel, elapsed progress and gripper gap. The output controls signed wrist velocity. The runtime contains no alternating angle targets or scheduled reversal times. Duration is fixed at 32 control steps per stroke. Stroke count, reach and release phases, safety checks and slip return are still programmed. The learned motor head drives the arm. Measured platter displacement moves the audio cursor, including backward playback. The known panel addresses and bounded visual refinement from the [earlier controller](performance.md#what-is-learned) still apply.
 
@@ -66,7 +66,7 @@ Try “Start B. Match it to A by ear. Blend to 60% B, scratch B once, then take 
 | 23.15 s | Astra requested the midpoint. The physical fader reached 51.0% B. |
 | 28.15 and 35.90 s | Astra requested two scratches, then a full transition. Motion ran sequentially. |
 | 47.80 and 50.05 s | A connection failed. The local audio and arm kept going. A fresh request returned the end signal. |
-| 58.95 s | Taku finished the fifth move at 100% B. Four seconds of music followed. |
+| 58.95 s | Dex finished the fifth move at 100% B. Four seconds of music followed. |
 
 The two [Kevin MacLeod recordings](#music) were held out of training, then used for development and evaluation. The listener estimated 120.00 and 127.99 BPM. The reference test integrates the logged pitch and bend against the artist's published 120 and 128 BPM, assuming equal 36-second source cues and a common beat origin. During 25.25 seconds with the fader between 5% and 95%, the reconstructed running clocks differed by 1.24 ms at the median and 3.36 ms at maximum. The measurement covers transport phase. Individual drums and temporarily reversed samples can sound farther apart.
 
@@ -76,7 +76,7 @@ The archive includes all sensor inputs, views, the exact WAV, poses, measured re
 
 ### A second pair exposed an offbeat
 
-After the first release, we ran the five gestures with seed 402 using [“Realizer”](https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1900024) and [“Your Call”](https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1500010) by Kevin MacLeod (incompetech.com), both [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). These tests used a manual sequence. The detector estimated 125.01 and 120.01 BPM, so this time Taku had to speed up B. During a weak passage in A, three overlapping audio windows favored an offbeat. Accepting the apparent jump moved the reference clocks 76.05 ms apart. Large jumps now require three consecutive consistent estimates with sufficient pulse strength. Weak beats during a breakdown no longer count toward that threshold.
+After the first release, we ran the five gestures with seed 402 using [“Realizer”](https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1900024) and [“Your Call”](https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1500010) by Kevin MacLeod (incompetech.com), both [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). These tests used a manual sequence. The detector estimated 125.01 and 120.01 BPM, so this time Dex had to speed up B. During a weak passage in A, three overlapping audio windows favored an offbeat. Accepting the apparent jump moved the reference clocks 76.05 ms apart. Large jumps now require three consecutive consistent estimates with sufficient pulse strength. Weak beats during a breakdown no longer count toward that threshold.
 
 In a new live run with the same reset and songs, the maximum offset was 4.58 ms and the median was 1.08 ms during 25.3 seconds of overlap. These are individual runs and their contact times differ. Compare the [first trace](../benchmarks/listening/disco/before) with the [retest](../benchmarks/listening/disco/after). To regrade either meter trace, call `reference(path, tempos=(125,120), cues=(36,24))` in [listening_benchmark.py](../experiments/isaac/listening_benchmark.py). The original Astra recording predates this change. No additional model calls were used for this test.
 
@@ -95,7 +95,7 @@ export PYTHONPATH="$PWD/src"
 python experiments/isaac/train_listening.py --out runs/listen/weights
 ```
 
-The [three released NumPy checkpoints](../src/taku_live/checkpoints/performance) load on CPU. Use an experimental checkout to try replacements. To reconstruct the film in the GPU environment, render the archived poses and join the recorded audio. The edit uses the recorded arrival time of each control frame.
+The [three released NumPy checkpoints](../src/dex/checkpoints/performance) load on CPU. Use an experimental checkout to try replacements. To reconstruct the film in the GPU environment, render the archived poses and join the recorded audio. The edit uses the recorded arrival time of each control frame.
 
 ```sh
 take=benchmarks/listening

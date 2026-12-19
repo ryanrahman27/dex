@@ -8,10 +8,10 @@ import numpy as np
 from film import shot
 from run import launch
 
-from taku_live.console_mix import assess
-from taku_live.console_performance import kind
-from taku_live.console_score import load_take
-from taku_live.joint_vision import Lens
+from dex.console_mix import assess
+from dex.console_performance import kind
+from dex.console_score import load_take
+from dex.joint_vision import Lens
 
 INTRO = 90
 OUTRO = 180
@@ -105,7 +105,7 @@ def render(app, args):
     from stage import Stage, quat
     from taku import Taku
 
-    from taku_live.console_scene import Layout
+    from dex.console_scene import Layout
 
     ep = load_take(args.input)
     if not assess(ep)["passed"]:

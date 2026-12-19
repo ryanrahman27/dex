@@ -7,13 +7,13 @@ import threading
 import wave
 from pathlib import Path
 
+from dex.console_booth import ROOT, arguments, command
+from dex.console_live import WORKER
+from dex.console_radio import RATE
+from dex.console_score import load_take
 from experiments.isaac.duet_audio import CUE_B, practice_pair, reference_pair
 from experiments.isaac.duet_benchmark import measure, reproduce
 from experiments.isaac.film_motion import read_rows
-from taku_live.console_booth import ROOT, arguments, command
-from taku_live.console_live import WORKER
-from taku_live.console_radio import RATE
-from taku_live.console_score import load_take
 
 TAKE = ROOT / "benchmarks" / "bass-swap"
 MOVIE = ROOT / "docs" / "media" / "bass-swap.mp4"
@@ -77,7 +77,7 @@ def rebuild(out, sources, movie=True):
 
 def rehearse(cmd, out, sources):
     """Replay the *requests* on a fresh scene. Motion and timing must be generated again."""
-    from taku_live.console_session import perform
+    from dex.console_session import perform
 
     log = json.loads((TAKE / "report.json").read_text())
     moves = [row["move"] for row in log["completed"]]

@@ -12,9 +12,9 @@ from uuid import uuid4
 
 from performance import execute, launch, settings
 
-from taku_live.console_mix import assess
-from taku_live.console_performance import local, validate
-from taku_live.console_revisions import ADJUSTABLE, LiveInput
+from dex.console_mix import assess
+from dex.console_performance import local, validate
+from dex.console_revisions import ADJUSTABLE, LiveInput
 
 
 def image(rgb):
@@ -73,7 +73,7 @@ class Stream:
             ):
                 raise ValueError("Bad physical gesture")
             if item["control"] == "bassSwap":
-                from taku_live.console_conductor import valid
+                from dex.console_conductor import valid
 
                 if not self.bass_swap or self.mode != "solo" or self.follower != "B":
                     raise ValueError("Paired filters unavailable")
@@ -110,7 +110,7 @@ class Stream:
         self.send(adjust=control)
         delta = self.inputs.commands.get()
         if self.phrase_aware and control == "verify" and isinstance(delta, dict):
-            from taku_live.console_phrase import BlendPace
+            from dex.console_phrase import BlendPace
 
             if delta.get("verified") is not True or self.mode != "ride":
                 raise ValueError("Unexpected fade verification")

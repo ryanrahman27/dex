@@ -2,7 +2,7 @@
 
 import json
 
-from taku_live.console_mix import assess, measures, transport
+from dex.console_mix import assess, measures, transport
 
 
 def evaluate(episode, out, tracks=None):

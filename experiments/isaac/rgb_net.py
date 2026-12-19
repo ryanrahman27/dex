@@ -6,7 +6,7 @@ import numpy as np
 import torch
 from torch import nn
 
-ROOT = Path(__file__).resolve().parents[2] / "src/taku_live/checkpoints/rgb"
+ROOT = Path(__file__).resolve().parents[2] / "src/dex/checkpoints/rgb"
 NAMES = ("patch", "level", "dial", "key")
 
 

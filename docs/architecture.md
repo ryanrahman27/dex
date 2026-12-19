@@ -37,7 +37,7 @@ flowchart LR
 
 ## Physical model
 
-The [scene builder](../src/taku_live/scene.py) parses the verified upstream MJCF and applies documented changes in memory. It keeps the right arm's seven joints and two finger slides. The rear finger actuator drives the front finger through the upstream coupling. All other joints are fixed for the tabletop experiment. The dynamic arm has gravity compensation, proportional gains of 650 on the proximal four joints and 220 on the wrist, with upstream force limits. See [model provenance](../THIRD_PARTY_NOTICES.md).
+The [scene builder](../src/dex/scene.py) parses the verified upstream MJCF and applies documented changes in memory. It keeps the right arm's seven joints and two finger slides. The rear finger actuator drives the front finger through the upstream coupling. All other joints are fixed for the tabletop experiment. The dynamic arm has gravity compensation, proportional gains of 650 on the proximal four joints and 220 on the wrist, with upstream force limits. See [model provenance](../THIRD_PARTY_NOTICES.md).
 
 World coordinates use meters, +X forward from the base, +Y toward the robot's left and +Z up. Blue, green and red are 42 mm cubes with mass 45 g. A seed permutes the three initial rows and jitters both horizontal coordinates by up to 6 mm. The worktop is at 650 mm. Each tray has a floor 4 mm above the worktop and raised walls. The two slots are 56 mm apart. The tray on the robot's left is teal.
 
@@ -71,7 +71,7 @@ The held indicator means both fingers currently contact a block. It can change d
 
 ## Local API
 
-Run `uv run taku serve`. The server binds to 127.0.0.1 and checks the Host header, browser origin and a custom header on writes. These are local browser protections. Any local process can send requests. Do not make this a public service.
+Run `uv run dex serve`. The server binds to 127.0.0.1 and checks the Host header, browser origin and a custom header on writes. These are local browser protections. Any local process can send requests. Do not make this a public service.
 
 | Method | Path | Returns |
 | --- | --- | --- |
@@ -85,7 +85,7 @@ Run `uv run taku serve`. The server binds to 127.0.0.1 and checks the Host heade
 | POST | `/cancel/{execution_id}` | Canceled event after switching to hold |
 | POST | `/perturb/{object}` | External disturbance, available only with `--developer` |
 
-Write requests require the `X-Taku: dashboard` header. See [mission ownership and request examples](openai.md#local-mission-api). Direct skill dispatch is available in manual and desktop modes. Read the revision immediately before issuing a command. For instance, on a new manual server the first request can use this JSON body.
+Write requests require the `X-Dex: dashboard` header. See [mission ownership and request examples](openai.md#local-mission-api). Direct skill dispatch is available in manual and desktop modes. Read the revision immediately before issuing a command. For instance, on a new manual server the first request can use this JSON body.
 
 ```json
 {
@@ -106,4 +106,4 @@ A dashboard or demo run creates a new directory. Keep the three source files tog
 - `events.jsonl` contains admission and terminal events with simulation time and monotonic nanoseconds. Cancellation includes the request timestamp.
 - `frames.jsonl` samples measured positions, velocities, estimated tip center, grip state, active phase, Cartesian command, desired joints, bounded references and applied controls. Samples are at 25 Hz and omit intervening 100 Hz control updates.
 
-Use `uv run taku replay runs/first --camera table`. Replay renders sampled state at simulation speed, including decisions made while stationary. It does not rerun the policy or capture the user's screen. Reproduce dynamics separately with a seeded demo and the same package versions. Stop long sessions when idle to avoid an ever-growing local trace.
+Use `uv run dex replay runs/first --camera table`. Replay renders sampled state at simulation speed, including decisions made while stationary. It does not rerun the policy or capture the user's screen. Reproduce dynamics separately with a seeded demo and the same package versions. Stop long sessions when idle to avoid an ever-growing local trace.

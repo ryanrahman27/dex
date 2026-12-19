@@ -8,9 +8,9 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
-from taku_live.rotary import WEIGHTS, Rotary
-from taku_live.rotary_app import Request, app_for
-from taku_live.rotary_scene import model, rollout
+from dex.rotary import WEIGHTS, Rotary
+from dex.rotary_app import Request, app_for
+from dex.rotary_scene import model, rollout
 
 
 def test_frozen_parameters_and_actions():

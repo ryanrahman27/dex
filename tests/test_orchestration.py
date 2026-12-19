@@ -9,10 +9,10 @@ import openai
 import pytest
 from fastapi.testclient import TestClient
 
-from taku_live.orchestration import Command, Goal, Orchestrator, Switch
-from taku_live.planner import Decision, OpenAIPlanner, PlanningError, parse_call, tools_for
-from taku_live.runtime import Rejected, Request
-from taku_live.server import Frames, app_for
+from dex.orchestration import Command, Goal, Orchestrator, Switch
+from dex.planner import Decision, OpenAIPlanner, PlanningError, parse_call, tools_for
+from dex.runtime import Rejected, Request
+from dex.server import Frames, app_for
 
 BLUE = {"blue": "left", "red": "skip", "green": "skip"}
 
@@ -256,7 +256,7 @@ def test_handoff_api_and_stale_clients(rt):
     with TestClient(
         app_for(rt, Frames(), control=agent),
         base_url="http://127.0.0.1:8000",
-        headers={"X-Taku": "dashboard"},
+        headers={"X-Dex": "dashboard"},
     ) as client:
         command = {"goal": "Move blue to teal", "generation": 0}
         assert client.post("/mission", json=command).status_code == 202
@@ -301,10 +301,10 @@ def test_offline_modes_never_enable_api(rt):
 
 
 def test_visual_sdk_static_tools_and_no_state_disclosure(model, tmp_path):
-    from taku_live.evaluation import grade_claims
-    from taku_live.recording import Recorder
-    from taku_live.runtime import Runtime
-    from taku_live.sim import World
+    from dex.evaluation import grade_claims
+    from dex.recording import Recorder
+    from dex.runtime import Runtime
+    from dex.sim import World
 
     folder = tmp_path / "mission"
     recorder = Recorder(folder)

@@ -6,11 +6,11 @@ from pathlib import Path
 
 from evaluate import forbidden
 
-from taku_live.arm_kinematics import VerticalArm
-from taku_live.arm_media import Film
-from taku_live.joint_dial import JointTrial
-from taku_live.joint_policy import DIRECT, Actor
-from taku_live.joint_scene import Station
+from dex.arm_kinematics import VerticalArm
+from dex.arm_media import Film
+from dex.joint_dial import JointTrial
+from dex.joint_policy import DIRECT, Actor
+from dex.joint_scene import Station
 
 
 def render(args):
@@ -34,5 +34,5 @@ def render(args):
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--weights", type=Path, default=DIRECT)
-    p.add_argument("--out", type=Path, default=Path("runs/joint/taku-joint.mp4"))
+    p.add_argument("--out", type=Path, default=Path("runs/joint/dex-joint.mp4"))
     render(p.parse_args())

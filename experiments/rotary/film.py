@@ -31,7 +31,7 @@ def panel(shot, eye, t, poses, result, clip):
     def text(x, y, label, size=16, color=PALE, mono=False):
         pen.text((x, y), label, fill=color, font=typeface(size, mono), anchor="lt")
 
-    text(688, 36, "TAKU    /    CONTACT LAB", 15, MINT, True)
+    text(688, 36, "DEX    /    CONTACT LAB", 15, MINT, True)
     text(1048, 36, f"0{clip} / 02", 14, MUTE, True)
     text(685, 73, "Dial control", 42)
     text(688, 156, "TARGET", 15, MUTE, True)

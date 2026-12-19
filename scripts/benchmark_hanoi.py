@@ -11,9 +11,9 @@ from time import perf_counter
 import mujoco as mj
 import numpy as np
 
-from taku_live.hanoi import WEIGHTS, HanoiNet, plan
-from taku_live.hanoi_scene import PROFILES, TEST
-from taku_live.hanoi_trials import laboratory, mission
+from dex.hanoi import WEIGHTS, HanoiNet, plan
+from dex.hanoi_scene import PROFILES, TEST
+from dex.hanoi_trials import laboratory, mission
 
 CASES = ("transfer", "roundtrip", "tour", "scramble", "reorder")
 

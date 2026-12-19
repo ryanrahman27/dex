@@ -10,9 +10,9 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from taku_live.console_plan import generate, validate_receipt
-from taku_live.console_scene import Layout, domain
-from taku_live.console_score import grade, load_take
+from dex.console_plan import generate, validate_receipt
+from dex.console_scene import Layout, domain
+from dex.console_score import grade, load_take
 
 
 @pytest.fixture(autouse=True)

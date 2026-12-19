@@ -1,10 +1,10 @@
-# Taku Live
+# Dex
 
-**Two robot arms mix two records in Isaac Sim 6.** Astra 6.3 listens to the mix and calls one gesture at a time. Taku finds the controls in RGB, checks the beat in its headphones and moves the actual simulated knobs, buttons, wheel and fader. Their measured travel drives the audio.
+**Dex is a two-armed robot DJ in Isaac Sim 6.** The name sounds like “decks” and comes from dexterity. Astra 6.3 listens to the mix and calls one gesture at a time. Dex finds the controls in RGB, checks the beat in its headphones and moves the simulated knobs, buttons, wheel and fader. Their measured travel drives the audio.
 
-[![Two Taku arms at a two-deck controller. Click to play the full set.](docs/media/bass-swap.jpg)](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/bass-swap.mp4)
+[![Dex at a two-deck controller. Click to play the full set.](docs/media/bass-swap.jpg)](https://github.com/ryanrahman27/dex/raw/refs/heads/main/docs/media/bass-swap.mp4)
 
-[Watch the full set with sound · 1:41 · 33 MiB](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/bass-swap.mp4) · [Run it](#run-it) · [Architecture](#architecture) · [Learned vs programmed](#what-is-learned) · [Reproduce in Isaac](#run-a-new-set-in-isaac) · [Inspect the data](benchmarks/bass-swap/)
+[Watch the full set with sound · 1:41 · 33 MiB](https://github.com/ryanrahman27/dex/raw/refs/heads/main/docs/media/bass-swap.mp4) · [Run it](#run-it) · [Architecture](#architecture) · [Learned vs programmed](#what-is-learned) · [Reproduce in Isaac](#run-a-new-set-in-isaac) · [Inspect the data](benchmarks/bass-swap/)
 
 **Watch the hands at 0:41.** With both records playing and the crossfader near the middle, one hand removes the bass from A while the other brings it back on B. The two filters move together for 12 control steps. Listen for the low end changing sides while the rest of the mix stays up.
 
@@ -22,13 +22,30 @@ Choose how much of the experiment to repeat.
 | [Let Astra direct a new set](#let-astra-direct-a-new-set) | All of the above plus new musical decisions | Same GPU setup and paid model access |
 | [Render or audit the motion](#verify-and-render) | Full arm clearance checks on CPU, optional new camera render on GPU | Robot meshes, Isaac only for rendering |
 
+<details>
+<summary>Updating an existing checkout to Dex</summary>
+
+Run these commands from the existing project root. You can keep the current directory name.
+
+```sh
+git remote set-url origin https://github.com/ryanrahman27/dex.git
+git pull --ff-only
+uv sync --locked
+```
+
+The Python package and CLI are both `dex`. Use `uv run --locked python -m dex.console_live` for the listening room and `uv run --locked dex --help` for the desktop tools. The dashboard header is now `X-Dex`. The SSH helper uses `DEX_DECKS` and `DEX_MANUAL`.
+
+Update the GPU checkout to the same commit. The default worker paths are `/workspace/dex` and `/workspace/dex-runtime/isaac-env.sh`. If your existing worker lives elsewhere, pass `--remote-root` and `--remote-env` explicitly to the Python launcher. The underlying Dyna Taku meshes, checkpoint formats and saved motion traces are unchanged.
+
+</details>
+
 ### Rebuild the mix on CPU
 
 Install [Git](https://git-scm.com/downloads) and [uv](https://docs.astral.sh/uv/getting-started/installation/). Run from a terminal. The project pins Python 3.12 and locks the client dependencies. No API key, song downloads, robot assets or Isaac installation are needed for this step.
 
 ```sh
-git clone --depth 1 https://github.com/ryanrahman27/taku-live.git
-cd taku-live
+git clone --depth 1 https://github.com/ryanrahman27/dex.git
+cd dex
 uv sync --locked
 uv run --locked python -m experiments.isaac.duet_demo --out runs/practice
 ```
@@ -71,8 +88,8 @@ flowchart TD
 
 | Clock | Work done | Source |
 | --- | --- | --- |
-| Musical decisions | In reactive mode the session can start a new request about every 1.5 s, with one request in flight. Latency and available actions affect the interval. | [Session](src/taku_live/console_session.py) · [model contract](src/taku_live/console_conductor.py) |
-| Audio | Every 50 ms the local mixer renders 2,400 stereo samples at 48 kHz, consuming any new instrument measurements. Music keeps playing between worker packets. | [Radio](src/taku_live/console_radio.py) · [headphones](src/taku_live/console_headphones.py) |
+| Musical decisions | In reactive mode the session can start a new request about every 1.5 s, with one request in flight. Latency and available actions affect the interval. | [Session](src/dex/console_session.py) · [model contract](src/dex/console_conductor.py) |
+| Audio | Every 50 ms the local mixer renders 2,400 stereo samples at 48 kHz, consuming any new instrument measurements. Music keeps playing between worker packets. | [Radio](src/dex/console_radio.py) · [headphones](src/dex/console_headphones.py) |
 | Motion | Each arm receives one incremental target for seven joints and two jaws at 30 Hz of simulation time. Six physics substeps per target give 180 Hz. | [Worker](experiments/isaac/listening_worker.py) · [two-arm controller](experiments/isaac/duet.py) |
 | Film | Offline interpolation and camera cuts on the recorded audio timeline produce 60 frames per second. | [Pose clock](experiments/isaac/film_motion.py) · [RTX renderer](experiments/isaac/performance_film.py) |
 
@@ -84,12 +101,12 @@ The physics clock can run slower than wall time. The film uses the arrival times
 
 1. **Listen.** In the featured `--sensory --by-ear` mode Astra gets overlapping master audio, normally the last four seconds, plus a short B cue at the start. Its context includes estimated playback, previous requests, the active and proposed gesture, remaining calls and an estimated intro countdown when available. The robot uses cameras locally. This take sent **zero images** to Astra.
 2. **Choose.** The only model tool is `gesture`. At the midpoint it returned `{"control":"bassSwap","value":26}`. This mode explicitly asks for a smooth A-to-B transition, separated leads and a two-handed bass exchange. The instructions recommend preparing B, matching and pausing near halfway. The model chooses when to act and the individual targets within that brief.
-3. **Validate.** The [validator](src/taku_live/console_conductor.py) accepts one typed action per response. A paired cut must be 21–29°. The [scheduler](src/taku_live/console_session.py) checks that B is the matched follower, prior requests put the fader near center and cut B, and the exchange has not already happened. These checks use the request history and the listener’s estimate. A released request can still miss its physical target.
+3. **Validate.** The [validator](src/dex/console_conductor.py) accepts one typed action per response. A paired cut must be 21–29°. The [scheduler](src/dex/console_session.py) checks that B is the matched follower, prior requests put the fader near center and cut B, and the exchange has not already happened. These checks use the request history and the listener’s estimate. A released request can still miss its physical target.
 4. **Acquire.** Each hand approaches its own estimated knob location, observes the wrist view, closes and checks its grip. The pair waits for a beat check. A low-confidence survey or insufficient estimated separation can stop the operation.
 5. **Turn.** Both arms use the shared dial reader and feedback controller. A aims for +26° and B aims for center. The crossfader stays where the previous gesture left it. The measured results were **+24.73°, −0.89° and 49.22% B**.
-6. **Hear and score.** Measured dial motion updates the filters. The next master clip contains the result. After release, an independent [scorer](src/taku_live/console_mix.py) checks whether the mechanisms actually moved together, settled near target and were released.
+6. **Hear and score.** Measured dial motion updates the filters. The next master clip contains the result. After release, an independent [scorer](src/dex/console_mix.py) checks whether the mechanisms actually moved together, settled near target and were released.
 
-The [gesture vocabulary](src/taku_live/console_conductor.py) also includes play, cue, loop, echo, individual filters, pitch, jog, match, cross, listen and end. A pending gesture can be replaced. Selected active gestures accept [bounded revisions](src/taku_live/console_revisions.py) during execution. The recorded take used no in-flight revisions or scratches.
+The [gesture vocabulary](src/dex/console_conductor.py) also includes play, cue, loop, echo, individual filters, pitch, jog, match, cross, listen and end. A pending gesture can be replaced. Selected active gestures accept [bounded revisions](src/dex/console_revisions.py) during execution. The recorded take used no in-flight revisions or scratches.
 
 ## What is learned
 
@@ -100,9 +117,9 @@ This is a **hybrid control system**. Learned models solve perception and local m
 | Musical direction | Hosted Astra 6.3 infers the next gesture from audio and context. No local fine-tuning. | The brief, tool schema, legal ranges, call budget, availability checks and dispatch rules are supplied. |
 | Board survey | A [CNN](experiments/isaac/deck_net.py) predicts 15 control heatmaps and yaw from one 576 × 384 RGB frame. Two regressions fit pixel coordinates to workspace positions using rendered labels. A [crop network](experiments/isaac/deck_slider.py) reads slider positions. | Known board family, symbols, height classes, rail directions and limits. The pose estimate is cached. Confidence below 0.65 on a required detection can stop a run. |
 | Close manipulation | [Wrist networks](experiments/isaac/rgb_control.py) read the local hand-to-control offset and dial orientation from 160 × 160 RGB crops. They train on simulated examples with labels. | Code schedules new views near descent and during turns, sets approach heights and decides when to grip, recover, release and retract. |
-| Reach and joint motion | The [reach policy and motor map](src/taku_live/joint_policy.py) learn incremental reach commands, readiness and a local map from six motion components to seven joint increments. Training uses imitation and forward-kinematic error. | Known robot geometry, encoder feedback, mirrored left-arm coordinates, integration, bounds and joint drives. No open-loop action chunk is played during a live reach. |
+| Reach and joint motion | The [reach policy and motor map](src/dex/joint_policy.py) learn incremental reach commands, readiness and a local map from six motion components to seven joint increments. Training uses imitation and forward-kinematic error. | Known robot geometry, encoder feedback, mirrored left-arm coordinates, integration, bounds and joint drives. No open-loop action chunk is played during a live reach. |
 | Contact | A small policy trained through [differentiable rollouts](experiments/console/train.py) shapes motion from residual error and jaw feedback. | The skill selects the axis, goal, speed limits, grip checks and retries. Press, slide, turn, hold and withdraw are explicitly sequenced. |
-| Listening | A [pulse detector](src/taku_live/console_listen.py) trained on synthetic audio and a learned tempo adjustment model help estimate and correct beat mismatch. | Spectral analysis, phase tracking, confidence tests, preview registration, wheel commands and confirmation criteria are programmed. |
+| Listening | A [pulse detector](src/dex/console_listen.py) trained on synthetic audio and a learned tempo adjustment model help estimate and correct beat mismatch. | Spectral analysis, phase tracking, confidence tests, preview registration, wheel commands and confirmation criteria are programmed. |
 | Scratch | A separately trained scratch policy is available in the [listening experiment](docs/listening.md). | Gesture selection, timing limits and the simulated platter response are explicit. This film provides no scratch evaluation. |
 | Sound, collisions and film | No learned model is required to rebuild the recorded master or verify the poses. | Contact simulation, player transport, filters, looping, mixing, clearance bounds, camera choreography and video encoding are implemented in code. |
 
@@ -115,13 +132,13 @@ This is a **hybrid control system**. Learned models solve perception and local m
 
 ### How beatmatching and phrasing work
 
-The [headphone controller](src/taku_live/console_headphones.py) listens over a rolling window of roughly seven seconds. It estimates tempo and phase, then asks the robot to move the pitch fader if needed and nudge the wheel. It waits for fresh audio to check the result. Hardware Sync is disabled. The pitch range is ±10%. Physical corrections can be slow.
+The [headphone controller](src/dex/console_headphones.py) listens over a rolling window of roughly seven seconds. It estimates tempo and phase, then asks the robot to move the pitch fader if needed and nudge the wheel. It waits for fresh audio to check the result. Hardware Sync is disabled. The pitch range is ±10%. Physical corrections can be slow.
 
-With `--phrase-aware`, the [intro estimator](src/taku_live/console_phrase.py) auditions up to 48 seconds of B locally before play. It compares short tempo measurements and repeated musical textures. During the set it correlates recent headphone audio with the preview, including a possible repeat of the opening bar. With a confident registration and a tempo gap of at most 0.10 BPM it can skip the pitch fader and go straight to the wheel. That happened in this take. A three-second match on two near-120 BPM tracks says little about a large tempo change.
+With `--phrase-aware`, the [intro estimator](src/dex/console_phrase.py) auditions up to 48 seconds of B locally before play. It compares short tempo measurements and repeated musical textures. During the set it correlates recent headphone audio with the preview, including a possible repeat of the opening bar. With a confident registration and a tempo gap of at most 0.10 BPM it can skip the pitch fader and go straight to the wheel. That happened in this take. A three-second match on two near-120 BPM tracks says little about a large tempo change.
 
 The controller budgets up to six bars for a full fade, capped at 14 seconds, reserving 4.5 seconds before a predicted arrangement change when possible. It can shorten the fade if the estimate arrives late. **The estimate detects a texture change.** It can mistake a new instrument for a vocal or miss a repeating voice. The prepared intro, cue selection and requested musical goal all helped separate these vocals.
 
-The [mixer](src/taku_live/console_radio.py) uses equal-power crossfading. Positive filter turns high-pass the signal, negative turns low-pass it and a ±3° detent leaves it flat. In paired mode both decks use overlapping 100 ms windows with 50 ms hops and equal delay. The unfiltered headphone feeds remain available throughout.
+The [mixer](src/dex/console_radio.py) uses equal-power crossfading. Positive filter turns high-pass the signal, negative turns low-pass it and a ±3° detent leaves it flat. In paired mode both decks use overlapping 100 ms windows with 50 ms hops and equal delay. The unfiltered headphone feeds remain available throughout.
 
 ## What happened in the featured take
 
@@ -149,7 +166,7 @@ The updated controller completed six fixed manipulations on 36/36 fresh simulate
 
 ## Run a new set in Isaac
 
-The regular `.venv` runs the client, audio and tests. A **separate Python environment** runs Isaac and the vision networks. Keep both checkouts at the same commit when using two machines. The model weights are already in [checkpoints](src/taku_live/checkpoints/).
+The regular `.venv` runs the client, audio and tests. A **separate Python environment** runs Isaac and the vision networks. Keep both checkouts at the same commit when using two machines. The model weights are already in [checkpoints](src/dex/checkpoints/).
 
 ### Prepare the GPU host
 
@@ -171,15 +188,15 @@ If the last check fails, verify the GPU driver, Vulkan and the CUDA-enabled PyTo
 <details>
 <summary>Using a remote GPU from Linux, macOS or WSL</summary>
 
-Clone the same revision on the GPU host. The default remote checkout is `/workspace/taku-live`. Create `/workspace/taku-runtime/isaac-env.sh` on that host with the following contents, adjusting the path if necessary. The file is sourced before starting the worker. Keep its standard output empty so it cannot interfere with the worker protocol.
+Clone the same revision on the GPU host. The default remote checkout is `/workspace/dex`. Create `/workspace/dex-runtime/isaac-env.sh` on that host with the following contents, adjusting the path if necessary. The file is sourced before starting the worker. Keep its standard output empty so it cannot interfere with the worker protocol.
 
 ```sh
-. /workspace/taku-live/.venv-isaac/bin/activate
+. /workspace/dex/.venv-isaac/bin/activate
 export OPENBLAS_NUM_THREADS=1
 export OMP_NUM_THREADS=2
 ```
 
-Use an SSH alias with a verified host key and noninteractive key access. Test `ssh -o BatchMode=yes -o StrictHostKeyChecking=yes my-gpu true` on the client. The [launcher](src/taku_live/console_booth.py) also supports `--remote-root`, `--remote-env` and `--port-ssh`. Remote paths must be absolute with no spaces. Replace `--isaac-python .venv-isaac/bin/python` with `--vm my-gpu` in the following commands. There is no need to expose the dashboard port on the GPU host.
+Use an SSH alias with a verified host key and noninteractive key access. Test `ssh -o BatchMode=yes -o StrictHostKeyChecking=yes my-gpu true` on the client. The [launcher](src/dex/console_booth.py) also supports `--remote-root`, `--remote-env` and `--port-ssh`. Remote paths must be absolute with no spaces. Replace `--isaac-python .venv-isaac/bin/python` with `--vm my-gpu` in the following commands. There is no need to expose the dashboard port on the GPU host.
 
 </details>
 
@@ -202,7 +219,7 @@ Only the eight high-level requests and seed 226 come from the reference. The han
 This step requires an account with access to `gpt-6.3-astra`. It can make **up to 64 paid requests per started set**, including failed attempts. OpenAI receives audio excerpts, the initial cue and interaction state. Use only material you may send. Skip this step if you only want the local reproduction.
 
 ```sh
-uv run --locked python -m taku_live.console_live --isaac-python .venv-isaac/bin/python --sensory --phrase-aware --bass-swap --astra --by-ear --reactive --practice-pair --seed 226 --limit 64
+uv run --locked python -m dex.console_live --isaac-python .venv-isaac/bin/python --sensory --phrase-aware --bass-swap --astra --by-ear --reactive --practice-pair --seed 226 --limit 64
 ```
 
 1. Enter the key in the **masked terminal prompt**. If `OPENAI_API_KEY` is already set the client uses that instead. The launcher strips `OPENAI_*` variables from the worker environment.
@@ -222,7 +239,7 @@ For example, after the remote rehearsal run the following on the client in Bash.
 uv run --locked python scripts/fetch_assets.py
 JOB=$(uv run --locked python -c 'import json; print(json.load(open("runs/rehearsal/report.json"))["job"])')
 for file in episode.json arm-transforms.npy score.json; do
-  scp "my-gpu:/workspace/taku-live/runs/radio/$JOB/$file" runs/rehearsal/
+  scp "my-gpu:/workspace/dex/runs/radio/$JOB/$file" runs/rehearsal/
 done
 uv run --locked python -m experiments.isaac.duet_benchmark runs/rehearsal
 uv run --locked python -m experiments.isaac.arm_clearance runs/rehearsal

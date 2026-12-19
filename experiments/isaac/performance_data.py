@@ -8,10 +8,10 @@ from performance_board import build, position
 from rgb_domain import TASKS, mount, vary
 from run import launch
 
-from taku_live.console_performance import KNOBS, PANEL, PARTS, SLIDERS, kind
-from taku_live.console_scene import Layout
-from taku_live.joint_policy import Actor, rz
-from taku_live.joint_vision import Lens, frame
+from dex.console_performance import KNOBS, PANEL, PARTS, SLIDERS, kind
+from dex.console_scene import Layout
+from dex.joint_policy import Actor, rz
+from dex.joint_vision import Lens, frame
 
 
 def capture(app, args):

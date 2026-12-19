@@ -10,7 +10,7 @@ const examples = {
   Strip:"Remove every module and store all three in the drawer. Leave the panel empty and the drawer closed."
 };
 async function request(url, body) {
-  const result = await fetch(url, body ? {method:"POST", headers:{"Content-Type":"application/json","X-Taku":"dashboard"},body:JSON.stringify(body)} : {});
+  const result = await fetch(url, body ? {method:"POST", headers:{"Content-Type":"application/json","X-Dex":"dashboard"},body:JSON.stringify(body)} : {});
   const data = await result.json();
   if (!result.ok) throw new Error(typeof data.detail==="string" ? data.detail : "Check the work order and seed.");
   return data;

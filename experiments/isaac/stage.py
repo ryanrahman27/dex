@@ -6,7 +6,7 @@ from pxr import Gf, PhysxSchema, Sdf, UsdGeom, UsdLux, UsdShade, Vt
 from pxr import UsdPhysics as P
 from taku import OPEN, TIP, obj, vec
 
-from taku_live.joint_vision import unit
+from dex.joint_vision import unit
 
 # Albedo swatches are sRGB, converted to linear for UsdPreviewSurface.
 COLORS = {

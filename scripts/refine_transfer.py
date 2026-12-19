@@ -8,10 +8,10 @@ from time import perf_counter
 
 import numpy as np
 
-from taku_live.adaptive import AdaptiveNet
-from taku_live.transfer import SCHEMA, TransferNet
-from taku_live.transfer_trials import laboratory, trial
-from taku_live.workcells import TRAIN
+from dex.adaptive import AdaptiveNet
+from dex.transfer import SCHEMA, TransferNet
+from dex.transfer_trials import laboratory, trial
+from dex.workcells import TRAIN
 
 
 def perturb(net, vector):

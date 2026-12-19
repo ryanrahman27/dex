@@ -97,8 +97,8 @@ def app_for(cmd=None, client=None, pair=None):
     token = secrets.token_hex(24)
     protect_session(app, token)
     videos = {
-        "set": ROOT / "docs/media/taku-decks.mp4",
-        "trial": ROOT / "docs/media/taku-compare.mp4",
+        "set": ROOT / "docs/media/dex-decks.mp4",
+        "trial": ROOT / "docs/media/dex-compare.mp4",
     }
     recordings = {}
     songs = list(pair) if pair else [None, None]

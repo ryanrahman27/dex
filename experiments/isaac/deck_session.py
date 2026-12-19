@@ -3,11 +3,11 @@
 import threading
 from pathlib import Path
 
+from dex.console_booth import arguments, command
+from dex.console_live import RECORDS, WORKER
+from dex.console_performance import step
+from dex.console_session import perform
 from experiments.isaac.performance_sound import decode
-from taku_live.console_booth import arguments, command
-from taku_live.console_live import RECORDS, WORKER
-from taku_live.console_performance import step
-from taku_live.console_session import perform
 
 
 def main():

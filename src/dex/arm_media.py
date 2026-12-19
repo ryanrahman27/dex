@@ -119,7 +119,7 @@ class Film:
                 def text(x, y, value, size=20, color=cream, anchor="lm"):
                     pen.text((x, y), value, font=font(size), fill=color, anchor=anchor)
 
-                text(40, 45, "TAKU    /    ARM LAB", 27, mint)
+                text(40, 45, "DEX    /    ARM LAB", 27, mint)
                 text(
                     454,
                     45,

@@ -128,7 +128,7 @@ def load_trace(path):
 
 
 def audit(directory, film=None, *, triangles=False):
-    from taku_live.console_score import load_take
+    from dex.console_score import load_take
 
     ep = load_take(directory)
     frames = ep["frames"]

@@ -7,10 +7,10 @@ from urllib.request import urlopen
 
 from playwright.sync_api import expect, sync_playwright
 
-from taku_live.orchestration import Orchestrator
-from taku_live.planner import Decision
-from taku_live.runtime import Runtime
-from taku_live.server import serve
+from dex.orchestration import Orchestrator
+from dex.planner import Decision
+from dex.runtime import Runtime
+from dex.server import serve
 
 
 class TestPlanner:
@@ -80,7 +80,7 @@ def exercise(stop, errors, channel, folder, vision, servo, direct, adaptive, rea
             page.screenshot(path=folder / "mobile.png", full_page=True)
             selector = page.get_by_label("Controller", exact=True)
             selector.select_option("openai")
-            goal = page.get_by_label("Task for Taku")
+            goal = page.get_by_label("Task for Dex")
             goal.fill("Pick green and hold it.")
             page.screenshot(path=folder / "mission-mobile.png", full_page=True)
             assert page.evaluate("document.body.scrollWidth <= window.innerWidth")

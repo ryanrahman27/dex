@@ -10,7 +10,7 @@ uv run python scripts/fetch_assets.py
 uv run ruff format src scripts tests
 uv run ruff check src scripts tests
 uv run pytest -q
-uv run taku demo --seed 42 --reverse
+uv run dex demo --seed 42 --reverse
 ```
 
 For the optional browser smoke test install Chrome and run `uv run --with playwright python scripts/browser_smoke.py`. It uses a temporary browser profile and port 8713. Screenshots stay in `runs/browser-smoke/`. Linux without a display needs an OpenGL backend for rendering. The default test suite skips browser and video rendering.

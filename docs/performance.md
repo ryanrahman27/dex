@@ -1,10 +1,10 @@
-# Two decks, one Taku
+# Two decks, one Dex
 
 This page describes the original Sync-button performance and its recorded results. For ongoing audio feedback, the physical pitch slider and the learned scratch actor, see [Mix by ear](listening.md). New runs also use the new scratch actor in this older interface. To reproduce its original scripted strokes, use the historical revision `d6d44fa`.
 
-[Watch the set with sound](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-decks.mp4) · [Astra's six moves](../benchmarks/performance/plan.json) · [Score](../benchmarks/performance/tuned/score.json) · [Wrist observations](../benchmarks/performance/tuned/observations.zip)
+[Watch the set with sound](https://github.com/ryanrahman27/dex/raw/refs/heads/main/docs/media/dex-decks.mp4) · [Astra's six moves](../benchmarks/performance/plan.json) · [Score](../benchmarks/performance/tuned/score.json) · [Wrist observations](../benchmarks/performance/tuned/observations.zip)
 
-![Taku operating a two-channel DJ controller in Isaac Sim 6](media/taku-decks.jpg)
+![Dex operating a two-channel DJ controller in Isaac Sim 6](media/dex-decks.jpg)
 
 > Play B, beatmatch it to A, blend to 45% B, scratch B twice, turn A's filter to +32 degrees, then crossfade all the way to B.
 
@@ -16,13 +16,13 @@ From the root of the cloned repository, start [the local player](http://127.0.0.
 
 ```sh
 uv sync --locked
-uv run python -m taku_live.console_decks
+uv run python -m dex.console_decks
 ```
 
 Load both decks and choose **Remix the recorded set**. Listen in the audio player or save the 48 kHz stereo WAV. The video keeps the original soundtrack. This mode reuses all 697 measured samples, including the little overshoot on the first transition. It needs no GPU or API key.
 
 - The browser accepts 48 kHz, 16-bit PCM WAV, mono or stereo, 8 seconds to 10 minutes and up to 120 MB per file.
-- To decode other formats locally with FFmpeg, start with `uv run python -m taku_live.console_decks --tracks song-a.mp3 song-b.flac`. Add `--bpms 120 128` to override tempo estimation.
+- To decode other formats locally with FFmpeg, start with `uv run python -m dex.console_decks --tracks song-a.mp3 song-b.flac`. Add `--bpms 120 128` to override tempo estimation.
 - Use tracks with a clear steady beat near the start. The analyzer looks at spectral onsets in the first minute, searches roughly 75–176 BPM and estimates a pulse offset. It can miss a downbeat or pick half time. Manual BPM overrides accept 60–190. Short tracks wrap. Varispeed changes pitch with tempo.
 - In replay mode, changing music preserves the original gesture times. New runs use A's starting tempo for the duration of blends and waits.
 
@@ -31,11 +31,11 @@ Load both decks and choose **Remix the recorded set**. Listen in the audio playe
 Use the [Isaac Sim 6 setup](isaac.md#reproduce-on-linux) and [RGB environment](rgb.md#run-the-arm) on the GPU host. Install FFmpeg and DejaVu fonts there. Keep the same project revision on both machines. Launch **one** of these commands in the ordinary project environment. Use an SSH alias with a verified host key and noninteractive access for the remote command.
 
 ```sh
-uv run python -m taku_live.console_decks --isaac-python .venv-isaac/bin/python
-uv run python -m taku_live.console_decks --vm my-gpu --remote-root /workspace/taku-live --remote-env /workspace/taku-runtime/isaac-env.sh
+uv run python -m dex.console_decks --isaac-python .venv-isaac/bin/python
+uv run python -m dex.console_decks --vm my-gpu --remote-root /workspace/dex --remote-env /workspace/dex-runtime/isaac-env.sh
 ```
 
-The remote environment script should activate Isaac for `python`. Use `--port-ssh` for a custom SSH port. For password login on WSL or Linux with the default remote paths, use `TAKU_DECKS=1 bash scripts/dj.sh my-gpu 22` and open [port 8793](http://127.0.0.1:8793). The Python commands default to [port 8792](http://127.0.0.1:8792). Stop the server with Ctrl+C.
+The remote environment script should activate Isaac for `python`. Use `--port-ssh` for a custom SSH port. For password login on WSL or Linux with the default remote paths, use `DEX_DECKS=1 bash scripts/dj.sh my-gpu 22` and open [port 8793](http://127.0.0.1:8793). The Python commands default to [port 8792](http://127.0.0.1:8792). Stop the server with Ctrl+C.
 
 Enter the API key at the hidden terminal prompt or set `OPENAI_API_KEY` locally. A language request makes one paid call to `gpt-6.3-astra` with the prompt, tempos and [survey photo](../benchmarks/performance/survey.jpg). The worker receives the validated plan including instruction text and tempos over SSH. The key and source tracks stay local. The worker returns a silent video and readings. The local player then renders the mix and joins it to the video. This takes time after each prompt. It does not stream a live performance. Use `--manual` with either Python command to build a set without an API key.
 
@@ -65,11 +65,11 @@ Each side has eight controls. Append A or B to the control name. The crossfader 
 | `echo` | Press to toggle a stereo echo with repeats spaced three quarters of a beat apart. |
 | `cross` | Slide between 0% B (A alone) and 100% B (B alone) with an equal-power mix curve. |
 
-`wait` holds for 1–16 beats. Button values are zero. [The transport](../src/taku_live/console_mix.py) interprets button travel, slider positions and wheel angles sampled at 30 Hz. [The audio renderer](../experiments/isaac/performance_sound.py) interpolates the resulting sample positions at 48 kHz. Physical Sync applies software beatmatching. The robot does not listen to the music or learn beatmatching by ear.
+`wait` holds for 1–16 beats. Button values are zero. [The transport](../src/dex/console_mix.py) interprets button travel, slider positions and wheel angles sampled at 30 Hz. [The audio renderer](../experiments/isaac/performance_sound.py) interpolates the resulting sample positions at 48 kHz. Physical Sync applies software beatmatching. The robot does not listen to the music or learn beatmatching by ear.
 
 ## What is learned
 
-1. [Astra](../src/taku_live/console_performance.py) chooses controls, order and targets in one response. It gets a reference view of the booth. It cannot issue joint commands.
+1. [Astra](../src/dex/console_performance.py) chooses controls, order and targets in one response. It gets a reference view of the booth. It cannot issue joint commands.
 2. [The arm controller](../experiments/isaac/performance_arm.py) starts at nominal addresses on a known faceplate. It tracks fader motion using gripper displacement. A learned wrist RGB network refines the target within a bounded region. Learned reach, seven-joint motion, visual dial and contact models use RGB and proprioception. No online IK, depth image or simulator object pose is supplied to these models.
 3. The phase sequence, travel limits, four-beat cosine fader trajectory, ±32° wrist goals, button travel and failure checks are programmed. This is a hybrid controller. The scratch sequence itself was not learned from a DJ.
 4. PhysX simulates the passive controls. Scoring and sound use the resulting motion. The [driver-free tests](../tests/test_performance.py) also remove the jog signal and inject an extra button press to check that both change the result.
@@ -97,14 +97,14 @@ For the 3D replay, keep the exported files together, open `booth.usdc`, select `
 
 ### Wrist training
 
-We generated 3,200 RTX images with varied control positions, approach errors, lighting, materials, wrist rotations and camera mounts. Fine-tuning the wrist encoder on the GPU gave mean absolute position errors of 1.11, 1.15 and 2.96 mm along X, Y and Z on 169 withheld images. These are image-level errors from the same generator. The [published checkpoint](../src/taku_live/checkpoints/performance/hand.pt) is used only for this panel.
+We generated 3,200 RTX images with varied control positions, approach errors, lighting, materials, wrist rotations and camera mounts. Fine-tuning the wrist encoder on the GPU gave mean absolute position errors of 1.11, 1.15 and 2.96 mm along X, Y and Z on 169 withheld images. These are image-level errors from the same generator. The [published checkpoint](../src/dex/checkpoints/performance/hand.pt) is used only for this panel.
 
 ```sh
 export PYTHONPATH="$PWD/src"
 for s in 894 895; do
   python experiments/isaac/performance_data.py --seed "$s" --count 1600 --out runs/set/data
 done
-python experiments/isaac/rgb_train.py hand --pretrain src/taku_live/checkpoints/rgb/hand.pt \
+python experiments/isaac/rgb_train.py hand --pretrain src/dex/checkpoints/rgb/hand.pt \
   --data runs/set/data --out runs/set/weights --steps 2600 --batch 80 --lr .00038
 ```
 

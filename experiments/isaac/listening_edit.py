@@ -12,7 +12,7 @@ from edit import font
 from film_motion import display_row, read_rows
 from PIL import Image, ImageDraw
 
-from taku_live.console_radio import HZ
+from dex.console_radio import HZ
 
 
 def direction(report, row):
@@ -76,7 +76,7 @@ def overlay(im, row, report, wrist):
 
     for i, v in enumerate([13, 25, 19]):
         rect(48 + 12 * i, 63 - v, 55 + 12 * i, 63, amber)
-    label(97, 63, "TAKU", 29, white, "display")
+    label(97, 63, "DEX", 29, white, "display")
     label(1548, 60, f"ISAAC SIM 6     /     {ts:05.2f} s", 19, white, "mono", "rs")
     actor = "ASTRA 6.3" if report["source"] == "astra" else "MANUAL"
     dual = "jog" in tick

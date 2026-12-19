@@ -1,4 +1,4 @@
-"""Run a validated DJ performance on the Taku in Isaac Sim 6."""
+"""Run a validated DJ performance on the Dex in Isaac Sim 6."""
 
 import argparse
 import json
@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 from run import execute, launch
 
-from taku_live.console_performance import local, receipt_ok
+from dex.console_performance import local, receipt_ok
 
 
 def settings(doc, seed, out, preview=False, tracks=None):

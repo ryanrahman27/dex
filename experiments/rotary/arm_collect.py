@@ -6,8 +6,8 @@ from pathlib import Path
 
 import numpy as np
 
-from taku_live.arm_kinematics import rz
-from taku_live.arm_scene import (
+from dex.arm_kinematics import rz
+from dex.arm_scene import (
     CAM_Z,
     DEPTH,
     DESIGNS,

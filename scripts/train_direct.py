@@ -10,11 +10,11 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
-from taku_live.neural import HORIZON, LABELS, POWERS, SCHEMA, DirectNet, clock_features
-from taku_live.scene import COLORS, TABLE
-from taku_live.sensors import proprioception
-from taku_live.servo import AXIS, SIZE, servo_view
-from taku_live.sim import World
+from dex.neural import HORIZON, LABELS, POWERS, SCHEMA, DirectNet, clock_features
+from dex.scene import COLORS, TABLE
+from dex.sensors import proprioception
+from dex.servo import AXIS, SIZE, servo_view
+from dex.sim import World
 
 STD = np.array([0.002] * 7 + [0.0007, 0.08], np.float32)
 

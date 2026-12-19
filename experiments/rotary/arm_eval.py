@@ -7,8 +7,8 @@ from pathlib import Path
 
 import numpy as np
 
-from taku_live.arm_dial import Eyes, Trial
-from taku_live.arm_scene import DESIGNS, Bench
+from dex.arm_dial import Eyes, Trial
+from dex.arm_scene import DESIGNS, Bench
 
 
 def sweep(a):

@@ -12,11 +12,11 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
+from dex import console_session as session
+from dex.console_conductor import MODEL, sound
+from dex.console_performance import PARTS, SLIDE, step
+from dex.console_radio import HZ, RATE
 from experiments.isaac.verify_direction import verify
-from taku_live import console_session as session
-from taku_live.console_conductor import MODEL, sound
-from taku_live.console_performance import PARTS, SLIDE, step
-from taku_live.console_radio import HZ, RATE
 
 
 def test_sampled_views_keep_sequence_and_latest_wrist():
@@ -107,7 +107,7 @@ def test_only_latest_decision_dispatches(monkeypatch, tmp_path):
     monkeypatch.setattr(session, "ThreadPoolExecutor", Immediate)
     monkeypatch.setattr(session, "time", SimpleNamespace(monotonic=lambda: 0, sleep=lambda _: None))
     monkeypatch.setattr(session, "decide", decide)
-    monkeypatch.setattr("taku_live.console_radio.cue", lambda x: (120, 0, 0))
+    monkeypatch.setattr("dex.console_radio.cue", lambda x: (120, 0, 0))
     monkeypatch.setattr(session, "monitor", lambda sources, heads, rates: (heads, [None, None]))
     session.perform(
         [],

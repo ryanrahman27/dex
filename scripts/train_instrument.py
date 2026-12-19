@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
-from taku_live.instrument_vision import SCHEMA, design, pixels
+from dex.instrument_vision import SCHEMA, design, pixels
 
 
 def read(root):

@@ -7,14 +7,14 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
-from taku_live.instrument import Policy, Stroke, program, reading, validate
-from taku_live.instrument_app import Bench, Order
-from taku_live.instrument_orders import interpret, parse
-from taku_live.instrument_scene import PROFILES, SPAN, STROKE, TEST, TRAIN
-from taku_live.instrument_trials import lab, mission, score
-from taku_live.instrument_vision import SCHEMA
-from taku_live.planner import OpenAIPlanner, PlanningError
-from taku_live.workshop_app import app_for
+from dex.instrument import Policy, Stroke, program, reading, validate
+from dex.instrument_app import Bench, Order
+from dex.instrument_orders import interpret, parse
+from dex.instrument_scene import PROFILES, SPAN, STROKE, TEST, TRAIN
+from dex.instrument_trials import lab, mission, score
+from dex.instrument_vision import SCHEMA
+from dex.planner import OpenAIPlanner, PlanningError
+from dex.workshop_app import app_for
 
 
 def test_schedule():
@@ -173,6 +173,6 @@ def test_lab_is_local():
         assert c.post("/start", json=order.model_dump()).status_code == 403
         for opts in ({"sequence": "bad"}, {"prompt": "dial 70"}, {"profile": "unknown"}):
             response = c.post(
-                "/start", headers={"X-Taku": "dashboard"}, json={**order.model_dump(), **opts}
+                "/start", headers={"X-Dex": "dashboard"}, json={**order.model_dump(), **opts}
             )
             assert response.status_code == 409

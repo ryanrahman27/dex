@@ -4,7 +4,7 @@ For `--reactive`, start with [transfer training and checkpoint selection](reacti
 
 For the base picker, follow [dual-camera training and parallel evaluation](adaptive.md). It includes procedural workcells, privileged simulation supervision, synthetic teacher actions and contact-based policy search.
 
-For the `--direct` actor, see [demonstration fitting and on-policy reinforcement learning](direct.md#training). That recipe trains the camera encoder and direct motor outputs together. The `taku train` command below trains the earlier controllers.
+For the `--direct` actor, see [demonstration fitting and on-policy reinforcement learning](direct.md#training). That recipe trains the camera encoder and direct motor outputs together. The `dex train` command below trains the earlier controllers.
 
 To train the convolutional encoder jointly with a horizontal motion head for `--servo`, see [the servo training guide](servo.md#retrain-the-encoder).
 
@@ -17,15 +17,15 @@ This is a small example of **direct policy search** in simulation. A finite-stat
 After [setup](../README.md#run-it), run from the checkout root.
 
 ```sh
-uv run taku train --out runs/my-policies --seed 73 --workers 5
-uv run taku demo --checkpoints runs/my-policies --seed 42
-uv run taku evaluate --checkpoints runs/my-policies --seed 20000 --count 10 --out runs/my-results.json
-uv run taku serve --checkpoints runs/my-policies
+uv run dex train --out runs/my-policies --seed 73 --workers 5
+uv run dex demo --checkpoints runs/my-policies --seed 42
+uv run dex evaluate --checkpoints runs/my-policies --seed 20000 --count 10 --out runs/my-results.json
+uv run dex serve --checkpoints runs/my-policies
 ```
 
 Use `--workers 1` on a memory-limited system. Workers each load one model and reuse it across trials. There is no GPU requirement. Start small with `--generations 1 --population 4 --trials 1` to exercise the pipeline. A short smoke run is unsuitable for comparisons.
 
-Training runs pick first. Place training starts every trial with an actual grasp using the saved pick policy. A failed setup receives a penalty. To retrain only place, run `uv run taku train --skill place --out runs/my-policies` with a compatible pick checkpoint in that directory. Each invocation replaces the corresponding output JSON.
+Training runs pick first. Place training starts every trial with an actual grasp using the saved pick policy. A failed setup receives a penalty. To retrain only place, run `uv run dex train --skill place --out runs/my-policies` with a compatible pick checkpoint in that directory. Each invocation replaces the corresponding output JSON.
 
 ## Observation and action contract
 
@@ -50,7 +50,7 @@ Each checkpoint stores 14 numbers in the following order.
 | 5 | Jaw setpoint parameter | −5 to 17 mm |
 | 6–13 | Two rows of feedback weights | −2 to 2 |
 
-The [checkpoint loader](../src/taku_live/policy.py) checks schema, skill, rate, vector shape and numeric bounds. The [classical baseline](../src/taku_live/policy.py) fixes the first six parameters and zeros the feedback weights. Both versions use measured contacts, state-dependent phase transitions and the same controller.
+The [checkpoint loader](../src/dex/policy.py) checks schema, skill, rate, vector shape and numeric bounds. The [classical baseline](../src/dex/policy.py) fixes the first six parameters and zeros the feedback weights. Both versions use measured contacts, state-dependent phase transitions and the same controller.
 
 ## Training loop and reward
 

@@ -11,7 +11,7 @@ if __package__:
 else:
     from music import filter_bus, records
 
-from taku_live.console_mix import RATE, TICK
+from dex.console_mix import RATE, TICK
 
 
 def decode(path):

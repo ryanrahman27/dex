@@ -9,10 +9,10 @@ from time import perf_counter
 import mujoco as mj
 import numpy as np
 
-from taku_live.scene import BINS, COLORS, TABLE
-from taku_live.servo import SIZE, servo_view
-from taku_live.trays import arrange, centers
-from taku_live.workcells import PROFILES, TRAIN, Workcell
+from dex.scene import BINS, COLORS, TABLE
+from dex.servo import SIZE, servo_view
+from dex.trays import arrange, centers
+from dex.workcells import PROFILES, TRAIN, Workcell
 
 
 def collect(job):

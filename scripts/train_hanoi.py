@@ -8,9 +8,9 @@ from time import perf_counter
 import mujoco as mj
 import numpy as np
 
-from taku_live.hanoi import DECODE, ENCODE, ORIGIN, REST, SCHEMA, SPAN, HanoiNet, basis, image_basis
-from taku_live.hanoi_scene import TRAIN
-from taku_live.sim import World
+from dex.hanoi import DECODE, ENCODE, ORIGIN, REST, SCHEMA, SPAN, HanoiNet, basis, image_basis
+from dex.hanoi_scene import TRAIN
+from dex.sim import World
 
 
 def ridge(x, y, l2=1e-7):

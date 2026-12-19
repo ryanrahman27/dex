@@ -1,21 +1,21 @@
 # Instrument bench
 
-Taku tunes a dial, moves a fader and mates a cable plug using one shared set of motion primitives in MuJoCo 4.0.1. Each command can revisit a control. A sequence runs in one world, so a later action can spoil an earlier one.
+Dex tunes a dial, moves a fader and mates a cable plug using one shared set of motion primitives in MuJoCo 4.0.1. Each command can revisit a control. A sequence runs in one world, so a later action can spoil an earlier one.
 
 ## Try it
 
 After the [standard setup](../README.md#run-it), start the local dashboard.
 
 ```sh
-uv run --locked taku instrument --serve --port 8015
+uv run --locked dex instrument --serve --port 8015
 ```
 
 Open [Contact Lab](http://127.0.0.1:8015). **Sweep** reverses direction on the same dial. **Cycle** disconnects, retunes and reconnects the cable. **Recover** adds sensor corruption and physical disturbances. Try different scene seeds and both transfer fixtures. Each run resets once before its first observation.
 
 ```sh
-uv run --locked taku instrument --profile oxide --seed 42 --stress \
+uv run --locked dex instrument --profile oxide --seed 42 --stress \
   --sequence "fader 80, dial 28, plug in"
-uv run --locked taku instrument --profile carbon --seed 17 \
+uv run --locked dex instrument --profile carbon --seed 17 \
   --sequence "dial 8, dial 92, plug in, fader 65, plug out, dial 35, plug in" \
   --video runs/instrument.mp4
 ```
@@ -23,7 +23,7 @@ uv run --locked taku instrument --profile carbon --seed 17 \
 To plan from language, start a separate loopback server. Supply the API key in the terminal when prompted or via the process environment.
 
 ```sh
-uv run --locked taku instrument --serve --port 8016 --controller openai --model gpt-6.3-astra
+uv run --locked dex instrument --serve --port 8016 --controller openai --model gpt-6.3-astra
 ```
 
 Open [the language dashboard](http://127.0.0.1:8016). A nonempty instruction makes one paid Responses API request with the instruction and initial RGB image. A blank instruction runs the local sequence. The model proposes up to twelve ordered setpoints. The local parser rejects unknown controls, out-of-range values and intermediate plug states. No API call is needed inside the motor loop.
@@ -40,7 +40,7 @@ Only the robot has actuators. The stress harness moves the receiving socket late
 
 ## Control interface
 
-[Policy.control](../src/taku_live/instrument.py) takes a single `Stroke`, a carried reference and 15 proprioceptive scalars. The scalars are seven joint angles, seven joint velocities and jaw opening divided by 66 mm. It returns the next reference and eight commands for the arm and jaw. It emits a new command every 40 ms. The bounded reference controller runs at 100 Hz with 1 kHz physics.
+[Policy.control](../src/dex/instrument.py) takes a single `Stroke`, a carried reference and 15 proprioceptive scalars. The scalars are seven joint angles, seven joint velocities and jaw opening divided by 66 mm. It returns the next reference and eight commands for the arm and jaw. It emits a new command every 40 ms. The bounded reference controller runs at 100 Hz with 1 kHz physics.
 
 | Primitive | Contract | Motor head |
 | --- | --- | --- |
@@ -54,7 +54,7 @@ Only the robot has actuators. The stress harness moves the receiving socket late
 A primitive is parameterized by an endpoint in metres, jaw half-width, and for arcs a pivot and terminal angle. A caller can reuse a stroke independently of the three instrument recipes.
 
 ```python
-from taku_live.instrument import Policy, Stroke
+from dex.instrument import Policy, Stroke
 import numpy as np
 
 net = Policy()
@@ -81,7 +81,7 @@ uv run --no-project --python 3.12 --with torch==2.7.1+cu128 --with numpy \
 uv run --locked python scripts/refine_instrument.py
 ```
 
-The classifier uses 1,415,168 sampled pixels and a 3 → 24 → 8 network. A fitted projection uses the two calibration marks and the known inlay heights. Four linear servo heads are distilled from 192,000 randomized Cartesian control examples. The joint encoder and decoder come from the existing [stacking controller](../src/taku_live/hanoi.py).
+The classifier uses 1,415,168 sampled pixels and a 3 → 24 → 8 network. A fitted projection uses the two calibration marks and the known inlay heights. Four linear servo heads are distilled from 192,000 randomized Cartesian control examples. The joint encoder and decoder come from the existing [stacking controller](../src/dex/hanoi.py).
 
 Cross-entropy policy search tunes two grip heights, two jaw settings, arc and linear compensation, insertion overtravel and lateral trim. Three generations each score eight candidates on six randomized scenes and three tasks. Four finalists are ranked on six fresh scenes, for 504 scored rollouts in total. Candidate comparisons use common seeds. The return rewards physical success and penalizes positioning error, poor alignment and interrupted motions. This is derivative-free policy search with a scripted task decomposition. Hardware and rendering differences can affect fitting and contacts.
 
@@ -91,7 +91,7 @@ Training fixtures are graphite, ivory and marine. Dial radii span 39–45 mm, ra
 
 Each reset shuffles the dial and cable lanes and varies the station positions, initial settings, plug yaw and offset, inertia, mass, friction, damping, surface colors, illumination, camera position and field of view. The plug starts within 26 mm laterally of the socket and up to 0.12 radians off axis. The disturbance profile adds 8-level pixel noise, 34-row image dropouts on 24% of captures, encoder noise and a 10 ms command delay every ninth tick. During the first attempt, the socket translates 7 mm during transport, or the control receives a brief external force as the fingers open. Subsequent attempts see the displaced state.
 
-The [independent scorer](../src/taku_live/instrument_trials.py) requires a settled dial or fader within two scale units, equivalent to 4.4 degrees or 2.08 mm. Insertion requires a stable housing, blade depth from 24 to 30.5 mm, lateral and vertical alignment and acceptable orientation. Extraction requires the blade tip to clear the mouth by 25 mm. Every requested intermediate state must pass, and the final values are graded again. Already-satisfied targets can skip motion. First-pass counts include those skips. A failed mission stays in the denominator even if later operations were never attempted.
+The [independent scorer](../src/dex/instrument_trials.py) requires a settled dial or fader within two scale units, equivalent to 4.4 degrees or 2.08 mm. Insertion requires a stable housing, blade depth from 24 to 30.5 mm, lateral and vertical alignment and acceptable orientation. Extraction requires the blade tip to clear the mouth by 25 mm. Every requested intermediate state must pass, and the final values are graded again. Already-satisfied targets can skip motion. First-pass counts include those skips. A failed mission stays in the denominator even if later operations were never attempted.
 
 ## Run the benchmark
 
@@ -103,4 +103,4 @@ uv run --locked python scripts/benchmark_instrument.py --count 64 --seed 570000 
 uv run --locked python scripts/benchmark_instrument.py --count 32 --seed 590000 --stress --cycle --out runs/cycle.json
 ```
 
-The first three requested operations are a random permutation of tuning, sliding and connecting. The cycle then extracts the plug, retunes the dial and reconnects. All reports include the checkpoint digest. See the [comparison and raw logs](../benchmarks/README.md#instrument-bench). The [film](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/instrument.mp4) follows a separate fixed sequence on seed 42 at 2× playback. Its numeric overlay is simulator telemetry for viewers.
+The first three requested operations are a random permutation of tuning, sliding and connecting. The cycle then extracts the plug, retunes the dial and reconnects. All reports include the checkpoint digest. See the [comparison and raw logs](../benchmarks/README.md#instrument-bench). The [film](https://github.com/ryanrahman27/dex/raw/refs/heads/main/docs/media/instrument.mp4) follows a separate fixed sequence on seed 42 at 2× playback. Its numeric overlay is simulator telemetry for viewers.

@@ -5,8 +5,8 @@ import time
 import numpy as np
 from duet import Duet, Hand
 
-from taku_live.console_performance import SLIDE
-from taku_live.joint_policy import rz
+from dex.console_performance import SLIDE
+from dex.joint_policy import rz
 
 
 class SurveyHand(Hand):

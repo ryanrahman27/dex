@@ -5,9 +5,9 @@ from pathlib import Path
 
 import numpy as np
 
-from taku_live.joint_scene import Station
-from taku_live.joint_vision import reconstruct
-from taku_live.rotary import WEIGHTS, Locator
+from dex.joint_scene import Station
+from dex.joint_vision import reconstruct
+from dex.rotary import WEIGHTS, Locator
 
 
 def probe(a):

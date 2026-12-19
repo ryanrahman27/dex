@@ -58,7 +58,7 @@ def options():
     args = parser.parse_args()
     if not args.rgb and args.recover_obstruction:
         parser.error("Obstruction recovery requires the RGB controller")
-    from taku_live.console_plan import validate, validate_receipt
+    from dex.console_plan import validate, validate_receipt
 
     plan = validate(
         json.loads(args.plan.read_text())
@@ -121,9 +121,9 @@ def execute(app, args):
     from stage import Stage, pose
     from taku import OPEN, Taku
 
-    from taku_live.console_scene import Layout
-    from taku_live.console_score import grade
-    from taku_live.joint_policy import Actor
+    from dex.console_scene import Layout
+    from dex.console_score import grade
+    from dex.joint_policy import Actor
 
     args.out.mkdir(parents=True, exist_ok=True)
     from duet import SIGNS, Duet, angles, start
@@ -137,7 +137,7 @@ def execute(app, args):
     brain = Actor()
     layout = Layout(args.seed, args.style)
     if args.rgb:
-        from taku_live.console_scene import domain
+        from dex.console_scene import domain
 
         domain(layout, args.seed)
     elif args.style in ("loft", "gallery"):
@@ -192,7 +192,7 @@ def execute(app, args):
             overview.rp.destroy()
         rig = Rig(app, stage, arm, args.seed, args.out)
         if performance:
-            from taku_live.joint_vision import Lens
+            from dex.joint_vision import Lens
 
             lens = rig.survey
             scale = 1.46
@@ -209,7 +209,7 @@ def execute(app, args):
     else:
         from sensor import Camera
 
-        from taku_live.console_vision import measure_handle
+        from dex.console_vision import measure_handle
 
         cam = Camera(app, stage, 512, 512)
         cam.look(layout.lenses[0])
@@ -308,7 +308,7 @@ def execute(app, args):
             local = layout.axes.T @ (p - layout.origin) - [x, y, 0]
             u = layout.axes.T @ r[:, 0]
             if performance:
-                from taku_live.console_performance import KNOBS, SLIDERS, kind
+                from dex.console_performance import KNOBS, SLIDERS, kind
 
                 k = kind(name)
                 score[name] = float(
@@ -480,7 +480,7 @@ def execute(app, args):
             (args.out / "episode.json").write_text(json.dumps(result))
             if performance:
                 if live is not None:
-                    from taku_live.console_mix import assess
+                    from dex.console_mix import assess
 
                     summary = assess(result)
                 else:

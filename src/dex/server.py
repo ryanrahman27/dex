@@ -128,7 +128,7 @@ def secure_loopback(app, port):
         origin = request.headers.get("origin")
         if host not in hosts or (origin and origin != f"http://{host}"):
             return Response(status_code=403)
-        if request.method == "POST" and request.headers.get("x-taku") != "dashboard":
+        if request.method == "POST" and request.headers.get("x-dex") != "dashboard":
             return Response(status_code=403)
         response = await call_next(request)
         response.headers["Cache-Control"] = "no-store"
@@ -141,7 +141,7 @@ def secure_loopback(app, port):
 
 def app_for(rt, frames, port=8000, developer=False, control=None):
     control = control or Orchestrator(rt)
-    app = FastAPI(title="Taku Live", docs_url=None, redoc_url=None)
+    app = FastAPI(title="Dex", docs_url=None, redoc_url=None)
     secure_loopback(app, port)
 
     @app.exception_handler(Rejected)

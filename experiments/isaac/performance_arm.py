@@ -4,8 +4,8 @@ import numpy as np
 from rgb_control import RGBController
 from taku import OPEN
 
-from taku_live.console_performance import PANEL, PARTS, SLIDE, kind
-from taku_live.joint_policy import rz
+from dex.console_performance import PANEL, PARTS, SLIDE, kind
+from dex.joint_policy import rz
 
 
 class DeckArm(RGBController):
@@ -58,7 +58,7 @@ class DeckArm(RGBController):
         )
 
     def scratch(self, cycles):
-        from taku_live.console_listen import wrist
+        from dex.console_listen import wrist
 
         # One policy rollout per requested stroke. The learned action directly
         # sets wrist velocity, including its direction and reversal times.

@@ -69,8 +69,7 @@ if __name__ == "__main__":
     p.add_argument(
         "--weights",
         type=Path,
-        default=Path(__file__).resolve().parents[2]
-        / "src/taku_live/checkpoints/rotary/weights.npz",
+        default=Path(__file__).resolve().parents[2] / "src/dex/checkpoints/rotary/weights.npz",
     )
     p.add_argument("--seed", type=int, default=4519)
     p.add_argument("--locator", type=Path)

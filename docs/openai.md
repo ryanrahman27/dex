@@ -1,21 +1,21 @@
 # Natural-language control with the OpenAI API
 
-For [reactive manipulation](reactive.md), run `uv run --locked taku serve --reactive --moving-trays --controller openai --model gpt-6.3-astra --port 8002`. Pick a model available to your API project. Try “Put blue and green in teal and red in amber.” The simulator moves each tray during its first placement. A local policy handles motion between planner calls. In this mode **Reported done** is a visual claim. Use `uv run taku grade RUN_FOLDER` to check it offline.
+For [reactive manipulation](reactive.md), run `uv run --locked dex serve --reactive --moving-trays --controller openai --model gpt-6.3-astra --port 8002`. Pick a model available to your API project. Try “Put blue and green in teal and red in amber.” The simulator moves each tray during its first placement. A local policy handles motion between planner calls. In this mode **Reported done** is a visual claim. Use `uv run dex grade RUN_FOLDER` to check it offline.
 
-Run `uv run taku serve --adaptive --controller openai --model gpt-6.3-astra --port 8002` for [two-camera picking](adaptive.md) and direct placement. The planner receives the table view between skills. The high-rate images used for control stay on the local machine.
+Run `uv run dex serve --adaptive --controller openai --model gpt-6.3-astra --port 8002` for [two-camera picking](adaptive.md) and direct placement. The planner receives the table view between skills. The high-rate images used for control stay on the local machine.
 
-To let the planner chain [direct joint policies](direct.md), run `uv run taku serve --direct --controller openai --model gpt-6.3-astra --port 8002`. This mode supplies a table image, the instruction and decision history to the planner between skills. The local actor sees the higher-rate policy camera and robot encoders. Use a model available to your API project.
+To let the planner chain [direct joint policies](direct.md), run `uv run dex serve --direct --controller openai --model gpt-6.3-astra --port 8002`. This mode supplies a table image, the instruction and decision history to the planner between skills. The local actor sees the higher-rate policy camera and robot encoders. Use a model available to your API project.
 
-For continuous visual feedback, run `uv run taku serve --controller openai --model gpt-6.3-astra --servo`. This uses the same image-based planner contract as `--vision` and runs the learned camera controller locally at 25 Hz of simulation time. Local control frames do not create API calls. See [the servo guide](servo.md).
+For continuous visual feedback, run `uv run dex serve --controller openai --model gpt-6.3-astra --servo`. This uses the same image-based planner contract as `--vision` and runs the learned camera controller locally at 25 Hz of simulation time. Local control frames do not create API calls. See [the servo guide](servo.md).
 
-Use this controller to give Taku a goal in a Windows, macOS or Linux browser. The Python server calls the [Responses API](https://developers.openai.com/api/docs/guides/function-calling) and dispatches one validated skill at a time. The desktop controller remains available from the same page.
+Use this controller to give Dex a goal in a Windows, macOS or Linux browser. The Python server calls the [Responses API](https://developers.openai.com/api/docs/guides/function-calling) and dispatches one validated skill at a time. The desktop controller remains available from the same page.
 
 ## First run
 
 Complete [the local setup](../README.md#run-it). Create an [API key](https://platform.openai.com/api-keys) for a project with available API credits and check [billing](https://platform.openai.com/settings/organization/billing/overview). The [OpenAI quickstart](https://developers.openai.com/api/docs/quickstart) covers account setup. API usage is billed separately from a ChatGPT subscription.
 
 ```sh
-uv run taku serve --controller openai --seed 42
+uv run dex serve --controller openai --seed 42
 ```
 
 If `OPENAI_API_KEY` is absent, an interactive terminal prompts for the key with input hidden. It stays in server memory for the session. In a noninteractive environment supply the variable using your secret manager. Keep the key out of chat, source files, command arguments, screenshots and the dashboard.
@@ -38,14 +38,14 @@ The workcell supports moving these three blocks into bins or ending with one hel
 
 Use the **Controller** menu at the top of the page. Switching cancels the in-progress motion, invalidates the old goal, preserves the world and stops new API decisions. Inspect the gripper first. A grasp can slip during a hold. An API request already sent may still be billed. Its reply cannot dispatch a skill after the switch.
 
-To run only the desktop interface, use `uv run taku serve --controller skydive`. See the [desktop handoff guide](skydive.md). A session started in manual or Skydive mode disables API missions entirely. Start with `--controller openai` to enable all three options for one session.
+To run only the desktop interface, use `uv run dex serve --controller skydive`. See the [desktop handoff guide](skydive.md). A session started in manual or Skydive mode disables API missions entirely. Start with `--controller openai` to enable all three options for one session.
 
 ## Model, observations and limits
 
 The default is [GPT-6.2 Sol](https://developers.openai.com/api/docs/models/gpt-6.2-sol) with low reasoning effort. Override `--model` with a Responses model supporting low effort, strict function tools and, if selected, image input. Account access varies. To use [GPT-6.3 Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra) with visual planning and visual skills, run
 
 ```sh
-uv run taku serve --controller openai --vision --model gpt-6.3-astra --max-decisions 8
+uv run dex serve --controller openai --vision --model gpt-6.3-astra --max-decisions 8
 ```
 
 - Both modes send the current goal, declared destinations and up to six recent results. The API receives no raw joint arrays, filesystem access, desktop capture or microphone stream.
@@ -57,7 +57,7 @@ uv run taku serve --controller openai --vision --model gpt-6.3-astra --max-decis
 
 ## Local mission API
 
-An API-enabled server accepts these loopback writes with the `X-Taku: dashboard` header and JSON content type. Read `controller.generation` from `GET /state` before each change. Substitute that number for `N` below.
+An API-enabled server accepts these loopback writes with the `X-Dex: dashboard` header and JSON content type. Read `controller.generation` from `GET /state` before each change. Substitute that number for `N` below.
 
 | Request | JSON body |
 | --- | --- |

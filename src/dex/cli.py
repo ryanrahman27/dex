@@ -16,7 +16,7 @@ from .scene import CAMERAS, compile_scene
 
 
 def parser():
-    root = argparse.ArgumentParser(prog="taku")
+    root = argparse.ArgumentParser(prog="dex")
     commands = root.add_subparsers(dest="command", required=True)
     from .workshop_language import ASTRA
     from .workshop_scene import PROFILES as WORKSHOP_PROFILES

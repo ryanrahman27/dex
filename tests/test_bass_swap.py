@@ -5,12 +5,12 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from taku_live.console_conductor import MODEL, decide_by_ear, valid
-from taku_live.console_headphones import Headphones, validate_ear_state
-from taku_live.console_mix import assess
-from taku_live.console_performance import PARTS, SLIDE, step
-from taku_live.console_radio import RATE, N, SweepFilter
-from taku_live.console_session import connection_delay, ready_for_swap
+from dex.console_conductor import MODEL, decide_by_ear, valid
+from dex.console_headphones import Headphones, validate_ear_state
+from dex.console_mix import assess
+from dex.console_performance import PARTS, SLIDE, step
+from dex.console_radio import RATE, N, SweepFilter
+from dex.console_session import connection_delay, ready_for_swap
 
 
 def test_connection_streak_recovers_but_sustained_outage_stops():

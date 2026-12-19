@@ -6,11 +6,11 @@ from pathlib import Path
 import mujoco as mj
 import numpy as np
 
-from taku_live.neural import LABELS, POWERS, SCHEMA, clock_features, features, pooled
-from taku_live.runtime import BUNDLED
-from taku_live.scene import BINS, COLORS, TABLE
-from taku_live.servo import SIZE, ServoNet, servo_view
-from taku_live.sim import HOVER, World
+from dex.neural import LABELS, POWERS, SCHEMA, clock_features, features, pooled
+from dex.runtime import BUNDLED
+from dex.scene import BINS, COLORS, TABLE
+from dex.servo import SIZE, ServoNet, servo_view
+from dex.sim import HOVER, World
 
 
 def demonstrate(w, xy, pick):

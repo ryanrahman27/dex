@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from taku_live.joint_policy import rz
+from dex.joint_policy import rz
 
 
 def decks(stage):

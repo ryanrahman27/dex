@@ -1,4 +1,4 @@
-name: Workcell tests
+name: Dex tests
 on: [push, pull_request]
 permissions:
   contents: read
@@ -20,4 +20,4 @@ jobs:
       - name: Verify the physics and rendered arm traces
         run: uv run --locked python -m experiments.isaac.arm_clearance benchmarks/bass-swap --film benchmarks/bass-swap
       - run: xvfb-run -a uv run pytest -q
-      - run: uv run taku demo --seed 42
+      - run: uv run dex demo --seed 42

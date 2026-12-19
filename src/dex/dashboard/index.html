@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Taku Live · Sorting bench</title>
+  <title>Dex · Sorting bench</title>
   <link rel="stylesheet" href="/static/style.css">
   <link rel="icon" href="/static/mark.svg">
   <script src="/static/app.js" defer></script>
 </head>
 <body>
 <header>
-  <div class="brand"><img src="/static/mark.svg" width="36" height="36" alt="">Taku Live</div>
+  <div class="brand"><img src="/static/mark.svg" width="36" height="36" alt="">Dex</div>
   <span class="crumb">/</span><span class="scene">Sorting bench</span>
   <div class="headRight">
     <span id="engine">MuJoCo</span>
@@ -32,7 +32,7 @@
   <div class="layout">
     <section class="visual panel" aria-label="Live camera">
       <div class="camera">
-        <img id="feed" alt="Taku simulation camera">
+        <img id="feed" alt="Dex simulation camera">
         <div class="tag" id="videoStatus">LOADING</div>
         <span id="cameraId">CAM 01</span>
         <div class="focus"></div>
@@ -63,7 +63,7 @@
       <div class="step" id="step">Waiting for state</div>
       <form id="mission" hidden>
         <div class="planStatus"><strong id="agentStatus" role="status"></strong><span class="mono" id="budget"></span></div>
-        <label for="goal">Task for Taku</label>
+        <label for="goal">Task for Dex</label>
         <textarea id="goal" rows="3" required maxlength="600" placeholder="Put blue and green in the left bin and red in the right bin."></textarea>
         <div class="hint" id="goalHint"></div>
         <div id="goals" aria-live="polite"></div>

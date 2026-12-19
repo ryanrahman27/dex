@@ -4,12 +4,12 @@ import mujoco as mj
 import numpy as np
 import pytest
 
-from taku_live.evaluation import recovery, sort
-from taku_live.policy import load_policy
-from taku_live.recording import Recorder
-from taku_live.runtime import BUNDLED, Runtime
-from taku_live.scene import ARM, BINS, COLORS, GRIP, TABLE
-from taku_live.sim import World
+from dex.evaluation import recovery, sort
+from dex.policy import load_policy
+from dex.recording import Recorder
+from dex.runtime import BUNDLED, Runtime
+from dex.scene import ARM, BINS, COLORS, GRIP, TABLE
+from dex.sim import World
 
 
 def test_engine_and_idle(rt):

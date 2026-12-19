@@ -7,8 +7,8 @@ from pathlib import Path
 import mujoco as mj
 import numpy as np
 
-from taku_live.hanoi import PIECES, features, top
-from taku_live.hanoi_scene import SIZE, TRAIN, Bench, observe
+from dex.hanoi import PIECES, features, top
+from dex.hanoi_scene import SIZE, TRAIN, Bench, observe
 
 
 def collect(job):

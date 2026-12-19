@@ -1,8 +1,8 @@
 import pytest
 
-from taku_live.runtime import Runtime
-from taku_live.scene import compile_scene
-from taku_live.sim import World
+from dex.runtime import Runtime
+from dex.scene import compile_scene
+from dex.sim import World
 
 
 @pytest.fixture(scope="session")

@@ -8,9 +8,9 @@ import json
 import wave
 from pathlib import Path
 
-from taku_live.console_conductor import MODEL, audition
-from taku_live.console_headphones import validate_ear_state
-from taku_live.console_radio import HZ, RATE, N
+from dex.console_conductor import MODEL, audition
+from dex.console_headphones import validate_ear_state
+from dex.console_radio import HZ, RATE, N
 
 
 def verify(folder):

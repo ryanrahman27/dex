@@ -1,15 +1,15 @@
 # Studio 03 · Assembly workshop
 
-[Watch the 2× film](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/workshop.mp4) · [Film audit](../benchmarks/workshop/film.json) · [Release log](../benchmarks/workshop/release.json) · [Weights](../src/taku_live/checkpoints/workshop/skills.npz)
+[Watch the 2× film](https://github.com/ryanrahman27/dex/raw/refs/heads/main/docs/media/workshop.mp4) · [Film audit](../benchmarks/workshop/film.json) · [Release log](../benchmarks/workshop/release.json) · [Weights](../src/dex/checkpoints/workshop/skills.npz)
 
-A Taku robot opens a parts drawer, retrieves three switches for a miniature audio console, inserts their stems into open sockets, closes the drawer and presses a spring-loaded test button. A repair starts with misplaced parts and uses the drawer as temporary storage. The simulated test checks assembly and button travel. It does not simulate audio or electronics.
+Dex opens a parts drawer, retrieves three switches for a miniature audio console, inserts their stems into open sockets, closes the drawer and presses a spring-loaded test button. A repair starts with misplaced parts and uses the drawer as temporary storage. The simulated test checks assembly and button travel. It does not simulate audio or electronics.
 
 ## Try a work order
 
 After the [asset setup](../README.md#run-it), run the following from the repository root in Ubuntu.
 
 ```sh
-uv run --locked taku workshop --serve --port 8012
+uv run --locked dex workshop --serve --port 8012
 ```
 
 Open [the dashboard](http://127.0.0.1:8012), choose a preset and select **Run work order**. Each order starts a new scene. Only the initial setup places objects directly. During the order, free joints, a sliding rail, spring force, gravity, gripper friction and contact determine the outcome. **Stop** ends the current order. Change the seed to shuffle the parts and perturb the scene.
@@ -27,9 +27,9 @@ Socket numbers follow the black tally marks on the deck. Enter three positions u
 For a terminal run or film export, use
 
 ```sh
-uv run --locked taku workshop --start GBR --goal RGB --profile alloy --seed 70
-uv run --locked taku workshop --start RGB --goal=--- --profile compact --seed 89
-uv run --locked taku workshop --goal RGB --profile alloy --seed 70 --video runs/studio.mp4
+uv run --locked dex workshop --start GBR --goal RGB --profile alloy --seed 70
+uv run --locked dex workshop --start RGB --goal=--- --profile compact --seed 89
+uv run --locked dex workshop --goal RGB --profile alloy --seed 70 --video runs/studio.mp4
 ```
 
 The film replays the measured poses at 2× speed with separate spectator cameras, lighting, step labels and a short hold at the end. It never interpolates or replaces a failed manipulation. The live operator camera runs on a separate thread and can skip frames under load. The smaller RGB view shows the last sampled policy image.
@@ -37,7 +37,7 @@ The film replays the measured poses at 2× speed with separate spectator cameras
 ## Schedule skills from language
 
 ```sh
-uv run --locked taku workshop --serve --port 8013 --controller openai --model gpt-6.3-astra
+uv run --locked dex workshop --serve --port 8013 --controller openai --model gpt-6.3-astra
 ```
 
 Use a model available to your account. Set `OPENAI_API_KEY` in the terminal or enter the key at the hidden prompt. Open [the language dashboard](http://127.0.0.1:8013). The presets populate the instruction box in this mode. Editing the text changes the order. A nonempty instruction takes priority over the goal field and submits one billable request when run. Clearing it uses the local planner.
@@ -49,7 +49,7 @@ Use a model available to your account. Set `OPENAI_API_KEY` in the terminal or e
 | `GBR` | “Return all three keys to the drawer before rebuilding in red, gold, blue order. Test it after closing the drawer.” |
 | `RGB` | “Put the red and blue keys away. Leave only gold installed and close the drawer.” |
 
-The [language adapter](../src/taku_live/workshop_language.py) sends the instruction and one initial RGB image, together with the task rules. The model sees no object poses, segmentation IDs, simulator state or contact readings. It returns an ordered program of up to 18 calls, a final panel code and a test flag. The [validator](../src/taku_live/workshop_orders.py) checks every transition against the visually estimated initial panel before moving. Invalid schedules, occupied destinations, two simultaneous picks, an open drawer at the end and a test with missing parts are rejected. The model can still misread an instruction and propose a legal but unintended goal.
+The [language adapter](../src/dex/workshop_language.py) sends the instruction and one initial RGB image, together with the task rules. The model sees no object poses, segmentation IDs, simulator state or contact readings. It returns an ordered program of up to 18 calls, a final panel code and a test flag. The [validator](../src/dex/workshop_orders.py) checks every transition against the visually estimated initial panel before moving. Invalid schedules, occupied destinations, two simultaneous picks, an open drawer at the end and a test with missing parts are rejected. The model can still misread an instruction and propose a legal but unintended goal.
 
 The model schedules the chain once. Local vision and encoder feedback guide the arm, including finding the shuffled keys after the drawer opens. The controller checks progress after each skill and stops on a mismatch. It does not send a second request to repair a failed program. The release benchmark uses local schedules. A simulated provider response exercises the actual dispatcher and robot in the tests. No live model success rate is claimed.
 
@@ -63,7 +63,7 @@ The model schedules the chain once. Local vision and encoder feedback guide the 
 | `return_part` | Seat | Choose the first visibly free drawer pocket, then use the same seating policy. The audit records the resolved pocket. |
 | `test_panel` | Press | Close the fingers, depress the switch by at least 4 mm with measured finger contact and release to within 1.5 mm of rest. The lamps indicate a passed mechanical check. |
 
-The [independent audit](../src/taku_live/workshop_trials.py) checks every resting part after each call. Each one must touch its intended support, have no gripper contact, be within 1.8 mm of the installed height and 10 mm of center, remain upright and settle below 18 mm/s and 0.42 rad/s. A controller that reports success can still fail this check. Simulator data supplies the offline labels, rewards and pass/fail gate. Motion targets come from RGB and joint measurements.
+The [independent audit](../src/dex/workshop_trials.py) checks every resting part after each call. Each one must touch its intended support, have no gripper contact, be within 1.8 mm of the installed height and 10 mm of center, remain upright and settle below 18 mm/s and 0.42 rad/s. A controller that reports success can still fail this check. Simulator data supplies the offline labels, rewards and pass/fail gate. Motion targets come from RGB and joint measurements.
 
 ## What is learned
 

@@ -10,8 +10,8 @@ import mujoco as mj
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from taku_live.adaptive import AdaptiveNet
-from taku_live.pick_trials import laboratory, trial
+from dex.adaptive import AdaptiveNet
+from dex.pick_trials import laboratory, trial
 
 W, H = 1280, 720
 IVORY = (251, 247, 233)
@@ -99,9 +99,9 @@ def title(rgb, index, t, n, row, sensor):
         draw.line((0, H - y, W, H - y), fill=(9, 10, 12, int(168 * (1 - y / 176) ** 1.8)))
     draw.rounded_rectangle((46, 36, 250, 72), radius=7, fill=(12, 12, 12, 188))
     draw.ellipse((60, 49, 70, 59), fill=ACCENT)
-    draw.text((82, 43), "TAKU   /   LAB 01", font=font(19, True), fill=IVORY)
+    draw.text((82, 43), "DEX   /   LAB 01", font=font(19, True), fill=IVORY)
     if index == 0 and t / n < 0.40:
-        draw.text((46, 244), "Taku Live", font=font(75), fill=IVORY)
+        draw.text((46, 244), "Dex", font=font(75), fill=IVORY)
         draw.text((51, 350), "01    /    ADAPTIVE PICKING", font=font(21, True), fill=ACCENT)
     if index == 2 and sensor is not None:
         inset = Image.fromarray(sensor[1]).resize((196, 196), Image.Resampling.BILINEAR)

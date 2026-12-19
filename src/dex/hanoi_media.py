@@ -90,7 +90,7 @@ class Film:
                     draw = ImageDraw.Draw(frame, "RGBA")
                     draw.rectangle((0, 0, w, 77), fill=(10, 15, 19, 232))
                     draw.text(
-                        (36, 34), "TAKU    /    HANOI", font=font(22), anchor="lm", fill="#e6eeea"
+                        (36, 34), "DEX    /    HANOI", font=font(22), anchor="lm", fill="#e6eeea"
                     )
                     m = row["moves"][k - 1]
                     color = ("#ff684f", "#58e29a", "#78abff")[PIECES.index(m["piece"])]

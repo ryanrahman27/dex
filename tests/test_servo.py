@@ -6,9 +6,9 @@ from unittest.mock import patch
 import numpy as np
 import pytest
 
-from taku_live.runtime import BUNDLED, Request, Runtime
-from taku_live.servo import SIZE, ServoNet
-from taku_live.sim import World
+from dex.runtime import BUNDLED, Request, Runtime
+from dex.servo import SIZE, ServoNet
+from dex.sim import World
 
 
 @pytest.fixture
@@ -35,8 +35,8 @@ def test_continuous_reach_and_release(servo, monkeypatch):
             m.setattr(servo.world, name, forbidden)
         for name in ("held", "tip"):
             m.setattr(World, name, property(forbidden))
-        m.setattr("taku_live.vision.locate", forbidden)
-        m.setattr("taku_live.vision.color_masks", forbidden)
+        m.setattr("dex.vision.locate", forbidden)
+        m.setattr("dex.vision.color_masks", forbidden)
         pick = servo.execute("pick", "blue")
         assert pick["status"] == "SUCCEEDED" and pick["frames"] > pick["updates"] > 10
         assert set(servo.state()["available"]) == {"pick", "place"}

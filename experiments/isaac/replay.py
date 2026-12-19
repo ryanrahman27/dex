@@ -14,7 +14,7 @@ def export(stage, frames, root, lens, tracks=None, performance=None):
         from performance_sound import decode, grid
         from performance_sound import mix as render_mix
 
-        from taku_live.console_mix import transport
+        from dex.console_mix import transport
 
         bpm = performance["bpm"]
         rows = transport(frames + frames[-1:] * 150, bpm)

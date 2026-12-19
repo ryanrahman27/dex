@@ -2,9 +2,9 @@
 
 For the newer controller with randomized layouts and audio-only direction, see [RGB and headphone control](sensory.md). The film below uses the earlier controller.
 
-[Watch with sound](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-duet.mp4) · [Stereo master](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/benchmarks/duet/master.wav) · [Astra decisions](../benchmarks/duet/report.json) · [Trials](../benchmarks/duet/trials.json)
+[Watch with sound](https://github.com/ryanrahman27/dex/raw/refs/heads/main/docs/media/dex-duet.mp4) · [Stereo master](https://github.com/ryanrahman27/dex/raw/refs/heads/main/benchmarks/duet/master.wav) · [Astra decisions](../benchmarks/duet/report.json) · [Trials](../benchmarks/duet/trials.json)
 
-![Two arms working the pitch fader, jog and crossfader](media/taku-duet.jpg)
+![Two arms working the pitch fader, jog and crossfader](media/dex-duet.jpg)
 
 > Start B, match it to A by ear with the pitch slider, crossfade to 50% B once aligned, scratch B twice, then finish at 100% B.
 
@@ -14,14 +14,14 @@ Astra 6.3 chose the five gestures, requested four extra listens and ended the se
 
 ```sh
 uv sync --locked
-uv run python -m taku_live.console_live
+uv run python -m dex.console_live
 ```
 
 Open [the monitor](http://127.0.0.1:8794) and press **Play the session**. Replay uses no API key or GPU. For live use, follow the [GPU and SSH setup](listening.md#play-a-new-set). Use the same revision on both machines. The simulator accepts bounded requests for a single gesture and numeric corrections from the local headphone monitor. It never receives music files or the API key.
 
 ```sh
 uv run python scripts/fetch_records.py
-uv run python -m taku_live.console_live --vm my-gpu --astra
+uv run python -m dex.console_live --vm my-gpu --astra
 ```
 
 ### Continuous Astra direction
@@ -29,7 +29,7 @@ uv run python -m taku_live.console_live --vm my-gpu --astra
 Use `--continuous` with `--astra` to let the model review its next move during long reaches and blends. Enter a musical goal in the monitor. The example below cues B on a drum intro and leaves every gesture to the model. Adjust the cue for your own track. Use recordings you have permission to send to OpenAI. The local key prompt masks input.
 
 ```sh
-uv run python -m taku_live.console_live --vm my-gpu --astra --continuous \
+uv run python -m dex.console_live --vm my-gpu --astra --continuous \
   --tracks "/music/first.mp3" "/music/second.mp3" --intro-cue 7.31 --limit 20
 ```
 
@@ -42,7 +42,7 @@ Try “Make a smooth two-handed transition from A into B. B has a short drum int
 ### Let Astra mix by ear
 
 ```sh
-uv run python -m taku_live.console_live --vm my-gpu --astra --by-ear \
+uv run python -m dex.console_live --vm my-gpu --astra --by-ear \
   --tracks "/music/first.mp3" "/music/second.mp3" --limit 72
 ```
 
@@ -59,7 +59,7 @@ Each set can incur up to `--limit` paid requests. The default is 10, which may b
 Add `--reactive` to `--astra --by-ear` on a matching client and Isaac worker. This mode keeps the same paid request limit. Start with a short set and watch the per-request and physical motion times separately.
 
 ```sh
-uv run python -m taku_live.console_live --vm my-gpu --astra --by-ear --reactive \
+uv run python -m dex.console_live --vm my-gpu --astra --by-ear --reactive \
   --tracks "/music/first.mp3" "/music/second.mp3" --limit 64
 ```
 
@@ -96,15 +96,15 @@ The film smooths packet arrival jitter within each gesture and interpolates link
 For a private mix from your own local files, omit `--astra`. With `--intro-cue` the default sequence presses Loop on the stopped incoming deck, starts it, matches it, fades over, then releases the loop. Pick a time in seconds with at least six seconds of pre-roll and four clean beats ahead. The loop length freezes at the physical button press. Playback continues for 26 seconds after the last gesture.
 
 ```sh
-uv run python -m taku_live.console_live --vm my-gpu \
+uv run python -m dex.console_live --vm my-gpu \
   --tracks "/music/first.mp3" "/music/second.mp3" --intro-cue 7.31
 ```
 
-The SSH helper accepts the same options after the port. Use `TAKU_DECKS=2 TAKU_MANUAL=1 bash scripts/dj.sh my-gpu 22 --tracks A.mp3 B.mp3 --intro-cue 7.31` and open [port 8795](http://127.0.0.1:8795). A live Astra set sends clips of the mix and camera images to OpenAI and incurs API charges. Only enable this mode for tracks you have permission to process that way.
+The SSH helper accepts the same options after the port. Use `DEX_DECKS=2 DEX_MANUAL=1 bash scripts/dj.sh my-gpu 22 --tracks A.mp3 B.mp3 --intro-cue 7.31` and open [port 8795](http://127.0.0.1:8795). A live Astra set sends clips of the mix and camera images to OpenAI and incurs API charges. Only enable this mode for tracks you have permission to process that way.
 
 ## What moves the music
 
-- **Listening.** The [onset network](../src/taku_live/console_listen.py) consumes spectral changes in eight bands. A period search and phase estimator read pre-fader music. The monitor re-auditions the preceding source window at the current slider speed roughly once per second. This is a digital headphone tap, with knowledge of playhead positions and fader readings. It does not use filenames, tags, supplied grids or reference tempos. The first minute supplies candidate cue points.
+- **Listening.** The [onset network](../src/dex/console_listen.py) consumes spectral changes in eight bands. A period search and phase estimator read pre-fader music. The monitor re-auditions the preceding source window at the current slider speed roughly once per second. This is a digital headphone tap, with knowledge of playhead positions and fader readings. It does not use filenames, tags, supplied grids or reference tempos. The first minute supplies candidate cue points.
 - **Pitch and jog.** A learned controller proposes a fader position from the acoustic tempo ratio. The gripper closes on the physical cap and follows a sliding target. A feedback rule requests small re-adjustments and turns a phase discrepancy into a signed jog angle. The hand can release and regrip for a longer turn. Only measured slider displacement sets sustained rate. A turn of the spindle while nudging advances or retards the audio by 1.8 seconds per revolution. Scratch mode uses the separate learned stroke actor and returns to the running clock. Both Sync buttons are rejected.
 - **Both hands.** For `matchB`, the left hand works B. During the subsequent crossfade it stays on the wheel and receives new nudge goals every 13 physics control steps. The right hand moves the crossfader. `matchA` swaps roles. For the reverse direction, start with B audible and both decks playing. A manual pitch gesture cancels the match. A match authorizes physical adjustments during the gesture and subsequent blends. It cannot hold two free-running tracks in phase indefinitely once both hands have withdrawn.
 - **Skills.** The left arm runs the trained right-arm joint network with reflected joint signs, positions and rotations. Both arms have physical finger pads and independent actuators. Wrist RGB refines nominal addresses on a known faceplate. Learned reach, motor, grasp and scratch policies run inside programmed approach, contact, verification and release phases. Fader paths, jog error conversion, the decision to regrip and hand assignment are programmed. Both arms grasp the center spindles. Rim brushing, free-form board localization and whole-body collision avoidance remain open. A minimum fingertip separation check supplements finger physics.

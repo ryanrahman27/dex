@@ -8,7 +8,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-CHECKPOINTS = ROOT / "src/taku_live/checkpoints/rotary"
+CHECKPOINTS = ROOT / "src/dex/checkpoints/rotary"
 
 
 def command(name, row, args):

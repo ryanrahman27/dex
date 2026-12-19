@@ -5,12 +5,12 @@ import math
 import numpy as np
 import pytest
 
-from taku_live.console_contact import Contact
-from taku_live.console_scene import Layout
-from taku_live.console_score import grade
-from taku_live.console_vision import measure_handle, pointer
-from taku_live.joint_policy import Actor
-from taku_live.joint_vision import Face, Lens
+from dex.console_contact import Contact
+from dex.console_scene import Layout
+from dex.console_score import grade
+from dex.console_vision import measure_handle, pointer
+from dex.joint_policy import Actor
+from dex.joint_vision import Face, Lens
 
 
 def synthetic(lens, layout, xy, h):
@@ -125,7 +125,7 @@ def test_only_bounded_instrument_plans():
     import json
     from types import SimpleNamespace
 
-    from taku_live.console_plan import generate, validate
+    from dex.console_plan import generate, validate
 
     take = {"tasks": ["patch", "level", "dial", "key"], "level": 78, "angle": 22}
 
@@ -152,7 +152,7 @@ def test_published_episode(monkeypatch):
     import json
     from pathlib import Path
 
-    from taku_live.console_score import load_take
+    from dex.console_score import load_take
 
     monkeypatch.syspath_prepend("experiments/isaac")
     from taku import Taku

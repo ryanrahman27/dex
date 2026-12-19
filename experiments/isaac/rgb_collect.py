@@ -8,9 +8,9 @@ import numpy as np
 from rgb_domain import TASKS, TRAIN, mount, survey, vary
 from run import launch
 
-from taku_live.console_scene import FINISHES, Layout, domain
-from taku_live.joint_policy import Actor, rz
-from taku_live.joint_vision import Lens, frame
+from dex.console_scene import FINISHES, Layout, domain
+from dex.joint_policy import Actor, rz
+from dex.joint_vision import Lens, frame
 
 
 def collect(app, args):

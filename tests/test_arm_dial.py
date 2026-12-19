@@ -8,11 +8,11 @@ import mujoco as mj
 import numpy as np
 from fastapi.testclient import TestClient
 
-from taku_live.arm_app import Run, app_for
-from taku_live.arm_dial import Eyes, Trial
-from taku_live.arm_scene import Bench, sample
-from taku_live.rotary import WEIGHTS
-from taku_live.scene import ARM
+from dex.arm_app import Run, app_for
+from dex.arm_dial import Eyes, Trial
+from dex.arm_scene import Bench, sample
+from dex.rotary import WEIGHTS
+from dex.scene import ARM
 
 
 def test_pose_sampler():

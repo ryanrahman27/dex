@@ -45,7 +45,7 @@ Normal RGB had a median error of 2.97 mm and 95th percentile of 7.56 mm. Mispair
 
 ## Physical evaluation
 
-Each trial requests play B, pitch B to −6.25%, filter A to 24°, crossfade to 40% and 100% B, then cue A. The six checks require correct movement and withdrawal. Missing steps count as misses. Button order must also match. See [mechanism tolerances](../src/taku_live/console_mix.py) and [the trial driver](../experiments/isaac/deck_trial.py). These sequences test manipulation independently of Astra, audio and jog timing.
+Each trial requests play B, pitch B to −6.25%, filter A to 24°, crossfade to 40% and 100% B, then cue A. The six checks require correct movement and withdrawal. Missing steps count as misses. Button order must also match. See [mechanism tolerances](../src/dex/console_mix.py) and [the trial driver](../experiments/isaac/deck_trial.py). These sequences test manipulation independently of Astra, audio and jog timing.
 
 | Controller and overhead input | Seeds | Complete trials | Successful steps |
 | --- | --- | ---: | ---: |
@@ -59,7 +59,7 @@ In the physical stress test only the overhead survey is darkened to 48% intensit
 
 ## Reproduce
 
-Use matching code and weights on both machines. Follow the [GPU and SSH setup](listening.md#play-a-new-set). The visual checkpoints are in `src/taku_live/checkpoints/performance`. To test the two licensed tracks without model calls, run locally from the project root.
+Use matching code and weights on both machines. Follow the [GPU and SSH setup](listening.md#play-a-new-set). The visual checkpoints are in `src/dex/checkpoints/performance`. To test the two licensed tracks without model calls, run locally from the project root.
 
 ```sh
 uv run python scripts/fetch_records.py
@@ -69,7 +69,7 @@ uv run python -m experiments.isaac.deck_session --vm my-gpu --seed 71041 --out r
 For **paid** by-ear direction, launch the dashboard, enter a key locally and start one set. The model may select a different sequence. With a remote worker, the API key stays on the client.
 
 ```sh
-uv run python -m taku_live.console_live --vm my-gpu --sensory --astra --by-ear --reactive --seed 71041 --limit 48
+uv run python -m dex.console_live --vm my-gpu --sensory --astra --by-ear --reactive --seed 71041 --limit 48
 ```
 
 Verify a live Astra recording with `uv run python -m experiments.isaac.verify_direction runs/radio/SESSION`. It checks the logged model-facing fields, audio hashes and dispatch timestamps. The surrounding log also contains local diagnostic meters. For the licensed pair, copy the worker's `runs/radio/JOB/episode.json` into the matching local session directory using the job ID in its report. The checker accepts `timeline.jsonl` or `timeline.jsonl.gz`. Run `uv run python -m experiments.isaac.duet_benchmark SESSION_DIR --records assets/records --allow-hold`. Omit the flag to require simultaneous wheel and fader displacement. This reference assumes B follows A, forward playback and no loops.
@@ -79,7 +79,7 @@ Verify a live Astra recording with `uv run python -m experiments.isaac.verify_di
 Add `--phrase-aware` to the sensory command for a local cue preview. Use it for steady music with an instrumental intro. This option changes what the listening controller can hear. The original streaming mode above remains available.
 
 ```sh
-uv run python -m taku_live.console_live --vm my-gpu --sensory --phrase-aware --astra --by-ear --reactive --seed 226 --limit 64 --tracks "/music/A.mp3" "/music/B.mp3"
+uv run python -m dex.console_live --vm my-gpu --sensory --phrase-aware --astra --by-ear --reactive --seed 226 --limit 64 --tracks "/music/A.mp3" "/music/B.mp3"
 ```
 
 The local listener auditions up to 48 seconds of B from the selected cue before playback. It compares tempo over the first eight and twelve seconds and checks the spectral texture of repeated one-, two- and four-bar passages. A sustained change gives an estimated deadline for the transition. Astra gets an estimated countdown when available, the opening loop request if active and guidance to keep lead vocals separate. The long preview stays local. The deadline is an arrangement estimate. A new instrument can trigger it and a repeating vocal can go undetected.
@@ -103,7 +103,7 @@ An opening loop can stop repeating before the gripper withdraws from the button.
 Add `--bass-swap` for a directed A to B mix. This mode adds a musical goal to the listening instructions. The model chooses individual requests, timing and filter strengths. It hears the master and gets the same cue and action information as the other phrase-aware runs. The robot still uses wrist images and encoders locally.
 
 ```sh
-uv run python -m taku_live.console_live --vm my-gpu --sensory --phrase-aware --bass-swap --astra --by-ear --reactive --seed 226 --limit 64 --tracks "/music/A.mp3" "/music/B.mp3"
+uv run python -m dex.console_live --vm my-gpu --sensory --phrase-aware --bass-swap --astra --by-ear --reactive --seed 226 --limit 64 --tracks "/music/A.mp3" "/music/B.mp3"
 ```
 
 The paired skill is called `bassSwap`. It requires a previous bass cut on B, matched B and a crossfader request near the middle. These checks use the history of released requests. The existing `filterB` skill prepares the incoming deck. During the paired gesture each hand grips its own filter, waits for the headphone controller to confirm the beat and steers its own dial using a shared learned wrist reader, contact policy and joint controller. The target is a positive high-pass angle of 21–29° on A and the neutral position on B. The fader stays put until a separate request moves it. The post-run evaluator checks simultaneous movement of both filter mechanisms, the final angles, jaw opening and the crossfader position.
@@ -160,7 +160,7 @@ One of 25 requests failed to connect. Overlapping successful audio clips covered
 Run physical checks on the Isaac host in a fresh output folder. For a noisy trial add `--ablation dark_noise` to the trial command. Use `--ablation blank` for a rejection check.
 
 ```sh
-source /workspace/taku-runtime/isaac-env.sh
+source /workspace/dex-runtime/isaac-env.sh
 export PYTHONPATH=src
 python experiments/isaac/deck_trial.py --seed 83000 --count 36 --out runs/sensory/physical
 python -m experiments.isaac.deck_summary runs/sensory/physical --seed 83000 --count 36
@@ -180,6 +180,6 @@ python experiments/isaac/deck_slider.py --data runs/sensory/train --steps 4800 -
 python experiments/isaac/deck_capture.py --wide --seed 74500 --count 960 --out runs/sensory/wide
 python experiments/isaac/deck_slider.py --data runs/sensory/wide --steps 1200 --pretrain runs/sensory/weights/sliders.pt --out runs/sensory/weights/wide_sliders.pt
 python experiments/isaac/performance_data.py --turn --seed 1412 --count 2400 --out runs/sensory/closeup
-python experiments/isaac/rgb_train.py turn --data runs/sensory/closeup --out runs/sensory/weights --pretrain src/taku_live/checkpoints/rgb/turn.pt --steps 2400 --lr 0.00023 --batch 72
+python experiments/isaac/rgb_train.py turn --data runs/sensory/closeup --out runs/sensory/weights --pretrain src/dex/checkpoints/rgb/turn.pt --steps 2400 --lr 0.00023 --batch 72
 python experiments/isaac/deck_eval.py --weights runs/sensory/weights/survey.pt --data runs/sensory/eval --out runs/sensory/metrics.json
 ```

@@ -7,11 +7,11 @@ from pathlib import Path
 import mujoco as mj
 import numpy as np
 
-from taku_live.arm_kinematics import VerticalArm
-from taku_live.arm_scene import DESIGNS
-from taku_live.joint_dial import JointTrial
-from taku_live.joint_policy import DIRECT, Actor
-from taku_live.joint_scene import Station
+from dex.arm_kinematics import VerticalArm
+from dex.arm_scene import DESIGNS
+from dex.joint_dial import JointTrial
+from dex.joint_policy import DIRECT, Actor
+from dex.joint_scene import Station
 
 
 def forbidden(*args, **kwargs):

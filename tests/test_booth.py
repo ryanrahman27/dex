@@ -12,8 +12,8 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
-from taku_live import console_booth as booth
-from taku_live.console_score import grade, load_take
+from dex import console_booth as booth
+from dex.console_score import grade, load_take
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = ROOT / "benchmarks/booth"

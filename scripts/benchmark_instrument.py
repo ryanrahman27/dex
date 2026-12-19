@@ -9,10 +9,10 @@ from pathlib import Path
 
 import numpy as np
 
-from taku_live.instrument import Policy
-from taku_live.instrument_scene import TEST, TRAIN
-from taku_live.instrument_trials import lab, mission
-from taku_live.instrument_vision import WEIGHTS
+from dex.instrument import Policy
+from dex.instrument_scene import TEST, TRAIN
+from dex.instrument_trials import lab, mission
+from dex.instrument_vision import WEIGHTS
 
 
 def run(job):

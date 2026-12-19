@@ -8,10 +8,10 @@ from time import perf_counter
 
 import numpy as np
 
-from taku_live.workshop import SCHEMA, Policy
-from taku_live.workshop_orders import plan
-from taku_live.workshop_scene import TRAIN, TRAVEL
-from taku_live.workshop_trials import laboratory, mission
+from dex.workshop import SCHEMA, Policy
+from dex.workshop_orders import plan
+from dex.workshop_scene import TRAIN, TRAVEL
+from dex.workshop_trials import laboratory, mission
 
 
 def adapt(policy, x):

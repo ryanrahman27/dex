@@ -4,7 +4,7 @@ let running = false;
 let ready = false;
 async function request(url, body) {
   const res = await fetch(url, body === undefined ? {} : {
-    method: "POST", headers: {"Content-Type":"application/json", "X-Taku":"dashboard"},
+    method: "POST", headers: {"Content-Type":"application/json", "X-Dex":"dashboard"},
     body: JSON.stringify(body)
   });
   const data = await res.json();

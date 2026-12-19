@@ -5,8 +5,8 @@ from io import BytesIO
 
 import pytest
 
-from taku_live.console_performance import step
-from taku_live.console_revisions import LiveInput
+from dex.console_performance import step
+from dex.console_revisions import LiveInput
 
 
 def test_interleaving_and_late_edits():

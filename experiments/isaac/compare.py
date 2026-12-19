@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
-from taku_live.console_score import grade, load_take
+from dex.console_score import grade, load_take
 
 FPS = 24
 SPEED = 3
@@ -86,7 +86,7 @@ def draw(folder, episodes, report, indices, now, end):
     def label(x, y, s, size, col=WHITE, face="mono", anchor="ls"):
         d.text((x, y), s, font=font(size, face), fill=col, anchor=anchor)
 
-    label(42, 61, "TAKU    /    ISAAC SIM 6     +     ASTRA 6.3", 24, ICE)
+    label(42, 61, "DEX    /    ISAAC SIM 6     +     ASTRA 6.3", 24, ICE)
     plan = episodes[0]
     names = {
         "patch": "Patch",

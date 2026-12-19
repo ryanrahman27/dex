@@ -7,9 +7,9 @@ from pathlib import Path
 
 import numpy as np
 
-from taku_live.instrument import Actor, Policy
-from taku_live.instrument_scene import TRAIN
-from taku_live.instrument_trials import execute, lab, scan, score
+from dex.instrument import Actor, Policy
+from dex.instrument_scene import TRAIN
+from dex.instrument_trials import execute, lab, scan, score
 
 # Grip heights, apertures, tangential and linear compensation, insertion overtravel in mm.
 LIMITS = np.array(

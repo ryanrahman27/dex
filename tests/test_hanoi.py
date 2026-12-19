@@ -11,14 +11,14 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
-from taku_live import hanoi_trials
-from taku_live.hanoi import PADS, PIECES, SCHEMA, WEIGHTS, HanoiNet, StackSkill, legal, moved, plan
-from taku_live.hanoi_app import Desk, Request, app_for
-from taku_live.hanoi_goals import code, configuration, interpret, length, route
-from taku_live.hanoi_scene import TEST, TRAIN, observe
-from taku_live.hanoi_trials import laboratory, mission
-from taku_live.planner import OpenAIPlanner, PlanningError
-from taku_live.sim import World
+from dex import hanoi_trials
+from dex.hanoi import PADS, PIECES, SCHEMA, WEIGHTS, HanoiNet, StackSkill, legal, moved, plan
+from dex.hanoi_app import Desk, Request, app_for
+from dex.hanoi_goals import code, configuration, interpret, length, route
+from dex.hanoi_scene import TEST, TRAIN, observe
+from dex.hanoi_trials import laboratory, mission
+from dex.planner import OpenAIPlanner, PlanningError
+from dex.sim import World
 
 
 def test_full_state_graph_and_checkpoints():
@@ -154,7 +154,7 @@ def test_dashboard_guards():
         assert c.get("/config").json()["model"] is None
         assert c.get("/state").json()["status"] == "Ready"
         assert c.post("/stop").status_code == 403
-        headers = {"X-Taku": "dashboard"}
+        headers = {"X-Dex": "dashboard"}
         assert (
             c.post("/stop", headers={**headers, "Origin": "http://other.test"}).status_code == 403
         )

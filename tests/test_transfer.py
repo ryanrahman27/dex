@@ -6,14 +6,14 @@ import mujoco as mj
 import numpy as np
 import pytest
 
-from taku_live.adaptive import AdaptiveNet, AdaptivePick
-from taku_live.evaluation import grade_claims
-from taku_live.recording import Recorder
-from taku_live.runtime import Request, Runtime
-from taku_live.sim import World
-from taku_live.transfer import SCHEMA, ReactivePlace, TransferNet, tray_descriptor
-from taku_live.transfer_trials import laboratory, trial
-from taku_live.trays import SlidingWorld, arrange, centers, contained
+from dex.adaptive import AdaptiveNet, AdaptivePick
+from dex.evaluation import grade_claims
+from dex.recording import Recorder
+from dex.runtime import Request, Runtime
+from dex.sim import World
+from dex.transfer import SCHEMA, ReactivePlace, TransferNet, tray_descriptor
+from dex.transfer_trials import laboratory, trial
+from dex.trays import SlidingWorld, arrange, centers, contained
 
 
 def test_lift_deadline_does_not_extend_search():
@@ -43,8 +43,8 @@ def test_reactive_pick_place_without_oracles(model, monkeypatch):
                 m.setattr(World, n, property(forbidden))
             for n in ("solve", "tip"):
                 m.setattr(rt.world.c, n, forbidden)
-            m.setattr("taku_live.neural.DirectMotion.step", forbidden)
-            m.setattr("taku_live.sensors.read_encoders", forbidden)
+            m.setattr("dex.neural.DirectMotion.step", forbidden)
+            m.setattr("dex.sensors.read_encoders", forbidden)
             assert rt.execute("pick", "green")["status"] == "SUCCEEDED"
             event = rt.execute("place", "right")
             assert event["status"] == "SUCCEEDED"

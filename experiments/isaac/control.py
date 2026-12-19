@@ -4,11 +4,11 @@ import numpy as np
 from PIL import Image
 from taku import OPEN
 
-from taku_live.console_contact import Contact
-from taku_live.console_scene import CENTERS, TRAVEL
-from taku_live.console_vision import measure_handle, pointer
-from taku_live.joint_policy import rz
-from taku_live.joint_vision import Face, Lens
+from dex.console_contact import Contact
+from dex.console_scene import CENTERS, TRAVEL
+from dex.console_vision import measure_handle, pointer
+from dex.joint_policy import rz
+from dex.joint_vision import Face, Lens
 
 
 class Controller:

@@ -8,9 +8,9 @@ The Isaac studio uses the [Studio Small 09 HDRI](https://polyhaven.com/a/studio_
 
 ## Music in the listening experiment
 
-[“Enter the Party”](https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1100240) and [“EDM Detection Mode”](https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1500026) by Kevin MacLeod (incompetech.com) are licensed under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). The audio in `benchmarks/listening/master.wav` and `docs/media/taku-listening.mp4` uses excerpts, changes playback speed and pitch, scratches, adjusts levels and mixes the two recordings. Credit the artist, link the license and describe any further changes when sharing the mix. The tracks retain their Creative Commons license. The MIT license applies to the original code and weights.
+[“Enter the Party”](https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1100240) and [“EDM Detection Mode”](https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1500026) by Kevin MacLeod (incompetech.com) are licensed under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). The audio in `benchmarks/listening/master.wav` and `docs/media/dex-listening.mp4` uses excerpts, changes playback speed and pitch, scratches, adjusts levels and mixes the two recordings. Credit the artist, link the license and describe any further changes when sharing the mix. The tracks retain their Creative Commons license. The MIT license applies to the original code and weights.
 
-The earlier `benchmarks/duet/master.wav` and `docs/media/taku-duet.mp4` also contain excerpts of the same two Kevin MacLeod tracks, with playback rate, pitch, scratching, level and mix changes.
+The earlier `benchmarks/duet/master.wav` and `docs/media/dex-duet.mp4` also contain excerpts of the same two Kevin MacLeod tracks, with playback rate, pitch, scratching, level and mix changes.
 
 ## Robot
 
@@ -29,4 +29,4 @@ The studio uses the following [CC0 assets from Poly Haven](https://polyhaven.com
 - [Metal Tool Chest](https://polyhaven.com/a/metal_tool_chest) by John Hutcheson and Yann Kervran
 - [Wood Table 001](https://polyhaven.com/a/wood_table_001) by Dimitrios Savva and Rico Cilliers
 
-The meshes in `src/taku_live/studio` are static, flattened OBJ conversions of the upstream glTF files, recentered and reoriented for the workbench. The 1K diffuse textures were transcoded to PNG. The chest is a background prop. The working drawer, switch modules, socket deck and test button are original geometry sized for the gripper. Their motion and contact checks are simulated in MuJoCo.
+The meshes in `src/dex/studio` are static, flattened OBJ conversions of the upstream glTF files, recentered and reoriented for the workbench. The 1K diffuse textures were transcoded to PNG. The chest is a background prop. The working drawer, switch modules, socket deck and test button are original geometry sized for the gripper. Their motion and contact checks are simulated in MuJoCo.

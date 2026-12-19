@@ -2,9 +2,9 @@
 
 import numpy as np
 
-from taku_live.console_performance import PANEL, PARTS, SLIDE
-from taku_live.joint_policy import rz
-from taku_live.joint_vision import Lens, unit
+from dex.console_performance import PANEL, PARTS, SLIDE
+from dex.joint_policy import rz
+from dex.joint_vision import Lens, unit
 
 RES = (576, 384)
 WING = 0.050

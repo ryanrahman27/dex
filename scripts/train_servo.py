@@ -10,10 +10,10 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
-from taku_live.scene import BINS, COLORS, TABLE
-from taku_live.servo import LABELS, SCHEMA, SIZE, ServoNet, servo_view
-from taku_live.sim import HOVER, World
-from taku_live.vision import LOOK, color_masks
+from dex.scene import BINS, COLORS, TABLE
+from dex.servo import LABELS, SCHEMA, SIZE, ServoNet, servo_view
+from dex.sim import HOVER, World
+from dex.vision import LOOK, color_masks
 
 
 def examples(count, seed):

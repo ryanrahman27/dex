@@ -8,9 +8,9 @@ import numpy as np
 import torch
 from torch import nn
 
-from taku_live.arm_kinematics import VerticalArm
-from taku_live.arm_scene import build
-from taku_live.scene import ARM
+from dex.arm_kinematics import VerticalArm
+from dex.arm_scene import build
+from dex.scene import ARM
 
 
 def device(x):

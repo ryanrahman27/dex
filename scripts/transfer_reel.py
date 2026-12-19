@@ -10,9 +10,9 @@ import numpy as np
 from pick_reel import ACCENT, IVORY, H, W, camera, font, studio
 from PIL import Image, ImageDraw
 
-from taku_live.adaptive import AdaptiveNet
-from taku_live.transfer import TransferNet
-from taku_live.transfer_trials import laboratory, trial
+from dex.adaptive import AdaptiveNet
+from dex.transfer import TransferNet
+from dex.transfer_trials import laboratory, trial
 
 SHOTS = [("faceted", 37000, "combined"), ("mixed", 35001, "occupied")]
 
@@ -25,7 +25,7 @@ def frame_text(image, index, row, t, phase, first_place, length, elapsed):
         d.line((0, H - 1 - j, W, H - 1 - j), fill=(9, 11, 13, int(194 * (1 - j / 196) ** 1.65)))
     d.rounded_rectangle((44, 36, 273, 73), radius=8, fill=(14, 14, 13, 193))
     d.ellipse((59, 50, 68, 59), fill=ACCENT)
-    d.text((79, 43), "TAKU   /   LAB 02", font=font(19, True), fill=IVORY)
+    d.text((79, 43), "DEX   /   LAB 02", font=font(19, True), fill=IVORY)
     d.rounded_rectangle((1030, 36, 1236, 73), radius=8, fill=(14, 14, 13, 193))
     d.text((1047, 43), f"{index + 1:02}   /   {elapsed:05.2f} S", font=font(19, True), fill=IVORY)
     step = row["steps"][0]

@@ -5,11 +5,11 @@ import json
 import numpy as np
 import pytest
 
+from dex.console_score import load_take
 from experiments.isaac.duet_audio import RATE, extended_intro
 from experiments.isaac.duet_benchmark import measure
 from experiments.isaac.duet_demo import TAKE
 from experiments.isaac.film_motion import pose_clock, read_rows
-from taku_live.console_score import load_take
 
 
 def test_open_trace_agrees_with_the_performance():

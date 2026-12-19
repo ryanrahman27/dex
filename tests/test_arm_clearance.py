@@ -3,10 +3,10 @@
 import numpy as np
 import pytest
 
+from dex.console_scene import Layout
+from dex.joint_policy import rz
 from experiments.isaac.arm_clearance import Clearance, cells, separation
 from experiments.isaac.deck_domain import arrange
-from taku_live.console_scene import Layout
-from taku_live.joint_policy import rz
 
 
 def test_paired_deck_keeps_both_channel_layouts_and_expands_center():

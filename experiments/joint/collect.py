@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
-from taku_live.joint_scene import Station
+from dex.joint_scene import Station
 
 
 def collect(a):

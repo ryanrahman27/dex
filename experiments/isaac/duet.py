@@ -4,8 +4,8 @@ import numpy as np
 from performance_arm import DeckArm
 from taku import OPEN
 
-from taku_live.console_performance import PANEL, SLIDE
-from taku_live.joint_policy import rz
+from dex.console_performance import PANEL, SLIDE
+from dex.joint_policy import rz
 
 SIGNS = np.array([1, -1, -1, 1, -1, 1, -1])
 MIRROR = np.diag([1, -1, 1])

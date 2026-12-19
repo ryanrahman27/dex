@@ -6,7 +6,7 @@ import numpy as np
 from PIL import Image
 from rgb_domain import mount, survey, vary
 
-from taku_live.joint_vision import Lens
+from dex.joint_vision import Lens
 
 
 def decorate(stage, seed, booth=False):

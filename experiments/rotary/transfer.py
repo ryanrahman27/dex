@@ -7,7 +7,7 @@ from pathlib import Path
 import mujoco
 import numpy as np
 
-from taku_live.rotary_scene import DESIGNS, rollout
+from dex.rotary_scene import DESIGNS, rollout
 
 
 def benchmark(n, seed, out, shifted=False):

@@ -3,12 +3,12 @@
 import numpy as np
 import pytest
 
-from taku_live.adaptive import SCHEMA, AdaptiveNet, AdaptivePick, swatch
-from taku_live.eyes import capture
-from taku_live.pick_trials import laboratory, trial
-from taku_live.runtime import Request, Runtime
-from taku_live.sensors import proprioception
-from taku_live.sim import World
+from dex.adaptive import SCHEMA, AdaptiveNet, AdaptivePick, swatch
+from dex.eyes import capture
+from dex.pick_trials import laboratory, trial
+from dex.runtime import Request, Runtime
+from dex.sensors import proprioception
+from dex.sim import World
 
 
 @pytest.fixture
@@ -33,8 +33,8 @@ def test_adaptive_chain_without_privileged_inputs(adaptive, monkeypatch):
             m.setattr(World, n, property(forbidden))
         for n in ("solve", "tip"):
             m.setattr(rt.world.c, n, forbidden)
-        m.setattr("taku_live.neural.DirectMotion.step", forbidden)
-        m.setattr("taku_live.sensors.read_encoders", forbidden)
+        m.setattr("dex.neural.DirectMotion.step", forbidden)
+        m.setattr("dex.sensors.read_encoders", forbidden)
         event = rt.execute("pick", "blue")
         assert event["status"] == "SUCCEEDED"
         assert event["frames"] == event["updates"] < 103

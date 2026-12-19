@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 from uuid import uuid4
 
-from taku_live.console_plan import validate_receipt
+from dex.console_plan import validate_receipt
 
 SCENE = ["--rgb", "--booth", "--recover-obstruction", "--seed", "226", "--style", "loft"]
 

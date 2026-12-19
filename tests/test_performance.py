@@ -14,10 +14,10 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
-from taku_live.console_decks import app_for
-from taku_live.console_mix import HZ, RATE, TICK, assess, edit_timeline, measures, transport
-from taku_live.console_performance import DEMO, PARTS, example, plan, receipt_ok, step, validate
-from taku_live.console_score import load_take
+from dex.console_decks import app_for
+from dex.console_mix import HZ, RATE, TICK, assess, edit_timeline, measures, transport
+from dex.console_performance import DEMO, PARTS, example, plan, receipt_ok, step, validate
+from dex.console_score import load_take
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = ROOT / "benchmarks/performance"

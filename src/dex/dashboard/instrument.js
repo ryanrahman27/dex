@@ -9,7 +9,7 @@ const examples = {
   Recover: ["fader 80, dial 28, plug in", "Set the fader to 80, dial to 28, then plug in."]
 };
 async function request(url, body) {
-  const response = await fetch(url,body?{method:"POST",headers:{"Content-Type":"application/json","X-Taku":"dashboard"},body:JSON.stringify(body)}:{});
+  const response = await fetch(url,body?{method:"POST",headers:{"Content-Type":"application/json","X-Dex":"dashboard"},body:JSON.stringify(body)}:{});
   const data = await response.json();
   if (!response.ok) throw new Error(typeof data.detail==="string"?data.detail:"Check the step list and seed.");
   return data;

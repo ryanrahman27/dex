@@ -13,9 +13,9 @@ from performance_film import INTRO, OUTRO
 from performance_sound import decode, grid, mix
 from PIL import Image, ImageDraw
 
-from taku_live.console_mix import HZ, TICK, assess, edit_timeline
-from taku_live.console_performance import kind
-from taku_live.console_score import load_take
+from dex.console_mix import HZ, TICK, assess, edit_timeline
+from dex.console_performance import kind
+from dex.console_score import load_take
 
 WHITE = "#faf6ea"
 TEAL = "#77e9d2"
@@ -65,7 +65,7 @@ def overlay(im, ep, frame, row, idx, n, source, peaks):
     d = ImageDraw.Draw(im)
     for j, top in enumerate((53, 42, 60)):
         rect(60 + 15 * j, top, 69 + 15 * j, 78, AMBER)
-    label(118, 78, "TAKU", 33, WHITE, "display")
+    label(118, 78, "DEX", 33, WHITE, "display")
     label(1858, 76, "ISAAC SIM 6     /     PHYSX", 21, WHITE, "mono", "rs")
     doc = ep["performance"]
     planner = "ASTRA 6.3" if doc["model"] == "gpt-6.3-astra" else "LOCAL SCORE"
@@ -150,7 +150,7 @@ def overlay(im, ep, frame, row, idx, n, source, peaks):
 
 
 def default_moves():
-    from taku_live.console_performance import example
+    from dex.console_performance import example
 
     return example()
 

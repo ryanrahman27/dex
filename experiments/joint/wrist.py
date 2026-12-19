@@ -8,12 +8,12 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
+from dex.joint_scene import Station, set_rotation
+from dex.joint_vision import Lens, frame
+from dex.rotary import WEIGHTS
+from dex.scene import FINGERS
 from experiments.joint.motor import Chain
 from experiments.rotary.vision import Reader
-from taku_live.joint_scene import Station, set_rotation
-from taku_live.joint_vision import Lens, frame
-from taku_live.rotary import WEIGHTS
-from taku_live.scene import FINGERS
 
 
 def samples(a):

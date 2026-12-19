@@ -1,6 +1,6 @@
 # Three-station manipulation
 
-[Watch a seven-move run](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/hanoi.mp4) · [Per-mission results](../benchmarks/hanoi/release.json) · [Policy weights](../src/taku_live/checkpoints/hanoi/skills.npz)
+[Watch a seven-move run](https://github.com/ryanrahman27/dex/raw/refs/heads/main/docs/media/hanoi.mp4) · [Per-mission results](../benchmarks/hanoi/release.json) · [Policy weights](../src/dex/checkpoints/hanoi/skills.npz)
 
 The robot must clear two pieces before it can touch the largest one. It can move only the top piece from a station. A larger piece can never go on a smaller one. All three bars have free joints in MuJoCo 4.0.1. Friction and contact carry the load through every grasp. The only reset is at the start of a mission.
 
@@ -9,7 +9,7 @@ The robot must clear two pieces before it can touch the largest one. It can move
 Complete the [asset setup](../README.md#run-it) once. From the repository root, run
 
 ```sh
-uv run --locked taku hanoi --serve --port 8009
+uv run --locked dex hanoi --serve --port 8009
 ```
 
 Open [the dashboard](http://127.0.0.1:8009). Pick **Tour** or **Reorder** and click **Start new scene**. **Stop** ends the current episode. Starting another episode reconstructs the chosen layout. Change the seed to redraw the scene. The observer view labels stations from left to right as C, B and A. In the overhead policy image they run from top to bottom as A, B and C. The inset holds the last sampled frame during motions guided by the encoders. The spectator camera can skip frames if rendering falls behind.
@@ -27,15 +27,15 @@ A single letter means a complete tower. Three letters specify the respective loc
 A terminal run prints the audit as JSON. Video export samples recorded poses every 80 ms at 25 fps, changes only the observer lighting and materials, and holds the last pose for one second. See the [film trajectory log](../benchmarks/hanoi/film.json) and a separate [56-skill endurance run](../benchmarks/hanoi/endurance.json) on the heavy profile.
 
 ```sh
-uv run --locked taku hanoi --profile heavy --seed 103 --start A --route "CBA ACB C"
-uv run --locked taku hanoi --profile heavy --seed 103 --start A --route "C B A C"
-uv run --locked taku hanoi --profile novel --seed 42 --start A --route C --video runs/hanoi.mp4
+uv run --locked dex hanoi --profile heavy --seed 103 --start A --route "CBA ACB C"
+uv run --locked dex hanoi --profile heavy --seed 103 --start A --route "C B A C"
+uv run --locked dex hanoi --profile novel --seed 42 --start A --route C --video runs/hanoi.mp4
 ```
 
 ## Optional language planning
 
 ```sh
-uv run --locked taku hanoi --serve --port 8011 --controller openai --model gpt-6.3-astra
+uv run --locked dex hanoi --serve --port 8011 --controller openai --model gpt-6.3-astra
 ```
 
 Use a model available to your API account. Set `OPENAI_API_KEY` or enter it at the terminal prompt. Open [the prompt-enabled dashboard](http://127.0.0.1:8011). A nonempty prompt overrides the route and sends one paid request containing the instruction and initial overhead RGB image. A blank prompt uses the local route without an API call. The dashboard stays on loopback and the browser never receives the key.

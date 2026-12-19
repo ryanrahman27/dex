@@ -8,19 +8,19 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from dex.console_conductor import INTRO, MANUAL, valid
+from dex.console_listen import RATE, backbeat
+from dex.console_performance import SLIDE, step
+from dex.console_radio import SECONDS_PER_RADIAN, N, Radio
+from dex.console_score import load_take
 from experiments.isaac.duet_benchmark import measure
-from taku_live.console_conductor import INTRO, MANUAL, valid
-from taku_live.console_listen import RATE, backbeat
-from taku_live.console_performance import SLIDE, step
-from taku_live.console_radio import SECONDS_PER_RADIAN, N, Radio
-from taku_live.console_score import load_take
 
 ROOT = Path(__file__).resolve().parents[1] / "benchmarks" / "duet"
 
 
 @pytest.fixture
 def mixer(monkeypatch):
-    monkeypatch.setattr("taku_live.console_radio.cue", lambda _: (120, 0, 0.0))
+    monkeypatch.setattr("dex.console_radio.cue", lambda _: (120, 0, 0.0))
     radio = Radio([np.zeros((RATE, 2), dtype=float)] * 2)
     radio.apply(radio.score | {"playB": -0.009})
     radio.fresh = True

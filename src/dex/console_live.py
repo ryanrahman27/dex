@@ -114,7 +114,7 @@ def app_for(
     def audio(name: str):
         if name not in downloads:
             raise HTTPException(404)
-        return FileResponse(downloads[name], media_type="audio/wav", filename="taku-live.wav")
+        return FileResponse(downloads[name], media_type="audio/wav", filename="dex.wav")
 
     @app.post("/stop")
     def stop():

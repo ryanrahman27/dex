@@ -15,7 +15,7 @@ def caption(rgb, t, goal, phase, attempt, measured, done):
     d = ImageDraw.Draw(frame, "RGBA")
     ink = (13, 18, 24, 226)
     d.rounded_rectangle((32, 28, 385, 81), 12, fill=ink)
-    d.text((55, 55), "TAKU    /    04     CONTACT LAB", font=font(20), anchor="lm", fill="#f6efe2")
+    d.text((55, 55), "DEX    /    04     CONTACT LAB", font=font(20), anchor="lm", fill="#f6efe2")
     d.rounded_rectangle((1020, 28, 1248, 81), 12, fill=ink)
     d.text((1224, 55), f"{t:05.1f} s   /   2×", font=font(20), anchor="rm", fill="#f3f1eb")
     d.rounded_rectangle((32, 586, 581, 688), 14, fill=ink)

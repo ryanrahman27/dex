@@ -7,7 +7,7 @@ from edit import font
 from PIL import Image, ImageDraw
 from verify import FRESH_CASES
 
-from taku_live.console_score import grade, load_take
+from dex.console_score import grade, load_take
 
 
 def sheet(root, out):
@@ -16,7 +16,7 @@ def sheet(root, out):
     paper = (241, 239, 232)
     accent = (140, 228, 218)
     amber = (255, 160, 85)
-    d.text((28, 33), "TAKU  /  RGB", font=font(21, "mono"), fill=accent)
+    d.text((28, 33), "DEX  /  RGB", font=font(21, "mono"), fill=accent)
     for i, title in enumerate(["SURVEY", "PLUG", "FADER", "DIAL", "KEY"]):
         d.text((230 + 176 * i, 33), title, font=font(20, "mono"), fill=paper)
     for row, (seed, style, _, _) in enumerate(FRESH_CASES):

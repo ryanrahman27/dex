@@ -5,11 +5,11 @@ import json
 import numpy as np
 import pytest
 
-from taku_live.evaluation import sort
-from taku_live.runtime import BUNDLED, SKILLS, Request, Runtime
-from taku_live.sensors import read_encoders
-from taku_live.sim import World
-from taku_live.vision import SIZE, Unseen, VisualMotion, load_visual, locate
+from dex.evaluation import sort
+from dex.runtime import BUNDLED, SKILLS, Request, Runtime
+from dex.sensors import read_encoders
+from dex.sim import World
+from dex.vision import SIZE, Unseen, VisualMotion, load_visual, locate
 
 
 @pytest.fixture

@@ -1,8 +1,8 @@
 # Signal chain · RGB skill policies
 
-[Watch the 1080p take](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-rgb.mp4) · [Score](../benchmarks/rgb/score.json) · [Recorded poses and commands](../benchmarks/rgb/episode.json.gz) · [Camera images](../benchmarks/rgb/observations.zip)
+[Watch the 1080p take](https://github.com/ryanrahman27/dex/raw/refs/heads/main/docs/media/dex-rgb.mp4) · [Score](../benchmarks/rgb/score.json) · [Recorded poses and commands](../benchmarks/rgb/episode.json.gz) · [Camera images](../benchmarks/rgb/observations.zip)
 
-![Taku operating the console from RGB in the loft](media/taku-rgb.jpg)
+![Dex operating the console from RGB in the loft](media/dex-rgb.jpg)
 
 The Taku arm uses two RGB views to operate four passive mechanisms in Isaac Sim 6. This is one continuous simulation with one reset. The released clip uses a **local plan**. The Astra interface is available for live requests. The film labels the planner separately from the active low-level skill.
 
@@ -17,7 +17,7 @@ The inset holds the most recent survey or wrist image consumed by the policy. Th
 
 ## Run the arm
 
-Start in the repository root with the [Isaac environment and assets](isaac.md#reproduce-on-linux). The tested environment used an L40S, Python 3.12, Isaac Sim 6.0.0.1, PyTorch 2.11.0+cu130 and Pillow 12.1.1. Use a CUDA-enabled PyTorch build in that environment. The trained RGB heads are in [checkpoints/rgb](../src/taku_live/checkpoints/rgb).
+Start in the repository root with the [Isaac environment and assets](isaac.md#reproduce-on-linux). The tested environment used an L40S, Python 3.12, Isaac Sim 6.0.0.1, PyTorch 2.11.0+cu130 and Pillow 12.1.1. Use a CUDA-enabled PyTorch build in that environment. The trained RGB heads are in [checkpoints/rgb](../src/dex/checkpoints/rgb).
 
 ```sh
 export PYTHONPATH="$PWD/src"
@@ -40,7 +40,7 @@ python experiments/isaac/run.py --rgb --preview --seed 226 --style loft --out ru
 Use the regular project environment for the following command. If the GPU instance is separate, first copy the preview JPEG to your local computer. The command makes one paid API request with the text and optional survey. It reads `OPENAI_API_KEY` or prompts without echoing the key. Choose a model available to your account. The saved planner record includes the instruction, the returned model name, the image checksum and the validated plan. Review the text before sharing it.
 
 ```sh
-uv run python -m taku_live.console_plan \
+uv run python -m dex.console_plan \
   "Seat the plug, set level to 72%, turn the dial to +18 degrees and press record last." \
   --model gpt-6.3-astra --image runs/preview/survey.jpg \
   --out runs/plan.json --receipt runs/planner.json
@@ -53,7 +53,7 @@ python experiments/isaac/run.py --rgb --seed 226 --style loft \
   --plan runs/plan.json --receipt runs/planner.json --out runs/voice
 ```
 
-The [planner](../src/taku_live/console_plan.py) chooses a sequence of controls and two target values once. It cannot request joint commands. The overlay uses the model name in the supplied record. A record is ordinary JSON and carries no cryptographic attestation. With no record the editor displays a local plan and marks Astra offline.
+The [planner](../src/dex/console_plan.py) chooses a sequence of controls and two target values once. It cannot request joint commands. The overlay uses the model name in the supplied record. A record is ordinary JSON and carries no cryptographic attestation. With no record the editor displays a local plan and marks Astra offline.
 
 ## What is learned
 
@@ -77,7 +77,7 @@ Install FFmpeg with H.264 and AAC support and DejaVu fonts on Linux. To render a
 ```sh
 python experiments/isaac/film.py --input benchmarks/rgb --out runs/frames \
   --width 1920 --samples 6 --settle 2
-python experiments/isaac/edit.py --input benchmarks/rgb --frames runs/frames --out runs/taku-rgb.mp4
+python experiments/isaac/edit.py --input benchmarks/rgb --frames runs/frames --out runs/dex-rgb.mp4
 ```
 
 ## Training and variation
@@ -96,7 +96,7 @@ The **adaptive controller with recovery passed 6 of 6 final trials** on [seeds 3
 
 Before adding recovery, the adaptive controller passed **3 of 6 fresh trials** with no changes between runs. It seated all six plugs. Two round faders jammed during approach, so the arm stopped before attempting their dials and keys. A third fader finished at 21.77% for a 26% target. Four dials and four keys were attempted and all eight of those actions passed. The six seeds are new, but the three design families had already been used during development. This experiment does not establish transfer to arbitrary instruments or rooms.
 
-![Actual RGB survey and wrist images from the six fresh trials](media/taku-rgb-views.jpg)
+![Actual RGB survey and wrist images from the six fresh trials](media/dex-rgb-views.jpg)
 
 Each row shows the initial survey and the last wrist image from each approach. A missing view means the run ended before reaching that task. The pass or miss label on the left applies to the whole sequence.
 
@@ -111,7 +111,7 @@ Each row shows the initial survey and the last wrist image from each approach. A
 
 The filmed seed is outside both sets. The development scores reflect repeated tuning. The three profiles share the same survey, hand, rail, pointer and motor networks. Guarded adds early closure after three consistent near-target observations for plugs and faders and raises the withdrawal target by 9 mm. Adaptive additionally averages the two learned rail estimates and checks for a stable finger gap under a squeeze command. Finger encoders provide indirect evidence of resistance. They cannot establish a secure grasp in every pose.
 
-Scoring uses the [original post-release criteria](../src/taku_live/console_score.py). The plug must finish within 1.5 mm of its stop, level within 3 percentage points and dial within 4°. The key must travel 7–10 mm and return within 0.5 mm. The arm must retract above 65 mm with a finger half-gap over 30 mm for every requested control. A stopped run counts as a failure. An unattempted task can have a numerical reading because the scorer records every mechanism throughout the run.
+Scoring uses the [original post-release criteria](../src/dex/console_score.py). The plug must finish within 1.5 mm of its stop, level within 3 percentage points and dial within 4°. The key must travel 7–10 mm and return within 0.5 mm. The arm must retract above 65 mm with a finger half-gap over 30 mm for every requested control. A stopped run counts as a failure. An unattempted task can have a numerical reading because the scorer records every mechanism throughout the run.
 
 ```sh
 python experiments/isaac/verify.py --rgb --profile adaptive --out runs/development

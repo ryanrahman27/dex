@@ -12,8 +12,8 @@ from torch import nn
 from torch.nn import functional as F
 from train_pick import fit_joints, ridge
 
-from taku_live.adaptive import ORIGIN
-from taku_live.transfer import SCHEMA, TRAYS, TransferNet, tray_descriptor
+from dex.adaptive import ORIGIN
+from dex.transfer import SCHEMA, TRAYS, TransferNet, tray_descriptor
 
 
 def visual(folder, device, stats):

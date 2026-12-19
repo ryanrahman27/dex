@@ -2,11 +2,11 @@
 
 This page covers the original four-control experiment. The [two-deck version](performance.md) adds track loading, physical jog wheels, Sync, loops and effects.
 
-[Watch the set](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-astra.mp4) · [Watch the side-by-side](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-compare.mp4) · [Trial recordings](../benchmarks/booth) · [Code](../experiments/isaac)
+[Watch the set](https://github.com/ryanrahman27/dex/raw/refs/heads/main/docs/media/dex-astra.mp4) · [Watch the side-by-side](https://github.com/ryanrahman27/dex/raw/refs/heads/main/docs/media/dex-compare.mp4) · [Trial recordings](../benchmarks/booth) · [Code](../experiments/isaac)
 
 > Patch in the deck, set the level to 72 percent, turn the filter dial to +18 degrees, then press the record key to start the mix.
 
-![The Taku arm at the DJ booth in Isaac Sim 6](media/taku-astra.jpg)
+![The Taku arm at the DJ booth in Isaac Sim 6](media/dex-astra.jpg)
 
 Astra 6.3 received that instruction and a [160 × 160 RGB preview](../benchmarks/booth/plan.jpg). One live API response selected the order and targets. The [validated plan](../benchmarks/booth/planner.json) was sent to an L40S running Isaac Sim 6. The Taku arm used survey and wrist RGB plus joint and gripper sensors throughout execution. The planner did not issue individual motor commands or get called again for recovery.
 
@@ -18,7 +18,7 @@ From the cloned project root, run these commands and open [the local player](htt
 
 ```sh
 uv sync --locked
-uv run python -m taku_live.console_booth
+uv run python -m dex.console_booth
 ```
 
 ### Prompt your own take
@@ -26,14 +26,14 @@ uv run python -m taku_live.console_booth
 Prepare the separate [Isaac environment](isaac.md#reproduce-on-linux), assets, GPU-enabled PyTorch, FFmpeg and a DejaVu or Ubuntu font installation on the simulator host. Follow the [RGB setup](rgb.md#run-the-arm) and use the same checkout on both machines. For a local Linux installation run the following in your ordinary project environment with the path to the Isaac interpreter.
 
 ```sh
-uv run python -m taku_live.console_booth --isaac-python .venv-isaac/bin/python
+uv run python -m dex.console_booth --isaac-python .venv-isaac/bin/python
 ```
 
-For a remote GPU use an SSH alias with a verified host key and working noninteractive SSH access. Set the paths to the checkout and a POSIX shell script that activates Isaac on the host. The defaults are `/workspace/taku-live` and `/workspace/taku-runtime/isaac-env.sh`.
+For a remote GPU use an SSH alias with a verified host key and working noninteractive SSH access. Set the paths to the checkout and a POSIX shell script that activates Isaac on the host. The defaults are `/workspace/dex` and `/workspace/dex-runtime/isaac-env.sh`.
 
 ```sh
-uv run python -m taku_live.console_booth --vm my-gpu \
-  --remote-root /workspace/taku-live --remote-env /workspace/taku-runtime/isaac-env.sh
+uv run python -m dex.console_booth --vm my-gpu \
+  --remote-root /workspace/dex --remote-env /workspace/dex-runtime/isaac-env.sh
 ```
 
 For an SSH password login on Linux or WSL with those default paths, run `bash scripts/dj.sh my-gpu 22` after `uv sync --locked`. This helper creates a temporary connection and uses [port 8791](http://127.0.0.1:8791). Verify the SSH fingerprint on first use. Stop the server with Ctrl+C.
@@ -57,7 +57,7 @@ Each control can be requested once. The planner accepts a fader from 0 to 100% a
 | Filter dial | +18° | +16.76° | +16.71° | −103.82° |
 | Record key | Press, release | 9 mm | 9 mm | 9 mm |
 
-All trials started at 7.98% and −46.78°. The [scorer](../src/taku_live/console_score.py) checks each target after withdrawal, with 1.5 mm plug tolerance, 3 percentage points for level, 4° for the dial and 7–10 mm key travel followed by return. The hand must also withdraw above 65 mm with open jaws. The separately recorded [studio take](../benchmarks/booth/live/score.json) has 390 samples. The comparison repeats the plan with per-step wall times and includes 388 samples for skills and 665 for code, counting the initial observation. All use a single reset per episode.
+All trials started at 7.98% and −46.78°. The [scorer](../src/dex/console_score.py) checks each target after withdrawal, with 1.5 mm plug tolerance, 3 percentage points for level, 4° for the dial and 7–10 mm key travel followed by return. The hand must also withdraw above 65 mm with open jaws. The separately recorded [studio take](../benchmarks/booth/live/score.json) has 390 samples. The comparison repeats the plan with per-step wall times and includes 388 samples for skills and 665 for code, counting the initial observation. All use a single reset per episode.
 
 The [vision heads and motor policies](rgb.md) are learned. Task order comes from the model. A hand-written controller selects approach, grip, slide, turn, press and withdrawal phases, checks contact, filters estimates and can retry. There is no depth input or runtime inverse kinematics on this RGB path. Pose measurements in the videos are for scoring and sound. Policy control runs at 30 Hz in simulated time with 16 physics steps per command. The studio film shows each recorded pose at 24 fps with additional camera moves and an end slate.
 

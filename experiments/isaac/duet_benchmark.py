@@ -7,11 +7,11 @@ from pathlib import Path
 
 import numpy as np
 
+from dex.console_mix import assess, filter_ticks
+from dex.console_performance import SLIDE
+from dex.console_radio import HZ, Radio, wrap
+from dex.console_score import load_take
 from experiments.isaac.film_motion import read_rows
-from taku_live.console_mix import assess, filter_ticks
-from taku_live.console_performance import SLIDE
-from taku_live.console_radio import HZ, Radio, wrap
-from taku_live.console_score import load_take
 
 
 def stats(values):

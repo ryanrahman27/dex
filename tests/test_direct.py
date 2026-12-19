@@ -3,11 +3,11 @@
 import numpy as np
 import pytest
 
-from taku_live.neural import LABELS, SCHEMA, DirectNet
-from taku_live.runtime import Request, Runtime
-from taku_live.sensors import proprioception
-from taku_live.servo import SIZE
-from taku_live.sim import World
+from dex.neural import LABELS, SCHEMA, DirectNet
+from dex.runtime import Request, Runtime
+from dex.sensors import proprioception
+from dex.servo import SIZE
+from dex.sim import World
 
 
 @pytest.fixture
@@ -36,10 +36,10 @@ def test_direct_pick_and_place_without_pose_or_ik(direct, monkeypatch):
         for name in ("solve", "tip"):
             m.setattr(direct.world.c, name, forbidden)
         for name in (
-            "taku_live.sensors.read_encoders",
-            "taku_live.vision.VisualMotion.step",
-            "taku_live.policy.Motion.update",
-            "taku_live.servo.ServoMotion.step",
+            "dex.sensors.read_encoders",
+            "dex.vision.VisualMotion.step",
+            "dex.policy.Motion.update",
+            "dex.servo.ServoMotion.step",
         ):
             m.setattr(name, forbidden)
         for skill, target in (("pick", "blue"), ("place", "left")):

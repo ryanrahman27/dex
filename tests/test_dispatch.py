@@ -3,8 +3,8 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
-from taku_live.runtime import Rejected, Request
-from taku_live.server import Frames, app_for
+from dex.runtime import Rejected, Request
+from dex.server import Frames, app_for
 
 
 def req(ident="one", revision=0, skill="pick", target="blue"):
@@ -68,7 +68,7 @@ def test_api(rt):
         assert client.get("/camera/unknown").status_code == 404
         assert client.get("/state", headers={"host": "attacker.test"}).status_code == 403
         assert client.post("/skills", json=req().model_dump()).status_code == 403
-        client.headers["X-Taku"] = "dashboard"
+        client.headers["X-Dex"] = "dashboard"
         assert (
             client.post(
                 "/skills", json=req().model_dump(), headers={"origin": "https://example.org"}

@@ -11,7 +11,7 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
-from taku_live.adaptive import (
+from dex.adaptive import (
     MODES,
     ORIGIN,
     QUADRATIC,
@@ -22,7 +22,7 @@ from taku_live.adaptive import (
     basis,
     view_features,
 )
-from taku_live.sim import World
+from dex.sim import World
 
 
 def ridge(x, y, l2=1e-6):

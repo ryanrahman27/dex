@@ -5,7 +5,7 @@ import json
 
 import numpy as np
 
-from taku_live.console_radio import HZ
+from dex.console_radio import HZ
 
 
 def read_rows(record):

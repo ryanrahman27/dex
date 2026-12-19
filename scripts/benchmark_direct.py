@@ -6,8 +6,8 @@ from pathlib import Path
 
 import mujoco as mj
 
-from taku_live.runtime import BUNDLED, Runtime
-from taku_live.scene import TABLE
+from dex.runtime import BUNDLED, Runtime
+from dex.scene import TABLE
 
 
 def trial(rt, seed, freeze):

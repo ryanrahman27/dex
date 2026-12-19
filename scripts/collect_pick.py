@@ -9,9 +9,9 @@ from time import perf_counter
 import mujoco as mj
 import numpy as np
 
-from taku_live.eyes import capture
-from taku_live.servo import SIZE
-from taku_live.workcells import TRAIN, Workcell
+from dex.eyes import capture
+from dex.servo import SIZE
+from dex.workcells import TRAIN, Workcell
 
 
 def collect(job):

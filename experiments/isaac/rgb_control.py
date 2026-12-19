@@ -3,9 +3,9 @@
 import numpy as np
 from taku import OPEN
 
-from taku_live.console_contact import Contact
-from taku_live.joint_policy import rz
-from taku_live.joint_vision import frame
+from dex.console_contact import Contact
+from dex.joint_policy import rz
+from dex.joint_vision import frame
 
 
 def wrap(angle):

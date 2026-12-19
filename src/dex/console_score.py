@@ -21,7 +21,7 @@ def clearances(episode):
     """Score after withdrawal using a separate computation on the wrist poses."""
     rack = Layout(episode["seed"], episode["style"])
     if episode.get("rgb"):
-        from taku_live.console_scene import domain
+        from dex.console_scene import domain
 
         domain(rack, episode["seed"])
     normal = rack.axes[:, 2]

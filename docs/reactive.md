@@ -1,6 +1,6 @@
 # Reactive pick and place
 
-[Watch two complete transfers](media/reactive-transfer.mp4) · [Read the results](../benchmarks/README.md#reactive-transfers) · [Inspect the placement policy](../src/taku_live/transfer.py)
+[Watch two complete transfers](media/reactive-transfer.mp4) · [Read the results](../benchmarks/README.md#reactive-transfers) · [Inspect the placement policy](../src/dex/transfer.py)
 
 A tray slides while an object is already in the air. An object moves sideways under the descending hand. Both situations call for a correction inside the running skill. The orchestrator still requests one pick or one placement at a time.
 
@@ -9,8 +9,8 @@ A tray slides while an object is already in the air. An object moves sideways un
 After [setup](../README.md#run-it), run a six-skill sort or open the dashboard.
 
 ```sh
-uv run --locked taku demo --reactive --moving-trays --seed 42
-uv run --locked taku serve --reactive --moving-trays --port 8007
+uv run --locked dex demo --reactive --moving-trays --seed 42
+uv run --locked dex serve --reactive --moving-trays --port 8007
 ```
 
 Open [the dashboard](http://127.0.0.1:8007). Select **Table**, pick **Blue** and place it in **Left bin · Teal**. The tray travels 54 mm in 400 ms of simulation time during the first transfer. Put **Green** in teal too. Watch the second placement use the other half of the tray. Pick **Red** and try teal again. A full tray should cause a hold with `NO_VISIBLE_SLOT`. Choose **Right bin · Amber** to complete the sort. Each tray moves once. Omitting `--moving-trays` keeps the original fixtures.
@@ -18,8 +18,8 @@ Open [the dashboard](http://127.0.0.1:8007). Select **Table**, pick **Blue** and
 To use an API planner, select an unused port and a model available to your project. API missions incur charges. To use desktop orchestration, use the desktop command on a supported system.
 
 ```sh
-uv run --locked taku serve --reactive --moving-trays --controller openai --model gpt-6.3-astra --port 8002
-uv run --locked taku serve --reactive --moving-trays --controller skydive --port 8002
+uv run --locked dex serve --reactive --moving-trays --controller openai --model gpt-6.3-astra --port 8002
+uv run --locked dex serve --reactive --moving-trays --controller skydive --port 8002
 ```
 
 The API receives a fresh table image at decision boundaries, the instruction and history. The 25 Hz control loop runs locally. The browser exposes the same manual skills to a desktop operator. The scripted benchmarks below contain no model calls.
@@ -32,7 +32,7 @@ The API receives a fresh table image at decision boundaries, the instruction and
 | Place | External 128 × 128 RGB, requested tray color, the same encoders | One joint and jaw command, or a terminal status |
 | Physical grade | Contact pairs, motion, collision geometry, tray and object poses | A result recorded after the action |
 
-The [picker](adaptive.md) and [placement actor](../src/taku_live/transfer.py) have no simulator handle. A fresh control decision is made every 40 ms of simulation time. The 100 Hz reference servo limits joint changes and MuJoCo integrates at 1 kHz. Each new decision can replace the previous target. There is no buffered action sequence. Wall-clock speed depends on rendering and machine load.
+The [picker](adaptive.md) and [placement actor](../src/dex/transfer.py) have no simulator handle. A fresh control decision is made every 40 ms of simulation time. The 100 Hz reference servo limits joint changes and MuJoCo integrates at 1 kHz. Each new decision can replace the previous target. There is no buffered action sequence. Wall-clock speed depends on rendering and machine load.
 
 ### Handling disturbances
 
@@ -42,7 +42,7 @@ An ordinary pick has a 155-frame deadline. After withdrawing it has 185 frames. 
 
 ### Locating an open slot
 
-The [tray detector](../src/taku_live/transfer.py) finds pixels similar to a known rim color and measures the visible bounds and a 6 × 12 coverage grid. A fitted quadratic projection estimates the tray center. Two learned occupancy scores classify the negative and positive halves along the tray's long axis. The actor chooses a free half at admission and aims 34 mm from the center. If both look occupied it declines the release.
+The [tray detector](../src/dex/transfer.py) finds pixels similar to a known rim color and measures the visible bounds and a 6 × 12 coverage grid. A fitted quadratic projection estimates the tray center. Two learned occupancy scores classify the negative and positive halves along the tray's long axis. The actor chooses a free half at admission and aims 34 mm from the center. If both look occupied it declines the release.
 
 The tracked center updates while carrying above 713 mm. Below that height the gripper can hide the rim, so final descent uses the last estimate. A learned six-way selector uses estimated alignment, height, home distance, jaw aperture, opening history, joint speed and the previous selection. Linear feedback heads and a fitted joint decoder turn the decision into one action. The final check requires open fingers and visible occupancy in the chosen half.
 
@@ -60,7 +60,7 @@ From the checkout root, use a working OpenGL context. The first stage renders ra
 uv run --locked python scripts/collect_trays.py --workers 3 --count 720 --seed 25000
 uv run --locked --with torch==2.7.1 python scripts/train_transfer.py --seed 61
 uv run --locked python scripts/refine_transfer.py --workers 3 --generations 5 --population 8
-uv run --locked taku demo --reactive --moving-trays --checkpoints runs/transfer
+uv run --locked dex demo --reactive --moving-trays --checkpoints runs/transfer
 ```
 
 For the exact CUDA wheel used in the recorded fit, replace the second command with the following.
@@ -98,7 +98,7 @@ uv run --locked python scripts/benchmark_transfer.py --profiles slender wide fac
 uv run --locked python scripts/benchmark_transfer.py --profiles slender wide faceted --count 12 --seed 44000 --workers 3 --cases corner --out runs/corner-repeat.json
 uv run --locked python scripts/benchmark_transfer.py --profiles slender wide faceted --count 16 --seed 97000 --workers 3 --cases corner --out runs/corner-clearance.json
 uv run --locked python scripts/benchmark_transfer.py --profiles slender wide faceted --count 16 --seed 99000 --workers 6 --cases empty occupied moving redirect blocked combined chain corner --out runs/transfer-release.json
-uv run --locked taku evaluate --reactive --moving-trays --seed 101000 --count 5 --out runs/reactive-runtime.json
+uv run --locked dex evaluate --reactive --moving-trays --seed 101000 --count 5 --out runs/reactive-runtime.json
 uv run --locked python scripts/transfer_reel.py
 ```
 
@@ -113,9 +113,9 @@ uv run --locked python scripts/summarize_transfers.py benchmarks/reactive/releas
 
 Each worker owns a compiled model and renderer. Reduce the worker count on smaller machines. A seed is repeated across profiles and case types for paired comparisons. A run of 504 trials covers 24 seeds × three profiles × seven conditions. These trials share layouts. They are not 504 independent samples of arbitrary environments. Small numerical or rendering differences across platforms can change physical contacts.
 
-The [trial harness](../src/taku_live/transfer_trials.py) swaps the physical sides of the trays, changes the mass, inertia, friction, lighting, camera, arm pose and color assignment, and selects different starting locations. The reference swatch is taken before color jitter. Body names in the logs are grading identifiers. A matching body can have a different displayed color. The faceted profile uses pentagonal, hexagonal and octagonal collision meshes. Training uses only boxes and cylinders.
+The [trial harness](../src/dex/transfer_trials.py) swaps the physical sides of the trays, changes the mass, inertia, friction, lighting, camera, arm pose and color assignment, and selects different starting locations. The reference swatch is taken before color jitter. Body names in the logs are grading identifiers. A matching body can have a different displayed color. The faceted profile uses pentagonal, hexagonal and octagonal collision meshes. Training uses only boxes and cylinders.
 
-To score a pick, both fingers must hold the requested body and its center must rise at least 60 mm. After release, the [physical grader](../src/taku_live/trays.py) checks full footprint containment, floor height within 2 mm, no finger contacts, linear speed below 25 mm/s and angular speed below 0.5 rad/s. It transforms every mesh vertex and uses oriented extents for primitives. Preloaded and previously placed items must remain inside. A full-tray trial requires refusal with the correct object still held. Each step has a 320 ms settling window. A chain fails on its first unsuccessful transfer. Policy success alone cannot pass the trial.
+To score a pick, both fingers must hold the requested body and its center must rise at least 60 mm. After release, the [physical grader](../src/dex/trays.py) checks full footprint containment, floor height within 2 mm, no finger contacts, linear speed below 25 mm/s and angular speed below 0.5 rad/s. It transforms every mesh vertex and uses oriented extents for primitives. Preloaded and previously placed items must remain inside. A full-tray trial requires refusal with the correct object still held. Each step has a 320 ms settling window. A chain fails on its first unsuccessful transfer. Policy success alone cannot pass the trial.
 
 The film uses two selected development runs at 25 frames per second with a separate camera and lighting pass. The fixtures, joint positions, object poses and timing come from the physical runs. The full test counts come from the raw benchmark files.
 

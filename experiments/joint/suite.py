@@ -11,9 +11,9 @@ from pathlib import Path
 import mujoco as mj
 import numpy as np
 
-from taku_live.arm_scene import DESIGNS
-from taku_live.joint_policy import DIRECT
-from taku_live.rotary import WEIGHTS
+from dex.arm_scene import DESIGNS
+from dex.joint_policy import DIRECT
+from dex.rotary import WEIGHTS
 
 CASES = {
     "random": (173300, 44, []),

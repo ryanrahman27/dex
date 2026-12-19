@@ -8,9 +8,9 @@ from time import perf_counter
 import mujoco as mj
 import numpy as np
 
-from taku_live.runtime import Request, Runtime
-from taku_live.scene import TABLE
-from taku_live.sim import World
+from dex.runtime import Request, Runtime
+from dex.scene import TABLE
+from dex.sim import World
 
 
 def reach(rt, seed, disturb, axis):

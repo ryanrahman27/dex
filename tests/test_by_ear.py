@@ -14,12 +14,12 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
+from dex import console_session as session
+from dex.console_conductor import MODEL, audition
+from dex.console_live import app_for
+from dex.console_performance import step
+from dex.console_radio import RATE, SECONDS_PER_RADIAN, Deck
 from experiments.isaac.verify_direction import verify
-from taku_live import console_session as session
-from taku_live.console_conductor import MODEL, audition
-from taku_live.console_live import app_for
-from taku_live.console_performance import step
-from taku_live.console_radio import RATE, SECONDS_PER_RADIAN, Deck
 
 
 def test_monitor_rejects_a_brief():
@@ -120,7 +120,7 @@ def test_by_ear_session(tmp_path, monkeypatch, reactive):
     monkeypatch.setattr(session, "remote", remote)
     monkeypatch.setattr(session, "ThreadPoolExecutor", Immediate)
     monkeypatch.setattr(session, "time", SimpleNamespace(monotonic=lambda: 0, sleep=lambda _: None))
-    monkeypatch.setattr("taku_live.console_radio.cue", lambda x: (120, 0, 0))
+    monkeypatch.setattr("dex.console_radio.cue", lambda x: (120, 0, 0))
     monkeypatch.setattr(session, "monitor", lambda sources, heads, rates: (heads, [None, None]))
     session.perform(
         [],
@@ -168,7 +168,7 @@ def test_by_ear_rejects_prompts_and_over_budget(tmp_path):
 
 
 def test_wheel_keeps_contact_across_packet_gaps(monkeypatch):
-    monkeypatch.setattr("taku_live.console_radio.cue", lambda x: (120, RATE, 0))
+    monkeypatch.setattr("dex.console_radio.cue", lambda x: (120, RATE, 0))
     d = Deck(np.ones((2 * RATE, 2)) * 0.05, True)
     d.contact = True
     for turn in (-0.15, 0.0, 0.0, 0.0, -0.1):

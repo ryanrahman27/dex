@@ -6,7 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from taku_live.console_score import grade, load_take
+from dex.console_score import grade, load_take
 
 CASES = [
     (221, "studio", 15, 64),

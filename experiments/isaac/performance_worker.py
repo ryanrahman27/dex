@@ -10,8 +10,8 @@ from uuid import uuid4
 
 from booth_worker import send
 
-from taku_live.console_performance import receipt_ok
-from taku_live.console_score import load_take
+from dex.console_performance import receipt_ok
+from dex.console_score import load_take
 
 
 def perform(doc):

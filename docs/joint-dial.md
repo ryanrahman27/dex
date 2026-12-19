@@ -1,8 +1,8 @@
 # Visual joint control on the full Taku arm
 
-[Watch three simulated turns](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-joint.mp4) · [Run records](../benchmarks/joint) · [Policy](../src/taku_live/joint_policy.py) · [Training code](../experiments/joint)
+[Watch three simulated turns](https://github.com/ryanrahman27/dex/raw/refs/heads/main/docs/media/dex-joint.mp4) · [Run records](../benchmarks/joint) · [Policy](../src/dex/joint_policy.py) · [Training code](../experiments/joint)
 
-![Taku grasping a tilted dial, side camera and palm images, target and measured angle](media/taku-joint.jpg)
+![Dex grasping a tilted dial, side camera and palm images, target and measured angle](media/dex-joint.jpg)
 
 ## Try it
 
@@ -11,7 +11,7 @@ From the repository root, use Python 3.12 with a working OpenGL context. The pac
 ```sh
 uv sync --locked
 uv run --locked python scripts/fetch_assets.py
-uv run --locked taku arm-dial --serve --port 8018
+uv run --locked dex arm-dial --serve --port 8018
 ```
 
 Open [Arm Lab](http://127.0.0.1:8018). Seed **1134** starts with a raised, tilted fixture. The robot partly blocks the primary view. Look for **SIDE RGB-D**, then watch the palm corrections count increase. Enter **45** in **Goal °** and click **Randomize** to keep the target while varying the scene. Clear the goal to sample a new one. **Long turn** loads a −73° to +79° nickel dial. **Knock dial** adds a disturbance during the first grasp.
@@ -19,16 +19,16 @@ Open [Arm Lab](http://127.0.0.1:8018). Seed **1134** starts with a raised, tilte
 The two large images, measured angle and fixture metadata are for review. The small left image shows the RGB channel of the selected survey camera. The small right image shows the latest palm observation. The white trace is the angle estimate used to issue the command. Green shows the actual shaft angle after the physics step. Local rendering can take longer than simulated time. The film plays at 0.8× with an initial hold on each case.
 
 ```sh
-uv run --locked taku arm-dial --seed 1134
-uv run --locked taku arm-dial --design nickel --seed 4021 --start -73 --goal 79 --video runs/turn.mp4
-uv run --locked taku arm-dial --design ceramic --seed 4044 --start -42 --goal 27 --kick
+uv run --locked dex arm-dial --seed 1134
+uv run --locked dex arm-dial --design nickel --seed 4021 --start -73 --goal 79 --video runs/turn.mp4
+uv run --locked dex arm-dial --design ceramic --seed 4044 --start -42 --goal 27 --kick
 ```
 
 ## What controls the robot
 
 The arm has seven dynamic right-arm joints and a coupled gripper. The base, left arm and torso remain fixed. The knob has a passive hinge. Finger contact turns it. MuJoCo steps the position drives at 1 kHz and the joint policy updates at 30 Hz.
 
-1. **Find the face.** A heatmap CNN processes the 192 × 192 RGB survey image as 96 × 96 grayscale. Around its prediction, [depth processing](../src/taku_live/joint_vision.py) fits a plane and circular rim to a calibrated 384 × 384 range image. If the fit fails, a second calibrated camera gets one attempt. The estimated surface center and normal define the grasp frame.
+1. **Find the face.** A heatmap CNN processes the 192 × 192 RGB survey image as 96 × 96 grayscale. Around its prediction, [depth processing](../src/dex/joint_vision.py) fits a plane and circular rim to a calibrated 384 × 384 range image. If the fit fails, a second calibrated camera gets one attempt. The estimated surface center and normal define the grasp frame.
 2. **Reach.** A learned network takes the offset to the visual grasp in the estimated face frame and a reach or withdrawal flag. It predicts a translation and a completion score. A second network maps the current commanded arm posture to a local motion map. Combining its output with the learned translation and wrist orientation error produces seven joint increments. The controller samples this learned field twice per tick using midpoint integration to reduce sideways drift during rotation. It clips joint references to the actuator limits.
 3. **Correct the approach.** Every third reach tick the controller samples palm RGB. When the target projects near the middle of the image, a second heatmap network estimates the center. The controller fuses that observation with its current estimate. Three final palm images refine the center. The learned completion signal must hold for three ticks. No prerecorded pose sequence or runtime inverse kinematics solver drives the arm.
 4. **Grasp and turn.** The wrist reader samples a polar grid around the projected center, estimates the lever direction and compensates for camera rotation. The [Isaac Lab PPO policy](../experiments/rotary/README.md) controls jaw closure, release and wrist rotation using the visual error, hand measurements and previous commands. The learned joint head continues to drive all seven joints during the turn. After a fresh angle check the controller may regrasp, up to four cycles. The withdrawal uses the learned reach network in exit mode.
@@ -101,7 +101,7 @@ uv run --locked python experiments/joint/suite.py --jobs 4
 uv run --locked python experiments/joint/film.py
 ```
 
-Training used Python 3.12, MuJoCo 4.0.1 and PyTorch 2.11.0 with CUDA. From the repository root use the following Bash commands with the assets installed. The five outputs are saved under `runs/joint`. The existing PPO actor and palm locator are loaded from [the rotary checkpoints](../src/taku_live/checkpoints/rotary).
+Training used Python 3.12, MuJoCo 4.0.1 and PyTorch 2.11.0 with CUDA. From the repository root use the following Bash commands with the assets installed. The five outputs are saved under `runs/joint`. The existing PPO actor and palm locator are loaded from [the rotary checkpoints](../src/dex/checkpoints/rotary).
 
 ```sh
 export MUJOCO_GL=egl

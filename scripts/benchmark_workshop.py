@@ -12,10 +12,10 @@ from time import perf_counter
 import mujoco as mj
 import numpy as np
 
-from taku_live.workshop import WEIGHTS, Policy
-from taku_live.workshop_orders import plan
-from taku_live.workshop_scene import HELD_OUT, PROFILES
-from taku_live.workshop_trials import laboratory, mission
+from dex.workshop import WEIGHTS, Policy
+from dex.workshop_orders import plan
+from dex.workshop_scene import HELD_OUT, PROFILES
+from dex.workshop_trials import laboratory, mission
 
 CASES = ("build", "replace", "repair", "strip", "finish")
 ORDERS = tuple("".join(order) for order in permutations("RGB"))

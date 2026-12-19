@@ -1,10 +1,10 @@
 # Fixed-height baseline for the Taku right arm
 
-> This page records the original scripted approach and IK benchmark. The current `arm-dial` command runs the [visual joint policy](joint-dial.md). To reproduce the previous dashboard exactly, use [the baseline release](https://github.com/ryanrahman27/taku-live/tree/d3e4c3aa04b6715afccb3fa4b9de74499a212a5e). The baseline evaluation scripts remain available in this checkout.
+> This page records the original scripted approach and IK benchmark. The current `arm-dial` command runs the [visual joint policy](joint-dial.md). To reproduce the previous dashboard exactly, use [the baseline release](https://github.com/ryanrahman27/dex/tree/d3e4c3aa04b6715afccb3fa4b9de74499a212a5e). The baseline evaluation scripts remain available in this checkout.
 
-[Watch three trials](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/taku-dial.mp4) · [Code](../src/taku_live/arm_dial.py) · [Evaluation](../benchmarks/arm/summary.json) · [Wrist policy training](../experiments/rotary/README.md)
+[Watch three trials](https://github.com/ryanrahman27/dex/raw/refs/heads/main/docs/media/dex-dial.mp4) · [Code](../src/dex/arm_dial.py) · [Evaluation](../benchmarks/arm/summary.json) · [Wrist policy training](../experiments/rotary/README.md)
 
-![The full robot, fingertip close-up, two input images and angle history](media/taku-dial.jpg)
+![The full robot, fingertip close-up, two input images and angle history](media/dex-dial.jpg)
 
 ## Try a target
 
@@ -13,7 +13,7 @@ From the repository root, fetch the pinned Dyna assets once. Use Python 3.12 and
 ```sh
 uv sync --locked
 uv run --locked python scripts/fetch_assets.py
-uv run --locked taku arm-dial --serve --port 8018
+uv run --locked dex arm-dial --serve --port 8018
 ```
 
 Open [Arm Lab](http://127.0.0.1:8018). Set **Goal °** to 45, then press **Randomize** several times. The button keeps your goal and resamples the pose, selector and initial angle. Clear the goal field to sample the target too. The allowed range for **Start °** and **Goal °** is −90° to +90°. **Long turn** loads the nickel dial at −73° with a +79° target. Try the same run again with **Knock dial** selected. You can pause, scrub a contact frame, then replay after the simulation finishes.
@@ -23,25 +23,25 @@ Open [Arm Lab](http://127.0.0.1:8018). Set **Goal °** to 45, then press **Rando
 Run one trial without the dashboard or save a video with the optional `--video` flag.
 
 ```sh
-uv run --locked taku arm-dial --design brass --seed 96712 --goal 45
-uv run --locked taku arm-dial --design nickel --seed 4021 --start -73 --goal 79 --video runs/long.mp4
-uv run --locked taku arm-dial --design ceramic --seed 4044 --kick
+uv run --locked dex arm-dial --design brass --seed 96712 --goal 45
+uv run --locked dex arm-dial --design nickel --seed 4021 --start -73 --goal 79 --video runs/long.mp4
+uv run --locked dex arm-dial --design ceramic --seed 4044 --kick
 ```
 
 The CLI emits JSON and exits with status 1 on a failed trial. The viewer and CLI execute a single local skill with a numeric target. This experiment does not invoke a language model.
 
 ## From pixels to contact
 
-The [scene](../src/taku_live/arm_scene.py) uses the seven dynamic joints of Taku's right arm and its coupled gripper with gravity compensation. The base, torso, head and left arm stay fixed. MuJoCo 4 steps the calibrated position servos at 1 kHz. The drum, collar and raised handle have collision shapes on one passive hinge. No motor, weld or attachment rotates the dial. It starts from a reset pose, then moves through contact, inertia and drag. The optional disturbance explicitly changes angular velocity once.
+The [scene](../src/dex/arm_scene.py) uses the seven dynamic joints of Taku's right arm and its coupled gripper with gravity compensation. The base, torso, head and left arm stay fixed. MuJoCo 4 steps the calibrated position servos at 1 kHz. The drum, collar and raised handle have collision shapes on one passive hinge. No motor, weld or attachment rotates the dial. It starts from a reset pose, then moves through contact, inertia and drag. The optional disturbance explicitly changes angular velocity once.
 
 | Stage | Learned component | Geometry and control code |
 | --- | --- | --- |
 | Locate | A heatmap CNN predicts the center in a 192 × 192 RGB survey image averaged to 96 × 96 grayscale. | Intersect the calibrated ray with the known face plane. Plan a smooth reach to a hover pose. |
 | Approach | A second heatmap CNN estimates the residual center offset from a 96 × 96 palm image. | Average three predictions at each of two heights. Use wrist pose from joint encoders to convert to world XY. Stop if the views disagree by over 16 mm. |
-| Grasp and turn | A circular CNN reads the handle direction. The [Isaac Lab PPO actor](../src/taku_live/rotary.py) requests wrist rotation and inward jaw travel at 30 Hz. | Project the visually estimated center into the palm, sample a ring and compensate wrist yaw. Apply joint, speed and gripper tracking limits. |
+| Grasp and turn | A circular CNN reads the handle direction. The [Isaac Lab PPO actor](../src/dex/rotary.py) requests wrist rotation and inward jaw travel at 30 Hz. | Project the visually estimated center into the palm, sample a ring and compensate wrist yaw. Apply joint, speed and gripper tracking limits. |
 | Check and release | The actor controls opening and the next image measures the remaining angle. | Divide large motions into subgoals up to 86°. Allow up to four grasps. Withdraw once the fingers are clear. |
 
-Each turn command uses a new image, the local angular error, wrist yaw relative to the pregrasp, yaw speed, jaw opening, wrist tracking error and previous actions. The wrist and fingers receive one update per tick. The approach follows interpolated waypoints and [damped inverse kinematics](../src/taku_live/arm_kinematics.py). During the turn the actor runs for 42 ticks, with up to 24 extra feedback ticks for a slow release. For corrections under 20°, wrist target changes are capped at 0.045 rad per tick and outward pad motion at 1.5 mm per tick. Each cycle ends with six ticks to settle and a fresh measurement. Visual errors below 3.6° end the loop.
+Each turn command uses a new image, the local angular error, wrist yaw relative to the pregrasp, yaw speed, jaw opening, wrist tracking error and previous actions. The wrist and fingers receive one update per tick. The approach follows interpolated waypoints and [damped inverse kinematics](../src/dex/arm_kinematics.py). During the turn the actor runs for 42 ticks, with up to 24 extra feedback ticks for a slow release. For corrections under 20°, wrist target changes are capped at 0.045 rad per tick and outward pad motion at 1.5 mm per tick. Each cycle ends with six ticks to settle and a fresh measurement. Visual errors below 3.6° end the loop.
 
 This is a hybrid controller. The arm reach, state transitions, rate limits and retries are programmed. The new training fits the two center detectors. The reader and PPO weights transfer from the isolated wrist experiment. The approach assumes one stationary, upright selector at a known height and a clear path. There are no colored target markers or object-ID masks. RGB gets converted to intensity before inference. Exact target position, shaft angle, contact forces and scoring outcomes stay out of the action inputs. They supply reset conditions, training labels, diagnostics and scoring. The two most important remaining assumptions are camera calibration and the family of shapes the reader recognizes.
 
@@ -85,7 +85,7 @@ uv run --locked python experiments/rotary/arm_eval.py nickel --seed 71344 --coun
 
 ## Train the two center detectors
 
-The training run used an NVIDIA L40S, MuJoCo 4.0.1, EGL and PyTorch 2.11.0 with CUDA. Keep the Isaac Lab environment for [the original wrist policy](../experiments/rotary/README.md) separate. Use a CUDA-enabled PyTorch build for the last two commands. The two fitted models are written under `runs/arm/`. The CLI loads `survey.npz` and `palm.npz` from [the rotary checkpoint directory](../src/taku_live/checkpoints/rotary). To evaluate a retrained pair, copy both files there in a separate checkout and rerun the suite. The recorded digests in the published report belong to the original weights.
+The training run used an NVIDIA L40S, MuJoCo 4.0.1, EGL and PyTorch 2.11.0 with CUDA. Keep the Isaac Lab environment for [the original wrist policy](../experiments/rotary/README.md) separate. Use a CUDA-enabled PyTorch build for the last two commands. The two fitted models are written under `runs/arm/`. The CLI loads `survey.npz` and `palm.npz` from [the rotary checkpoint directory](../src/dex/checkpoints/rotary). To evaluate a retrained pair, copy both files there in a separate checkout and rerun the suite. The recorded digests in the published report belong to the original weights.
 
 ```sh
 uv run --locked python experiments/rotary/arm_collect.py graphite --seed 563 --count 2400

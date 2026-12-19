@@ -11,8 +11,8 @@ from pathlib import Path
 import mujoco
 import numpy as np
 
-from taku_live.arm_scene import DESIGNS
-from taku_live.rotary import WEIGHTS
+from dex.arm_scene import DESIGNS
+from dex.rotary import WEIGHTS
 
 CASES = {
     "base": (71344, 60, []),

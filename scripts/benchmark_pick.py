@@ -10,12 +10,12 @@ from time import perf_counter
 import mujoco as mj
 import numpy as np
 
-from taku_live.adaptive import CHECKPOINT, AdaptiveNet
-from taku_live.neural import DirectNet
-from taku_live.pick_trials import laboratory, trial
-from taku_live.runtime import BUNDLED
-from taku_live.transfer import TRANSFER, TransferNet
-from taku_live.workcells import HELD_OUT, PROFILES
+from dex.adaptive import CHECKPOINT, AdaptiveNet
+from dex.neural import DirectNet
+from dex.pick_trials import laboratory, trial
+from dex.runtime import BUNDLED
+from dex.transfer import TRANSFER, TransferNet
+from dex.workcells import HELD_OUT, PROFILES
 
 CASES = ("normal", "early", "late", "no_wrist", "restart", "palette")
 

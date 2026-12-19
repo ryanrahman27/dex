@@ -5,6 +5,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from dex.console_score import load_take
 from experiments.isaac.film_motion import (
     camera_clock,
     default_cuts,
@@ -13,7 +14,6 @@ from experiments.isaac.film_motion import (
     read_rows,
     resample,
 )
-from taku_live.console_score import load_take
 
 
 def test_released_duet_clock_and_provenance():

@@ -145,7 +145,7 @@ def mix(path, frames, fps, tracks=None):
 if __name__ == "__main__":
     import argparse
 
-    from taku_live.console_score import load_take
+    from dex.console_score import load_take
 
     p = argparse.ArgumentParser()
     p.add_argument("take", type=Path)

@@ -4,8 +4,8 @@ from pathlib import Path
 
 import numpy as np
 
-from taku_live.console_performance import KNOBS, PANEL, PARTS, SLIDE, SLIDERS, kind
-from taku_live.joint_policy import rz
+from dex.console_performance import KNOBS, PANEL, PARTS, SLIDE, SLIDERS, kind
+from dex.joint_policy import rz
 
 
 def position(layout, seed, dual=False):

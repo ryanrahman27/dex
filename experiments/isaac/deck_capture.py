@@ -9,9 +9,9 @@ from performance_board import build
 from rgb_domain import vary
 from run import launch
 
-from taku_live.console_performance import KNOBS, SLIDERS, kind
-from taku_live.console_scene import Layout
-from taku_live.joint_policy import Actor, rz
+from dex.console_performance import KNOBS, SLIDERS, kind
+from dex.console_scene import Layout
+from dex.joint_policy import Actor, rz
 
 
 def capture(app, args):

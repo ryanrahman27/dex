@@ -2,8 +2,8 @@
 
 import numpy as np
 
-from taku_live.console_scene import FINISHES, TRAVEL
-from taku_live.joint_policy import rz
+from dex.console_scene import FINISHES, TRAVEL
+from dex.joint_policy import rz
 
 
 def desk(stage):

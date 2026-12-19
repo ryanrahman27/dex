@@ -134,8 +134,8 @@ def app_for(cmd=None, client=None):
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     token = secrets.token_hex(24)
     files = {
-        "set": ROOT / "docs/media/taku-astra.mp4",
-        "trial": ROOT / "docs/media/taku-compare.mp4",
+        "set": ROOT / "docs/media/dex-astra.mp4",
+        "trial": ROOT / "docs/media/dex-compare.mp4",
     }
     lock = threading.Lock()
     state = {"live": bool(cmd), "busy": False, "phase": "Ready" if cmd else "Replay mode"}
@@ -215,8 +215,8 @@ def arguments():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--vm", help="SSH alias or user@host")
     mode.add_argument("--isaac-python", type=Path, help="Local Isaac Sim Python executable")
-    parser.add_argument("--remote-root", default="/workspace/taku-live")
-    parser.add_argument("--remote-env", default="/workspace/taku-runtime/isaac-env.sh")
+    parser.add_argument("--remote-root", default="/workspace/dex")
+    parser.add_argument("--remote-env", default="/workspace/dex-runtime/isaac-env.sh")
     parser.add_argument("--control-path")
     parser.add_argument("--port-ssh", type=int)
     parser.add_argument("--port", type=int, default=8790)

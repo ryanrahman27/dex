@@ -15,13 +15,13 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
-from taku_live.console_conductor import CHOICES, MANUAL, MODEL, decide, sound, valid
-from taku_live.console_listen import listen, pitch, target_pitch, wrist
-from taku_live.console_live import app_for, replay
-from taku_live.console_mix import assess
-from taku_live.console_performance import step
-from taku_live.console_radio import HZ, RATE, N, Radio, wrap
-from taku_live.console_score import load_take
+from dex.console_conductor import CHOICES, MANUAL, MODEL, decide, sound, valid
+from dex.console_listen import listen, pitch, target_pitch, wrist
+from dex.console_live import app_for, replay
+from dex.console_mix import assess
+from dex.console_performance import step
+from dex.console_radio import HZ, RATE, N, Radio, wrap
+from dex.console_score import load_take
 
 PATH = Path(__file__).resolve().parents[1] / "benchmarks" / "listening"
 
@@ -117,7 +117,7 @@ def test_bend_both_directions_and_no_sync():
 
 
 def test_weak_subdivision_cannot_rephase_a_deck(monkeypatch):
-    monkeypatch.setattr("taku_live.console_radio.cue", lambda x: (125.0, 0, 0.0))
+    monkeypatch.setattr("dex.console_radio.cue", lambda x: (125.0, 0, 0.0))
     radio = Radio([np.zeros((RATE, 2))] * 2)
 
     def estimate(quality):
@@ -133,7 +133,7 @@ def test_weak_subdivision_cannot_rephase_a_deck(monkeypatch):
 
 
 def test_stream_uses_physical_telemetry(monkeypatch):
-    monkeypatch.setattr("taku_live.console_radio.cue", lambda x: (115.0, 0, 0.0))
+    monkeypatch.setattr("dex.console_radio.cue", lambda x: (115.0, 0, 0.0))
     radio = Radio([np.zeros((RATE, 2), dtype=float)] * 2)
     radio.apply(radio.score | {"playB": -0.009, "jogA": -0.12})
     radio.render()

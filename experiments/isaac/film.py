@@ -8,9 +8,9 @@ from pathlib import Path
 import numpy as np
 from run import launch
 
-from taku_live.console_scene import Layout
-from taku_live.console_score import grade, load_take
-from taku_live.joint_vision import Lens
+from dex.console_scene import Layout
+from dex.console_score import grade, load_take
+from dex.joint_vision import Lens
 
 
 def shot(layout, kind, t):
@@ -62,7 +62,7 @@ def render(app, args):
         raise ValueError("Cannot export an incomplete run as a successful episode")
     layout = Layout(episode["seed"], episode["style"])
     if episode.get("rgb"):
-        from taku_live.console_scene import domain
+        from dex.console_scene import domain
 
         domain(layout, episode["seed"])
     stage = Stage(layout)

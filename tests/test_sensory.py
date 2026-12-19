@@ -7,12 +7,12 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from dex.console_headphones import WINDOW, Headphones, audition, validate_ear_state
+from dex.console_performance import step
+from dex.console_phrase import BlendPace, CueMap, intro_end, sweep_seconds
+from dex.console_radio import HZ, N
+from dex.console_scene import Layout
 from experiments.isaac.deck_summary import summarize
-from taku_live.console_headphones import WINDOW, Headphones, audition, validate_ear_state
-from taku_live.console_performance import step
-from taku_live.console_phrase import BlendPace, CueMap, intro_end, sweep_seconds
-from taku_live.console_radio import HZ, N
-from taku_live.console_scene import Layout
 
 
 def deck_domain():

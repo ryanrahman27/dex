@@ -18,7 +18,7 @@ function paintController(c) {
   const api=c.mode==='openai', active=inMission(c);
   $('controller').value=c.mode;
   $('controller').querySelector('[value="openai"]').disabled=!c.model;
-  $('controller').title=c.model?'Switching stops the current task and holds the robot.':'Enable API missions with uv run taku serve --controller openai';
+  $('controller').title=c.model?'Switching stops the current task and holds the robot.':'Enable API missions with uv run dex serve --controller openai';
   $('controlTitle').textContent=api?'Mission control':'Skill control';
   $('mission').hidden=!api;
   $('desktopHint').hidden=c.mode!=='skydive';
@@ -145,7 +145,7 @@ async function post(path,body) {
   controls();
   $('notice').textContent='';
   try {
-    const res=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-Taku':'dashboard'},
+    const res=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-Dex':'dashboard'},
       body:JSON.stringify(body||{}),signal:AbortSignal.timeout(3000)});
     const result=await res.json();
     if(!res.ok) throw Error(typeof result.detail==='string'?title(result.detail):'Invalid request');

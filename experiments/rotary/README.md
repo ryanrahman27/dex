@@ -1,16 +1,16 @@
 # Markerless rotary skill
 
-[Watch two turns](https://github.com/ryanrahman27/taku-live/raw/refs/heads/main/docs/media/selector.mp4) · [GPU measurements](../../benchmarks/rotary/isaac.json) · [Centered transfer](../../benchmarks/rotary/transfer.json) · [Shifted transfer](../../benchmarks/rotary/shifted.json)
+[Watch two turns](https://github.com/ryanrahman27/dex/raw/refs/heads/main/docs/media/selector.mp4) · [GPU measurements](../../benchmarks/rotary/isaac.json) · [Centered transfer](../../benchmarks/rotary/transfer.json) · [Shifted transfer](../../benchmarks/rotary/shifted.json)
 
 The task is to close two jaws, turn a passive selector to a requested angle, release it and leave it settled. The policy can regrip when disturbed. The dial has viscous drag and receives no motor commands. The only actuated joints are the wrist and two slides.
 
 ## Try it locally
 
-From the project root, run the following commands in the regular Taku environment. The released NumPy parameters work without PyTorch, a GPU, a robot asset download or an API key.
+From the project root, run the following commands in the regular Dex environment. The released NumPy parameters work without PyTorch, a GPU, a robot asset download or an API key.
 
 ```sh
 uv sync --locked
-uv run --locked taku rotary --serve --kick --shift --locate --port 8017
+uv run --locked dex rotary --serve --kick --shift --locate --port 8017
 ```
 
 Open [the viewer](http://127.0.0.1:8017) and scrub through the trajectory. At 0.70 simulated seconds, an optional impulse changes the shaft speed by 7.5 rad/s against the requested turn. The policy receives no notification. Compare the same target with and without **Locate center** while **Shift camera 5 mm** stays enabled. **Blank the camera** removes the scene before noise is added. Each run computes all frames before playback. The chart's measured angle is grading telemetry.
@@ -18,7 +18,7 @@ Open [the viewer](http://127.0.0.1:8017) and scrub through the trajectory. At 0.
 For a single trial and the two published local sweeps, run
 
 ```sh
-uv run --locked taku rotary --design ceramic --start -32 --goal 41 --shift --locate --kick
+uv run --locked dex rotary --design ceramic --start -32 --goal 41 --shift --locate --kick
 uv run --locked python experiments/rotary/transfer.py --out runs/local.json
 uv run --locked python experiments/rotary/transfer.py --count 12 --seed 15973 --shifted --out runs/shifted.json
 ```
@@ -61,7 +61,7 @@ The physics curriculum varies radius from 17 to 26 mm, friction from 0.45 to 1.4
 
 The variants share a contact model. The first two visual variants were used for development feedback on controller failures. The tapered design was authored after freezing the original actor, reader and locator. Tests sharing seeds are paired comparisons. In particular the first two path-traced batches reuse eight goals. Do not sum these rows into an estimate of universal success. The larger selector sometimes reaches its goal while still pinched. Centering errors, heavy occlusion and unfamiliar handle geometry can defeat the reader.
 
-The GPU and desktop use the same frozen actor and reader. For camera shifts, the standard Isaac locator is [here](locator.npz). The desktop uses a [second locator](../../src/taku_live/checkpoints/rotary/locator.npz) trained with wider scales and contrast reversal, with a fixed 0.94 sampling radius multiplier to avoid the rim on the small ceramic design. These choices came from debugging preliminary desktop trials. Cases ending in B test that second locator in Isaac at the original sampling radius. The wider augmentation helped local transfer and lowered the large shifted Isaac score from 440/444 to 422/444. Both sets of results are included.
+The GPU and desktop use the same frozen actor and reader. For camera shifts, the standard Isaac locator is [here](locator.npz). The desktop uses a [second locator](../../src/dex/checkpoints/rotary/locator.npz) trained with wider scales and contrast reversal, with a fixed 0.94 sampling radius multiplier to avoid the rim on the small ceramic design. These choices came from debugging preliminary desktop trials. Cases ending in B test that second locator in Isaac at the original sampling radius. The wider augmentation helped local transfer and lowered the large shifted Isaac score from 440/444 to 422/444. Both sets of results are included.
 
 ## Reproduce on NVIDIA Linux
 

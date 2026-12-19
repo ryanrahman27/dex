@@ -7,7 +7,7 @@ from pathlib import Path
 import mujoco as mj
 import numpy as np
 
-from taku_live.instrument_scene import SIZE, TRAIN, Instrument
+from dex.instrument_scene import SIZE, TRAIN, Instrument
 
 
 def collect(job):

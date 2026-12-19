@@ -2,8 +2,8 @@
 
 import numpy as np
 
-from taku_live.joint_policy import rz
-from taku_live.joint_vision import Lens, unit
+from dex.joint_policy import rz
+from dex.joint_vision import Lens, unit
 
 TASKS = ("patch", "level", "dial", "key")
 TRAIN = ("studio", "night", "field")

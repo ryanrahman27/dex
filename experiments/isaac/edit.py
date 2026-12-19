@@ -12,7 +12,7 @@ from zipfile import ZipFile
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from taku_live.console_score import grade, load_take
+from dex.console_score import grade, load_take
 
 FPS = 24
 RATE = 48000
@@ -161,7 +161,7 @@ def titles(im, i, frame, episode, total, source=None, prev=None):
     rect((72, 61, 82, 85), amber)
     rect((88, 54, 98, 85), amber)
     rect((104, 66, 114, 85), amber)
-    label((135, 84), "TAKU", 32, "display")
+    label((135, 84), "DEX", 32, "display")
     label((1848, 83), "ISAAC SIM 6    /    RTX", 22, anchor="rs")
     if episode.get("rgb"):
         ice = (140, 228, 218)
@@ -270,7 +270,7 @@ def architecture(im, episode):
 
     plan = planner_name(episode)
     live = episode.get("planner") is not None
-    at(92, 120, "TAKU    /    ISAAC SIM 6", 30)
+    at(92, 120, "DEX    /    ISAAC SIM 6", 30)
     at(88, 292, "From plan to motion", 84, white, "display")
     columns = [
         (
@@ -365,7 +365,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--input", type=Path, default=Path("runs/isaac"))
     parser.add_argument("--frames", type=Path, default=Path("runs/film"))
-    parser.add_argument("--out", type=Path, default=Path("runs/taku-isaac.mp4"))
+    parser.add_argument("--out", type=Path, default=Path("runs/dex-isaac.mp4"))
     parser.add_argument("--tracks", nargs=2, type=Path)
     args = parser.parse_args()
     edit(args.input, args.frames, args.out, args.tracks)

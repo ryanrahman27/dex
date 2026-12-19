@@ -7,8 +7,8 @@ from pathlib import Path
 
 import numpy as np
 
-from taku_live.console_listen import RATE, listen, pitch, target_pitch
-from taku_live.console_radio import HZ, wrap
+from dex.console_listen import RATE, listen, pitch, target_pitch
+from dex.console_radio import HZ, wrap
 
 RECORDS = ["USUAN1100240", "USUAN1500026"]
 
